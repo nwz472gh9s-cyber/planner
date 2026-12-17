@@ -56,7 +56,7 @@ const DEFAULT_CATS=[
 ];
 const REPEATS=["none","daily","weekdays","weekly","biweekly","monthly","monthly-nth","yearly"];
 const ALERTS=[[-1,"Καμία"],[0,"Τη στιγμή του event"],[5,"5 λεπτά πριν"],[10,"10 λεπτά πριν"],[15,"15 λεπτά πριν"],[30,"30 λεπτά πριν"],[60,"1 ώρα πριν"],[120,"2 ώρες πριν"],[1440,"1 μέρα πριν"],[2880,"2 μέρες πριν"],[10080,"1 εβδομάδα πριν"]];
-const DAY_START=7, DAY_END=21, PXM=0.8; // timeline: hours shown by default, pixels per minute
+const DAY_START=7, DAY_END=21, PXM=0.8, DUR=30; // DUR: default event length in minutes // timeline: hours shown by default, pixels per minute
 
 /* ---------- Date helpers ---------- */
 const pad=n=>String(n).padStart(2,"0");
@@ -339,10 +339,10 @@ let tlRange={start:DAY_START,end:DAY_END};
 function timeline(days){
   const E=byDate(days[0],days[days.length-1]),T=todayK();
   let minH=DAY_START,maxH=DAY_END;
-  for(const k of days)for(const e of (E[k]||[]))if(isTimed(e)){const s=toMin(e.start),en=e.end?toMin(e.end):s+60;minH=Math.min(minH,Math.floor(s/60));maxH=Math.max(maxH,Math.ceil(Math.min(en,1440)/60))}
+  for(const k of days)for(const e of (E[k]||[]))if(isTimed(e)){const s=toMin(e.start),en=e.end?toMin(e.end):s+DUR;minH=Math.min(minH,Math.floor(s/60));maxH=Math.max(maxH,Math.ceil(Math.min(en,1440)/60))}
   tlRange={start:minH,end:maxH};
   const hh=60*PXM,H=(maxH-minH)*hh,n=days.length;
-  let html=`<div class="tl-wrap"><div class="tl-scroll"><div class="tl" style="--n:${n};--colmin:${n>1?"96px":"200px"};--hh:${hh}px">`;
+  let html=`<div class="tl-wrap"><div class="tl-scroll"><div class="tl n${n}" style="--n:${n};--colmin:${n>1?"96px":"200px"};--hh:${hh}px">`;
   html+=`<div class="corner">${n>1?"ΕΒΔ "+isoWeek(days[0]):""}</div>`;
   for(const k of days){
     const d=parse(k),h=holOf(k),tk=tasksFor(k).filter(t=>!t.done).length;
@@ -357,7 +357,7 @@ function timeline(days){
   for(let h=minH+1;h<maxH;h++)html+=`<span style="top:${(h-minH)*hh}px">${pad(h)}:00</span>`;
   html+=`</div>`;
   for(const k of days){
-    const items=(E[k]||[]).filter(isTimed).map(ev=>{const s=toMin(ev.start);let en=ev.end?toMin(ev.end):s+60;if(en<=s)en=s+30;return{ev,s,e:en}});
+    const items=(E[k]||[]).filter(isTimed).map(ev=>{const s=toMin(ev.start);let en=ev.end?toMin(ev.end):s+DUR;if(en<=s)en=s+DUR;return{ev,s,e:en}});
     layoutDay(items);
     html+=`<div class="tcol${greenK(k)?" green":""}" data-col="${k}" data-drop="${k}" style="height:${H}px">`;
     for(const it of items){
@@ -529,8 +529,8 @@ function openEdit(id,occ,preset){
   if(!id&&!preset)setTimeout(()=>$("fTitle").focus(),40);
   wireDate("fDate",v=>{$("dlgS").textContent=fmtLong(v);const r=$("fRep").value;$("fRep").innerHTML=repeatOptions(r,v)});
   wireDate("fEndDate");wireDate("fUntil");
-  $("fAllDay").onchange=e=>{$("timeRow").hidden=e.target.checked;if(!e.target.checked&&!readTime("fStart")){setTime("fStart","09:00");setTime("fEnd","10:00")}};
-  $("fStart_h").addEventListener("change",()=>{if($("fStart_h").value&&!$("fStart_m").value)$("fStart_m").value="00";const s=readTime("fStart"),e=readTime("fEnd");if(s&&(!e||e<=s))setTime("fEnd",fromMin(Math.min(toMin(s)+60,1435)))});
+  $("fAllDay").onchange=e=>{$("timeRow").hidden=e.target.checked;if(!e.target.checked&&!readTime("fStart")){setTime("fStart","09:00");setTime("fEnd",fromMin(9*60+DUR))}};
+  $("fStart_h").addEventListener("change",()=>{if($("fStart_h").value&&!$("fStart_m").value)$("fStart_m").value="00";const s=readTime("fStart"),e=readTime("fEnd");if(s&&(!e||e<=s))setTime("fEnd",fromMin(Math.min(toMin(s)+DUR,1435)))});
   $("fEnd_h").addEventListener("change",()=>{if($("fEnd_h").value&&!$("fEnd_m").value)$("fEnd_m").value="00"});
   $("fRep").onchange=e=>{$("untilWrap").hidden=e.target.value==="none"};
   $("hxCustom").oninput=e=>{$("hx_c").checked=true;f.querySelector('label[for="hx_c"]').style.setProperty("--c",e.target.value)};
@@ -757,7 +757,7 @@ addEventListener("pointerup",endDrag);addEventListener("pointercancel",endDrag);
 function applyMove(id,occ,shift,newStart){
   const ev=events[id];if(!ev)return render();
   let start=ev.start,end=ev.end;
-  if(newStart&&ev.start){const dur=ev.end?toMin(ev.end)-toMin(ev.start):60;const s=toMin(newStart);start=newStart;end=ev.end?fromMin(Math.min(s+Math.max(dur,5),1439)):""}
+  if(newStart&&ev.start){const dur=ev.end?toMin(ev.end)-toMin(ev.start):DUR;const s=toMin(newStart);start=newStart;end=ev.end?fromMin(Math.min(s+Math.max(dur,5),1439)):""}
   if(!shift&&start===ev.start)return render();
   const bak={...ev};
   const moved=(base)=>({...base,date:addDays(base.date,shift),endDate:base.endDate?addDays(base.endDate,shift):"",start,end,updated:Date.now()});
@@ -777,7 +777,7 @@ V.addEventListener("click",e=>{
   const col=e.target.closest("[data-col]");
   if(col&&e.target===col){
     const r=col.getBoundingClientRect(),m=tlRange.start*60+(e.clientY-r.top)/PXM,s=Math.max(0,Math.min(1410,Math.floor(m/30)*30));
-    openEdit(null,col.dataset.col,{title:"",date:col.dataset.col,endDate:"",start:fromMin(s),end:fromMin(Math.min(s+60,1439)),note:"",location:"",address:"",lat:null,lon:null,url:"",alert1:-1,alert2:-1,cat:"",hex:"",repeat:"none",until:""});
+    openEdit(null,col.dataset.col,{title:"",date:col.dataset.col,endDate:"",start:fromMin(s),end:fromMin(Math.min(s+DUR,1439)),note:"",location:"",address:"",lat:null,lon:null,url:"",alert1:-1,alert2:-1,cat:"",hex:"",repeat:"none",until:""});
     setTimeout(()=>$("fTitle")&&$("fTitle").focus(),40);return;
   }
   const ad=e.target.closest("[data-allday]");if(ad&&e.target===ad){openEdit(null,ad.dataset.allday);return}
@@ -806,6 +806,9 @@ $("addBtn").onclick=()=>openEdit(null);
 $("menuBtn").onclick=e=>{e.stopPropagation();const m=$("menu");m.hidden=!m.hidden;$("menuBtn").setAttribute("aria-expanded",!m.hidden)};
 document.addEventListener("click",e=>{if(!e.target.closest(".menu-wrap"))$("menu").hidden=true});
 const menuAct=(id,fn)=>$(id).onclick=()=>{$("menu").hidden=true;fn()};
+menuAct("mTheme",()=>{const cur=document.documentElement.dataset.theme||"light";
+  dlg("Εμφάνιση","",`<div class="cats">${[["light","Ανοιχτή"],["dark","Σκούρη"],["auto","Όπως η συσκευή"]].map(([v,l])=>`<input type="radio" name="th" id="th_${v}" value="${v}" ${v===cur?"checked":""}><label for="th_${v}" style="--c:var(--accent)">${l}</label>`).join("")}</div><div class="actions"><button class="btn" data-close>Κλείσιμο</button></div>`);
+  M.querySelectorAll('input[name=th]').forEach(r=>r.onchange=()=>{document.documentElement.dataset.theme=r.value;try{localStorage.setItem("planner-theme",r.value)}catch(e){}});});
 menuAct("mCats",openCats);menuAct("mNotif",openNotif);menuAct("mExport",exportIcs);menuAct("mPass",openPass);
 menuAct("mPrint",()=>setTimeout(()=>window.print(),50));
 menuAct("mLogout",()=>signOut(auth));

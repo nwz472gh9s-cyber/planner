@@ -1,8 +1,10 @@
 <!doctype html>
-<html lang="el-GR">
+<html lang="el-GR" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<script>try{var t=localStorage.getItem("planner-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <title>Planner</title>
 <meta name="theme-color" content="#1f5f7a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -24,12 +26,19 @@
   --font-display:"Literata",Georgia,"Times New Roman",serif;
   color-scheme:light;
 }
-@media (prefers-color-scheme:dark){:root{
+@media (prefers-color-scheme:dark){:root[data-theme="auto"]{
   --bg:#101619; --surface:#172126; --ink:#e4ebee; --muted:#93a3ad; --line:#2a373e; --line2:#1f2a30;
   --accent:#6fb3d0; --accent-ink:#0d1417; --accent-soft:#1d3440;
   --green:#1d3524; --green-strong:#8fd6a0; --green-line:#2b4b33;
   --today:#fb923c; --danger:#f87171; --warn:#f5b454;
   color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#101619; --surface:#172126; --ink:#e4ebee; --muted:#93a3ad; --line:#2a373e; --line2:#1f2a30;
+  --accent:#6fb3d0; --accent-ink:#0d1417; --accent-soft:#1d3440;
+  --green:#1d3524; --green-strong:#8fd6a0; --green-line:#2b4b33;
+  --today:#fb923c; --danger:#f87171; --warn:#f5b454;
+  color-scheme:dark}
+
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:15px;line-height:1.45;-webkit-text-size-adjust:100%}
@@ -185,7 +194,23 @@ button{font:inherit;color:inherit;cursor:pointer}
 .empty{padding:16px 14px;color:var(--muted);margin:0}
 
 @media (max-width:640px){
-  .title{font-size:1.15rem;flex-basis:100%}
+  .bar-in{padding-block:8px;gap:6px}
+  .title{font-size:1.05rem;flex-basis:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .title small{font-size:.72rem;margin-left:6px}
+  .nav{order:3}.nav .btn{height:34px}.btn.icon{width:34px;height:34px}
+  #searchBtn{order:4;margin-left:auto}#addBtn{order:5;height:34px;padding:0 12px}.menu-wrap{order:6}
+  .seg{order:2}
+  .legend{margin:8px 0 2px;font-size:.75rem}
+  .tl{grid-template-columns:34px repeat(var(--n),minmax(0,1fr))!important;min-width:0!important}
+  .tl .hd{padding:4px 2px;text-align:center}.tl .hd button.dn{text-align:center}
+  .tl .hd .d1{display:block;font-size:.62rem}.tl .hd .d2{font-size:.95rem}
+  .tl .hd .hname,.tl .hd .tk{display:none}
+  .tl .adl{font-size:0;padding:0}
+  .tl .ad{padding:2px 1px}.tl .ad .ev{font-size:.62rem;padding:1px 2px}
+  .gut span{font-size:.6rem;right:3px}
+  .tev{padding:1px 2px;font-size:.62rem;border-left-width:2px}.tev small{display:none}
+  .tl.n1 .tev{font-size:.8rem;padding:2px 6px}.tl.n1 .tev small{display:block}.tl.n1 .ad .ev{font-size:.75rem}
+  .tl.n1{grid-template-columns:44px minmax(0,1fr)!important}
   .seg{flex-wrap:nowrap;width:100%}.seg button{flex:1;padding:6px 4px;font-size:.85rem}
   #chipsToggle{display:inline-flex!important}
   .chips{display:none;width:100%}.chips.open{display:flex}
@@ -318,6 +343,7 @@ details.more-fields > div{display:grid;gap:12px}
       <div class="who" id="who"></div>
       <button id="mCats">Ημερολόγια και χρώματα</button>
       <button id="mNotif">Ειδοποιήσεις</button>
+      <button id="mTheme">Εμφάνιση</button>
       <button id="mExport">Εξαγωγή όλων σε .ics</button>
       <button id="mPrint">Εκτύπωση αυτής της προβολής</button>
       <button id="mKeys">Συντομεύσεις πληκτρολογίου</button>
