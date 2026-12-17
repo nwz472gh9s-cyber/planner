@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="el">
+<html lang="el-GR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -16,54 +16,66 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700&family=Literata:opsz,wght@7..72,500;7..72,600&display=swap">
 <style>
 :root{
-  --bg:#f6f8f9; --surface:#ffffff; --ink:#18242c; --muted:#5d6b75; --line:#dbe2e6;
+  --bg:#f6f8f9; --surface:#ffffff; --ink:#18242c; --muted:#5d6b75; --line:#dbe2e6; --line2:#eef2f4;
   --accent:#1f5f7a; --accent-ink:#ffffff; --accent-soft:#e3eef3;
   --green:#dff3e2; --green-strong:#2f7a43; --green-line:#bfe3c6;
   --today:#c2410c; --danger:#b42318; --warn:#a15c07;
-  --ev1:#1f5f7a; --ev2:#7a4b1f; --ev3:#6b3fa0; --ev4:#b42318; --ev5:#2f7a43;
   --font-ui:"Commissioner","Segoe UI",system-ui,-apple-system,sans-serif;
   --font-display:"Literata",Georgia,"Times New Roman",serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#101619; --surface:#172126; --ink:#e4ebee; --muted:#93a3ad; --line:#2a373e;
+  --bg:#101619; --surface:#172126; --ink:#e4ebee; --muted:#93a3ad; --line:#2a373e; --line2:#1f2a30;
   --accent:#6fb3d0; --accent-ink:#0d1417; --accent-soft:#1d3440;
   --green:#1d3524; --green-strong:#8fd6a0; --green-line:#2b4b33;
   --today:#fb923c; --danger:#f87171; --warn:#f5b454;
-  --ev1:#6fb3d0; --ev2:#d9a066; --ev3:#b794e6; --ev4:#f87171; --ev5:#8fd6a0;
   color-scheme:dark}}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:15px;line-height:1.45;-webkit-text-size-adjust:100%}
 [hidden]{display:none!important}
-.wrap{max-width:1200px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 calc(40px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 calc(40px + env(safe-area-inset-bottom,0px))}
 header.bar{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
-.bar-in{max-width:1200px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px;display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center}
-.title{font-family:var(--font-display);font-weight:600;font-size:1.45rem;letter-spacing:-.01em;margin:0;min-width:0;flex:1 1 auto}
+.bar-in{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.title{font-family:var(--font-display);font-weight:600;font-size:1.4rem;letter-spacing:-.01em;margin:0;min-width:0;flex:1 1 220px}
+.title small{font-family:var(--font-ui);font-size:.8rem;color:var(--muted);font-weight:500;margin-left:8px}
 .nav{display:flex;gap:6px;align-items:center}
 button{font:inherit;color:inherit;cursor:pointer}
 .btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 12px;font-weight:500}
 .btn:hover{border-color:var(--accent)}
-.btn.icon{width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.1rem}
+.btn.icon{width:36px;height:36px;padding:0;display:inline-grid;place-items:center;font-size:1.05rem}
 .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
 .btn.danger{color:var(--danger);border-color:var(--danger);background:transparent}
 .btn.link{border:0;background:none;padding:4px 0;color:var(--accent);text-decoration:underline}
+.btn.sm{padding:4px 9px;font-size:.85rem}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;padding:2px;background:var(--bg)}
-.seg button{border:0;background:transparent;padding:6px 14px;border-radius:7px;font-weight:600;color:var(--muted)}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:9px;padding:2px;background:var(--bg)}
+.seg button{border:0;background:transparent;padding:6px 11px;border-radius:7px;font-weight:600;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
-.legend{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:.82rem;color:var(--muted);margin:14px 0 4px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:.82rem;color:var(--muted);margin:12px 0 4px}
 .sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1px solid var(--green-line);background:var(--green)}
 .sw.hol{box-shadow:inset 0 -3px 0 var(--green-strong)}
 .sync{margin-left:auto;display:inline-flex;align-items:center;gap:6px}
 .sync i{width:8px;height:8px;border-radius:50%;background:var(--green-strong)}
 .sync.off i{background:var(--warn)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:.78rem;background:var(--surface);color:var(--ink)}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.chip.off{opacity:.45}.chip.off i{background:transparent;box-shadow:inset 0 0 0 2px var(--c)}
+.chip.manage{color:var(--accent);border-style:dashed}
 .menu-wrap{position:relative}
-.menu{position:absolute;right:0;top:42px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.18);min-width:220px;padding:6px;z-index:8;display:grid}
+.menu{position:absolute;right:0;top:42px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.18);min-width:240px;padding:6px;z-index:8;display:grid}
 .menu button{border:0;background:none;text-align:left;padding:9px 10px;border-radius:7px}
 .menu button:hover{background:var(--accent-soft)}
 .menu .who{font-size:.78rem;color:var(--muted);padding:6px 10px 8px;border-bottom:1px solid var(--line);margin-bottom:4px;overflow-wrap:anywhere}
+.searchbar{max-width:1280px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+.searchbar input{width:100%}
+.results{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-top:8px;max-height:60vh;overflow:auto}
+.results button{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:9px 12px}
+.results button:hover{background:var(--accent-soft)}
+.results small{color:var(--muted);display:block}
 
+/* Year */
 .year{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin-top:14px}
 .mini{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 12px 10px}
 .mini h3{margin:0 0 8px;font-family:var(--font-display);font-weight:600;font-size:1.05rem}
@@ -76,66 +88,179 @@ button{font:inherit;color:inherit;cursor:pointer}
 .md.green{background:var(--green)}
 .md.hol{color:var(--green-strong);font-weight:700}
 .md.today{box-shadow:inset 0 0 0 2px var(--today)}
-.md .dot{position:absolute;bottom:3px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--accent)}
+.md .dots{position:absolute;bottom:3px;left:0;right:0;display:flex;justify-content:center;gap:2px}
+.md .dots i{width:4px;height:4px;border-radius:50%;background:var(--c)}
 
-.mhead{display:flex;align-items:baseline;gap:12px;margin:16px 0 10px;flex-wrap:wrap}
-.mhead h2{margin:0;font-family:var(--font-display);font-weight:600;font-size:1.9rem;letter-spacing:-.01em}
+/* Month */
+.mhead{display:flex;align-items:baseline;gap:12px;margin:14px 0 10px;flex-wrap:wrap}
+.mhead h2{margin:0;font-family:var(--font-display);font-weight:600;font-size:1.8rem;letter-spacing:-.01em}
 .mhead .count{color:var(--muted);font-size:.9rem}
 .month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--line);gap:1px}
-.month .dow{background:var(--surface);padding:8px 0}
-.cell{background:var(--surface);min-height:108px;padding:6px;display:flex;flex-direction:column;gap:3px;min-width:0;cursor:pointer;text-align:left;border:0;border-radius:0}
+.month .dow{background:var(--surface);padding:8px 0;text-align:center}
+.cell{background:var(--surface);min-height:110px;padding:5px;display:flex;flex-direction:column;gap:3px;min-width:0;cursor:pointer;text-align:left;border:0;border-radius:0;position:relative}
 .cell:hover{background:var(--accent-soft)}
 .cell.green{background:var(--green)}
-.cell.out{opacity:.38}
-.cell .num{font-weight:600;font-size:.9rem;font-variant-numeric:tabular-nums;width:26px;height:26px;display:grid;place-items:center;border-radius:50%}
+.cell.out{opacity:.4}
+.cell .top{display:flex;align-items:center;gap:4px}
+.cell .num{font-weight:600;font-size:.9rem;font-variant-numeric:tabular-nums;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;flex:none}
 .cell.today .num{background:var(--today);color:#fff}
+.badge{font-size:.68rem;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 4px;background:var(--surface)}
 .hname{font-size:.72rem;font-weight:600;color:var(--green-strong);line-height:1.2}
-.ev{display:block;font-size:.75rem;line-height:1.25;padding:2px 5px;border-radius:4px;background:var(--surface);border-left:3px solid var(--c,var(--ev1));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ev,.tev{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.ev{display:block;font-size:.75rem;line-height:1.25;padding:2px 5px;border-radius:4px;background:var(--surface);border-left:3px solid var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;touch-action:manipulation}
+.ev.span{background:color-mix(in srgb,var(--c) 22%,var(--surface));border-left-width:3px}
+.ev.cont{border-left-color:transparent;border-top-left-radius:0;border-bottom-left-radius:0}
 .ev b{font-weight:600;font-variant-numeric:tabular-nums}
 .more{font-size:.72rem;color:var(--muted)}
-.agenda{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.rep{font-size:.75em;opacity:.75;margin-left:3px}
+
+/* Week / Day timeline */
+.tl-wrap{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tl-scroll{overflow-x:auto}
+.tl{display:grid;grid-template-columns:52px repeat(var(--n),minmax(var(--colmin),1fr));min-width:calc(52px + var(--n) * var(--colmin))}
+.tl .hd{position:sticky;top:0;background:var(--surface);border-bottom:1px solid var(--line);padding:6px 6px 5px;text-align:left;border-left:1px solid var(--line);min-width:0}
+.tl .hd button.dn{border:0;background:none;padding:0;text-align:left;width:100%}
+.tl .hd .d1{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.tl .hd .d2{font-weight:700;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.tl .hd.today .d2{color:var(--today)}
+.tl .hd.green{background:var(--green)}
+.tl .hd .hname{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl .hd .tk{display:block;font-size:.7rem;color:var(--muted)}
+.tl .corner{border-bottom:1px solid var(--line);font-size:.68rem;color:var(--muted);padding:6px 4px;display:flex;align-items:flex-end}
+.tl .ad{border-left:1px solid var(--line);border-bottom:1px solid var(--line);padding:3px;display:flex;flex-direction:column;gap:2px;min-height:28px;min-width:0}
+.tl .ad.green{background:color-mix(in srgb,var(--green) 70%,var(--surface))}
+.tl .adl{border-bottom:1px solid var(--line);font-size:.66rem;color:var(--muted);padding:4px;text-align:right}
+.gut{position:relative}
+.gut span{position:absolute;right:6px;transform:translateY(-50%);font-size:.7rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.tcol{position:relative;border-left:1px solid var(--line);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(var(--line2) 1px,transparent 1px);background-size:100% var(--hh),100% calc(var(--hh) / 2);min-width:0;touch-action:pan-x pan-y}
+.tcol.green{background-color:color-mix(in srgb,var(--green) 45%,transparent)}
+.tev{position:absolute;border-radius:6px;padding:2px 5px;font-size:.74rem;line-height:1.2;overflow:hidden;background:color-mix(in srgb,var(--c) 18%,var(--surface));border-left:3px solid var(--c);color:var(--ink);cursor:pointer;text-align:left;border-top:0;border-right:0;border-bottom:0;box-shadow:0 0 0 1px var(--surface)}
+.tev b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tev small{display:block;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nowline{position:absolute;left:0;right:0;height:2px;background:var(--today);z-index:2;pointer-events:none}
+.nowline::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--today)}
+.dragging{opacity:.35}
+.ghost{position:fixed;z-index:50;pointer-events:none;opacity:.9;box-shadow:0 8px 24px rgba(0,0,0,.25);border-radius:6px}
+.droptip{position:fixed;z-index:51;pointer-events:none;background:var(--ink);color:var(--bg);font-size:.75rem;padding:2px 7px;border-radius:6px}
+
+/* Day layout */
+.daygrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+@media(max-width:900px){.daygrid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px}
+.panel h3{margin:0 0 8px;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.tasks{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.tasks li{display:grid;grid-template-columns:32px minmax(0,1fr) 30px;align-items:start;gap:2px}
+.tasks .ck{width:32px;height:32px;border:0;background:none;display:grid;place-items:center;padding:0}
+.tasks .ck span{width:20px;height:20px;border:2px solid var(--muted);border-radius:6px;display:grid;place-items:center;font-size:13px;color:#fff}
+.tasks li.done .ck span{background:var(--green-strong);border-color:var(--green-strong)}
+.tasks .tt{padding:6px 0;overflow-wrap:anywhere;cursor:text}
+.tasks li.done .tt{text-decoration:line-through;color:var(--muted)}
+.tasks .tt small{display:block;color:var(--warn);font-size:.72rem}
+.tasks .x{border:0;background:none;color:var(--muted);height:32px;font-size:1.1rem}
+.taskadd{display:flex;gap:6px;margin-top:8px}
+.taskadd input{flex:1}
+.notes textarea{width:100%;min-height:140px}
+.notes small{color:var(--muted)}
+.minical{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;font-variant-numeric:tabular-nums}
+.minical button{border:0;background:none;border-radius:6px;padding:4px 0;font-size:.8rem}
+.minical button.green{background:var(--green)}
+.minical button.sel{background:var(--accent);color:var(--accent-ink)}
+.minical button.today{box-shadow:inset 0 0 0 2px var(--today)}
+.minical button.out{opacity:.35}
+.minihead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:600}
+
+/* Agenda */
+.agenda{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
 .agenda h3{margin:0;padding:12px 14px;border-bottom:1px solid var(--line);font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
-.arow{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;padding:10px 14px;border:0;border-bottom:1px solid var(--line);align-items:start;cursor:pointer;width:100%;background:transparent;text-align:left}
-.arow:last-child{border-bottom:0}
+.aday{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.aday:last-child{border-bottom:0}
+.aday.today{background:var(--accent-soft)}
+.aday .d{font-variant-numeric:tabular-nums;font-weight:700;cursor:pointer}
+.aday .d small{display:block;font-weight:400;color:var(--muted);font-size:.75rem}
+.arow{display:block;width:100%;text-align:left;border:0;background:none;padding:4px 0;border-radius:6px}
 .arow:hover{background:var(--accent-soft)}
-.arow .d{font-variant-numeric:tabular-nums;font-weight:600}
-.arow .d small{display:block;font-weight:400;color:var(--muted);font-size:.75rem}
-.arow .t{min-width:0}
+.arow i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:6px}
 .tag{display:inline-block;font-size:.7rem;font-weight:600;color:var(--green-strong);background:var(--green);border-radius:4px;padding:1px 6px;margin-right:6px}
 .note{color:var(--muted);font-size:.85rem;display:block;white-space:pre-line}
 .empty{padding:16px 14px;color:var(--muted);margin:0}
+
 @media (max-width:640px){
-  .title{font-size:1.2rem;flex-basis:100%}
-  .cell{min-height:62px;padding:3px;gap:2px}
+  .title{font-size:1.15rem;flex-basis:100%}
+  .seg{flex-wrap:nowrap;width:100%}.seg button{flex:1;padding:6px 4px;font-size:.85rem}
+  #chipsToggle{display:inline-flex!important}
+  .chips{display:none;width:100%}.chips.open{display:flex}
+  .legend{gap:6px 10px}
+  .cell{min-height:64px;padding:3px;gap:2px}
   .cell .num{width:22px;height:22px;font-size:.8rem}
-  .hname{display:none}
-  .ev{font-size:0;padding:0;height:5px;border-left:0;background:var(--c,var(--ev1));border-radius:3px}
+  .cell .hname,.cell .badge{display:none}
+  .cell .ev{font-size:0;padding:0;height:5px;border-left:0;background:var(--c);border-radius:3px}
   .more{font-size:.62rem}
-  .mhead h2{font-size:1.5rem}
+  .mhead h2{font-size:1.45rem}
+  .aday{grid-template-columns:70px minmax(0,1fr)}
 }
 
+/* Dialog & forms */
 .scrim{position:fixed;inset:0;background:rgba(10,18,22,.45);z-index:20;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-.dlg{background:var(--surface);border-radius:14px;width:100%;max-width:440px;max-height:100%;overflow:auto;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.dlg{background:var(--surface);border-radius:14px;width:100%;max-width:520px;max-height:100%;overflow:auto;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
 .dlg h2{margin:0 0 4px;font-family:var(--font-display);font-size:1.3rem;font-weight:600}
 .sub{color:var(--muted);font-size:.85rem;margin:0 0 14px}
 .holi{background:var(--green);color:var(--green-strong);border-radius:8px;padding:8px 10px;font-size:.85rem;margin-bottom:12px}
 form{display:grid;gap:12px}
 label{display:grid;gap:4px;font-size:.8rem;font-weight:600;color:var(--muted)}
-input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-width:0}
+.fieldlbl{font-size:.8rem;font-weight:600;color:var(--muted)}
+.fgrp{display:grid;gap:4px}
+input,textarea,select{appearance:auto;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-width:0}
+input[type=checkbox]{width:auto}
 textarea{min-height:70px;resize:vertical}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.colors{display:flex;gap:8px;margin-top:6px}
+.dfield{display:flex;gap:6px;align-items:center;position:relative}
+.dfield .native{position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
+.dfield .btn.icon{flex:none;height:40px;width:40px}
+.tfield{display:flex;gap:4px;align-items:center}
+.tfield select{width:auto;flex:1 1 0;min-width:0}
+.tfield span{font-weight:700;color:var(--muted)}
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.cats input{position:absolute;opacity:0;width:0;height:0}
+.cats label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:.85rem;font-weight:500;color:var(--ink);cursor:pointer;background:var(--bg)}
+.cats label i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.cats input:checked+label{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c);background:var(--surface);font-weight:700}
+.cats input:focus-visible+label{outline:2px solid var(--accent);outline-offset:2px}
+.colors{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;align-items:center}
 .colors input{position:absolute;opacity:0;width:0;height:0}
 .colors label{display:block;width:28px;height:28px;border-radius:50%;background:var(--c);cursor:pointer;border:3px solid transparent}
 .colors input:checked+label{border-color:var(--ink)}
 .colors input:focus-visible+label{outline:2px solid var(--accent);outline-offset:2px}
+.colors.grid{display:grid;grid-template-columns:repeat(10,26px);gap:5px;justify-content:start}
+.colors.grid label,.sw2{width:26px;height:26px;border-radius:50%;background:var(--c);border:3px solid transparent;padding:0;cursor:pointer}
+.sw2.on{border-color:var(--ink)}
+.cswatch{width:36px;height:36px;border-radius:10px;background:var(--c);border:2px solid var(--line);padding:0}
+.palbox{grid-column:1/-1;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;margin:-2px 0 4px}
+.colors label.none{background:conic-gradient(from 0deg,#ccc 0 25%,#fff 0 50%,#ccc 0 75%,#fff 0)}
+.colors .custom{width:34px;height:34px;padding:0;border:0;background:none;cursor:pointer}
+.chk{display:flex;align-items:center;gap:8px;font-size:.9rem;color:var(--ink);font-weight:500}
+.addrbox{position:relative}
+.sugg{position:absolute;left:0;right:0;top:100%;z-index:3;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.15);max-height:220px;overflow:auto}
+.sugg button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 10px;font-size:.85rem}
+.sugg button:hover{background:var(--accent-soft)}
+.maplinks{font-size:.85rem;display:flex;gap:12px;flex-wrap:wrap}
+.maplinks a,.urlline a{color:var(--accent)}
+details.more-fields summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:.9rem}
+details.more-fields[open] summary{margin-bottom:10px}
+details.more-fields > div{display:grid;gap:12px}
 .actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px}
 .actions .left{margin-right:auto}
 .dayevents{display:grid;gap:6px;margin-bottom:14px}
 .dayevents button{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;border-left:4px solid var(--c)}
 .msg{background:var(--bg);border:1px solid var(--danger);color:var(--ink);border-radius:8px;padding:10px;font-size:.88rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .msg.ok{border-color:var(--green-strong)}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:.88rem;z-index:30;max-width:calc(100% - 32px);text-align:center}
+.msg.info{border-color:var(--accent)}
+.catrow{display:grid;grid-template-columns:28px 36px minmax(0,1fr) 36px;gap:8px;align-items:center}
+.palbox input[type=color]{width:44px;height:32px;padding:2px;border-radius:8px}
+.catrow input[type=checkbox]{width:20px;height:20px}
+.catlist{display:grid;gap:8px;max-height:52vh;overflow:auto;padding-right:6px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 10px 8px 16px;border-radius:999px;font-size:.88rem;z-index:30;max-width:calc(100% - 32px);display:flex;gap:10px;align-items:center}
+.toast button{border:0;background:var(--bg);color:var(--ink);border-radius:999px;padding:4px 12px;font-weight:600}
+.kbd{font-size:.78rem;color:var(--muted)}
 
 /* Sign-in */
 .login{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:calc(24px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
@@ -144,6 +269,12 @@ textarea{min-height:70px;resize:vertical}
 .login .card > p{color:var(--muted);margin:0 0 18px}
 .boot{min-height:100vh;display:grid;place-items:center;color:var(--muted)}
 @media (prefers-reduced-motion:no-preference){.dlg{animation:pop .16s ease-out}@keyframes pop{from{transform:translateY(6px);opacity:.6}}}
+@media print{
+  header.bar,.legend,.toast,#modal,.panel .taskadd,.searchbar{display:none!important}
+  body{background:#fff;color:#000}
+  .tl-scroll{overflow:visible}.tl{min-width:0!important}
+  .cell,.mini,.tl-wrap,.agenda{break-inside:avoid}
+}
 </style>
 </head>
 <body>
@@ -167,293 +298,54 @@ textarea{min-height:70px;resize:vertical}
 <div id="app" hidden>
 <header class="bar"><div class="bar-in">
   <h1 class="title" id="title">Planner</h1>
-  <div class="seg" role="group" aria-label="Προβολή">
-    <button id="vYear" aria-pressed="true">Έτος</button>
-    <button id="vMonth" aria-pressed="false">Μήνας</button>
+  <div class="seg" role="group" aria-label="Προβολή" id="seg">
+    <button data-view="year">Έτος</button>
+    <button data-view="month">Μήνας</button>
+    <button data-view="week">Εβδομάδα</button>
+    <button data-view="day">Ημέρα</button>
+    <button data-view="agenda">Λίστα</button>
   </div>
   <div class="nav">
     <button class="btn icon" id="prev" aria-label="Προηγούμενο">‹</button>
     <button class="btn" id="todayBtn">Σήμερα</button>
     <button class="btn icon" id="next" aria-label="Επόμενο">›</button>
   </div>
+  <button class="btn icon" id="searchBtn" aria-label="Αναζήτηση" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
   <button class="btn primary" id="addBtn">+ Νέο</button>
   <div class="menu-wrap">
     <button class="btn icon" id="menuBtn" aria-label="Μενού" aria-expanded="false">⋯</button>
     <div class="menu" id="menu" hidden>
       <div class="who" id="who"></div>
+      <button id="mCats">Ημερολόγια και χρώματα</button>
+      <button id="mNotif">Ειδοποιήσεις</button>
       <button id="mExport">Εξαγωγή όλων σε .ics</button>
+      <button id="mPrint">Εκτύπωση αυτής της προβολής</button>
+      <button id="mKeys">Συντομεύσεις πληκτρολογίου</button>
+      <button id="mPass">Αλλαγή κωδικού</button>
       <button id="mLogout">Αποσύνδεση</button>
     </div>
   </div>
-</div></header>
+</div>
+<div class="searchbar" id="searchbar" hidden>
+  <input id="q" type="search" placeholder="Αναζήτηση σε τίτλους, σημειώσεις, τοποθεσίες, ημερολόγια…" aria-label="Αναζήτηση" autocomplete="off">
+  <div class="results" id="results" hidden></div>
+</div>
+</header>
 
 <main class="wrap">
   <div class="legend">
     <span><i class="sw"></i>Σαββατοκύριακο</span>
-    <span><i class="sw hol"></i>Εθνική / επίσημη αργία</span>
+    <span><i class="sw hol"></i>Αργία</span>
+    <button class="chip manage" id="chipsToggle" aria-expanded="false" hidden>Ημερολόγια ▾</button>
+    <span class="chips" id="catChips"></span>
     <span class="sync" id="sync"><i></i><span id="syncTxt">Συγχρονισμένο</span></span>
   </div>
   <section id="view"></section>
 </main>
 </div>
 <div id="modal"></div>
-<div class="toast" id="toast" hidden></div>
+<div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="toastBtn" hidden>Αναίρεση</button></div>
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyCM0jc1LPQw-kCLleoWx9WMhpQoQfc461A",
-  authDomain: "planner-ppelek.firebaseapp.com",
-  projectId: "planner-ppelek",
-  storageBucket: "planner-ppelek.firebasestorage.app",
-  messagingSenderId: "708575693106",
-  appId: "1:708575693106:web:6ba8fc7245a6dfe378ef2b"
-};
-const fb = initializeApp(firebaseConfig);
-const auth = getAuth(fb);
-let fs;
-try { fs = initializeFirestore(fb, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); }
-catch (e) { fs = initializeFirestore(fb, {}); }
-
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
-
-/* ---------- Calendar data ---------- */
-const MONTHS=["Ιανουάριος","Φεβρουάριος","Μάρτιος","Απρίλιος","Μάιος","Ιούνιος","Ιούλιος","Αύγουστος","Σεπτέμβριος","Οκτώβριος","Νοέμβριος","Δεκέμβριος"];
-const MONTHS_GEN=["Ιανουαρίου","Φεβρουαρίου","Μαρτίου","Απριλίου","Μαΐου","Ιουνίου","Ιουλίου","Αυγούστου","Σεπτεμβρίου","Οκτωβρίου","Νοεμβρίου","Δεκεμβρίου"];
-const DOW=["Δε","Τρ","Τε","Πε","Πα","Σα","Κυ"];
-const DOW_LONG=["Κυριακή","Δευτέρα","Τρίτη","Τετάρτη","Πέμπτη","Παρασκευή","Σάββατο"];
-const COLORS=["--ev1","--ev2","--ev3","--ev4","--ev5"];
-const pad=n=>String(n).padStart(2,"0");
-const key=(y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
-const parse=k=>{const[a,b,c]=k.split("-").map(Number);return new Date(a,b-1,c)};
-const kOf=dt=>key(dt.getFullYear(),dt.getMonth(),dt.getDate());
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-
-function orthodoxEaster(y){const a=y%4,b=y%7,c=y%19,d=(19*c+15)%30,e=(2*a+4*b-d+34)%7;
-  const mo=Math.floor((d+e+114)/31),da=((d+e+114)%31)+1;const dt=new Date(y,mo-1,da);dt.setDate(dt.getDate()+13);return dt}
-const holCache={};
-function holidays(y){
-  if(holCache[y])return holCache[y];
-  const E=orthodoxEaster(y),off=n=>{const d=new Date(E);d.setDate(d.getDate()+n);return kOf(d)};
-  const h={},add=(k,name,note="")=>{h[k]={name,note}};
-  add(key(y,0,1),"Πρωτοχρονιά");
-  add(key(y,0,6),"Θεοφάνεια");
-  add(off(-48),"Καθαρά Δευτέρα");
-  add(key(y,2,25),"Ευαγγελισμός / 25η Μαρτίου");
-  add(off(-2),"Μεγάλη Παρασκευή");
-  add(off(0),"Κυριακή του Πάσχα");
-  add(off(1),"Δευτέρα του Πάσχα");
-  const may1=key(y,4,1),diff=(parse(may1)-E)/864e5;
-  add(may1,"Πρωτομαγιά",diff>=-6&&diff<=1?"Συμπίπτει με τη Μεγάλη Εβδομάδα/Πάσχα· συνήθως μετατίθεται με υπουργική απόφαση.":"");
-  add(off(50),"Αγίου Πνεύματος","Αργία για το Δημόσιο· στον ιδιωτικό τομέα κατά συλλογική σύμβαση.");
-  add(key(y,7,15),"Κοίμηση της Θεοτόκου");
-  add(key(y,9,28),"Επέτειος του «Όχι»");
-  add(key(y,11,25),"Χριστούγεννα");
-  add(key(y,11,26),"Σύναξη της Θεοτόκου");
-  return holCache[y]=h;
-}
-const isWeekend=dt=>dt.getDay()===0||dt.getDay()===6;
-
-/* ---------- UI state ---------- */
-const now=new Date(), TODAY=kOf(now);
-let view="year", year=now.getFullYear()<2027?2027:now.getFullYear(), month=0;
-try{const s=JSON.parse(localStorage.getItem("planner-ui")||"{}");if(s.view)view=s.view;if(s.year)year=s.year;if(s.month!=null)month=s.month}catch(e){}
-const saveUI=()=>{try{localStorage.setItem("planner-ui",JSON.stringify({view,year,month}))}catch(e){}};
-let events={}, uid=null, unsub=null;
-const $=id=>document.getElementById(id);
-
-/* ---------- Auth ---------- */
-const AUTH_MSG={
-  "auth/invalid-credential":"Λάθος email ή κωδικός.",
-  "auth/wrong-password":"Λάθος κωδικός.",
-  "auth/user-not-found":"Δεν υπάρχει λογαριασμός με αυτό το email.",
-  "auth/invalid-email":"Το email δεν είναι έγκυρο.",
-  "auth/too-many-requests":"Πολλές αποτυχημένες προσπάθειες. Δοκίμασε ξανά σε λίγα λεπτά.",
-  "auth/network-request-failed":"Δεν υπάρχει σύνδεση στο ίντερνετ. Η πρώτη σύνδεση χρειάζεται ίντερνετ.",
-  "auth/unauthorized-domain":"Η διεύθυνση αυτή δεν έχει εγκριθεί στο Firebase (Authentication → Settings → Authorized domains)."
-};
-const showMsg=(el,t,ok)=>{el.innerHTML=t?`<div class="msg${ok?" ok":""}">${esc(t)}</div>`:""};
-$("loginForm").onsubmit=async e=>{
-  e.preventDefault();$("lBtn").disabled=true;showMsg($("lMsg"),"");
-  try{await signInWithEmailAndPassword(auth,$("lEmail").value.trim(),$("lPass").value)}
-  catch(err){showMsg($("lMsg"),AUTH_MSG[err.code]||"Η σύνδεση απέτυχε ("+err.code+").")}
-  $("lBtn").disabled=false;
-};
-$("lReset").onclick=async()=>{
-  const em=$("lEmail").value.trim();
-  if(!em){showMsg($("lMsg"),"Γράψε πρώτα το email σου και πάτα ξανά.");return}
-  try{await sendPasswordResetEmail(auth,em);showMsg($("lMsg"),"Σου στείλαμε email για νέο κωδικό. Κοίτα και στα ανεπιθύμητα.",true)}
-  catch(err){showMsg($("lMsg"),AUTH_MSG[err.code]||"Δεν στάλθηκε ("+err.code+").")}
-};
-
-onAuthStateChanged(auth,user=>{
-  $("boot").hidden=true;
-  if(unsub){unsub();unsub=null}
-  if(!user){uid=null;events={};$("app").hidden=true;$("login").hidden=false;return}
-  uid=user.uid;$("who").textContent=user.email;
-  $("login").hidden=true;$("app").hidden=false;
-  render();
-  unsub=onSnapshot(collection(fs,"users",uid,"events"),{includeMetadataChanges:true},snap=>{
-    const next={};snap.forEach(d=>{const v=d.data();if(v&&v.date)next[d.id]=v});
-    events=next;setSync(snap.metadata.hasPendingWrites,snap.metadata.fromCache);render();
-  },err=>{toast("Πρόβλημα με τα δεδομένα: "+err.code)});
-});
-
-/* ---------- Sync indicator ---------- */
-let pending=false,cached=false;
-function setSync(p,c){pending=p;cached=c;paintSync()}
-function paintSync(){
-  const off=!navigator.onLine;
-  $("sync").classList.toggle("off",off||pending);
-  $("syncTxt").textContent=off?(pending?"Χωρίς ίντερνετ · οι αλλαγές θα σταλούν αργότερα":"Χωρίς ίντερνετ · προβολή αποθηκευμένων"):pending?"Αποστολή αλλαγών…":"Συγχρονισμένο";
-}
-addEventListener("online",paintSync);addEventListener("offline",paintSync);
-
-/* ---------- Store ---------- */
-function saveEvent(id,data){
-  events[id]=data;render();
-  setDoc(doc(fs,"users",uid,"events",id),data).catch(err=>toast("Δεν αποθηκεύτηκε: "+err.code));
-}
-function removeEvent(id){
-  delete events[id];render();
-  deleteDoc(doc(fs,"users",uid,"events",id)).catch(err=>toast("Δεν διαγράφηκε: "+err.code));
-}
-
-/* ---------- Helpers ---------- */
-function byDate(){const m={};Object.entries(events).forEach(([id,ev])=>{(m[ev.date]=m[ev.date]||[]).push({id,...ev})});
-  Object.values(m).forEach(a=>a.sort((x,y)=>(x.start||"99").localeCompare(y.start||"99")));return m}
-const fmtLong=k=>{const d=parse(k);return `${DOW_LONG[d.getDay()]} ${d.getDate()} ${MONTHS_GEN[d.getMonth()]} ${d.getFullYear()}`};
-let toastT;function toast(t){const el=$("toast");el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,2600)}
-
-/* ---------- Render ---------- */
-const V=$("view");
-function render(){
-  if(!uid)return;
-  $("vYear").setAttribute("aria-pressed",view==="year");
-  $("vMonth").setAttribute("aria-pressed",view==="month");
-  $("title").textContent=view==="year"?`Planner ${year}`:`${MONTHS[month]} ${year}`;
-  view==="year"?renderYear():renderMonth();saveUI();
-}
-function cellsFor(y,m){const first=new Date(y,m,1),lead=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate();
-  const total=Math.ceil((lead+days)/7)*7,out=[];for(let i=0;i<total;i++)out.push(new Date(y,m,1-lead+i));return out}
-function renderYear(){
-  const H=holidays(year),E=byDate();let html='<div class="year">';
-  for(let m=0;m<12;m++){
-    html+=`<article class="mini"><h3><button data-month="${m}">${MONTHS[m]}</button></h3><div class="mgrid">`+DOW.map(d=>`<span class="dow">${d}</span>`).join("");
-    cellsFor(year,m).forEach(dt=>{
-      if(dt.getMonth()!==m){html+="<span></span>";return}
-      const k=kOf(dt),h=H[k],cls=["md"],n=(E[k]||[]).length;
-      if(h||isWeekend(dt))cls.push("green");if(h)cls.push("hol");if(k===TODAY)cls.push("today");
-      const lbl=`${fmtLong(k)}${h?" · "+h.name:""}${n?` · ${n} event`:""}`;
-      html+=`<button class="${cls.join(" ")}" data-day="${k}" title="${esc(lbl)}" aria-label="${esc(lbl)}">${dt.getDate()}${n?'<i class="dot"></i>':""}</button>`;
-    });
-    html+="</div></article>";
-  }
-  V.innerHTML=html+"</div>";
-}
-function renderMonth(){
-  const E=byDate(),list=[];
-  let html=`<div class="mhead"><h2>${MONTHS[month]} ${year}</h2><span class="count" id="mcount"></span></div><div class="month">`+DOW.map(d=>`<span class="dow" style="text-align:center">${d}</span>`).join("");
-  cellsFor(year,month).forEach(dt=>{
-    const k=kOf(dt),inM=dt.getMonth()===month,h=holidays(dt.getFullYear())[k],evs=E[k]||[],cls=["cell"];
-    if(h||isWeekend(dt))cls.push("green");if(!inM)cls.push("out");if(k===TODAY)cls.push("today");
-    html+=`<button class="${cls.join(" ")}" data-day="${k}" aria-label="${esc(fmtLong(k)+(h?" · "+h.name:"")+(evs.length?` · ${evs.length} event`:""))}"><span class="num">${dt.getDate()}</span>${h?`<span class="hname">${esc(h.name)}</span>`:""}${evs.slice(0,3).map(e=>`<span class="ev" style="--c:var(${COLORS[e.color||0]})">${e.start?`<b>${e.start}</b> `:""}${esc(e.title)}</span>`).join("")}${evs.length>3?`<span class="more">+${evs.length-3} ακόμη</span>`:""}</button>`;
-    if(inM){if(h)list.push({k,hol:h});evs.forEach(e=>list.push({k,ev:e}))}
-  });
-  html+=`</div><section class="agenda"><h3>Ο μήνας σε λίστα</h3>`;
-  if(!list.length)html+=`<p class="empty">Κανένα event ή αργία αυτόν τον μήνα. Πάτα σε μια μέρα για να προσθέσεις.</p>`;
-  list.forEach(x=>{const d=parse(x.k);
-    html+=`<button class="arow" ${x.ev?`data-ev="${x.ev.id}"`:`data-day="${x.k}"`}><span class="d">${d.getDate()} ${MONTHS_GEN[d.getMonth()].slice(0,3)}<small>${DOW_LONG[d.getDay()]}</small></span><span class="t">${
-      x.hol?`<span class="tag">Αργία</span>${esc(x.hol.name)}${x.hol.note?`<span class="note">${esc(x.hol.note)}</span>`:""}`
-      :`<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:var(${COLORS[x.ev.color||0]});margin-right:6px"></span>${x.ev.start?`<b>${x.ev.start}${x.ev.end?"–"+x.ev.end:""}</b> · `:""}${esc(x.ev.title)}${x.ev.note?`<span class="note">${esc(x.ev.note)}</span>`:""}`}</span></button>`});
-  V.innerHTML=html+"</section>";
-  const n=list.filter(x=>x.ev).length;$("mcount").textContent=n?`${n} event${n>1?"s":""}`:"";
-}
-
-/* ---------- Dialogs ---------- */
-const M=$("modal");const close=()=>{M.innerHTML=""};
-function holiBox(k){const h=holidays(parse(k).getFullYear())[k];return h?`<div class="holi"><b>${esc(h.name)}</b>${h.note?"<br>"+esc(h.note):""}</div>`:""}
-function openDay(k){
-  const evs=byDate()[k]||[];if(!evs.length)return openEdit(null,k);
-  M.innerHTML=`<div class="scrim" data-scrim><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dt"><h2 id="dt">${fmtLong(k)}</h2><p class="sub">${evs.length} event</p>${holiBox(k)}
-    <div class="dayevents">${evs.map(e=>`<button data-ev="${e.id}" style="--c:var(${COLORS[e.color||0]})">${e.start?`<b>${e.start}${e.end?"–"+e.end:""}</b> · `:""}${esc(e.title)}</button>`).join("")}</div>
-    <div class="actions"><button class="btn" data-close>Κλείσιμο</button><button class="btn primary" id="addHere">+ Νέο event</button></div></div></div>`;
-  $("addHere").onclick=()=>openEdit(null,k);
-}
-function openEdit(id,k){
-  const ev=id?events[id]:{title:"",date:k||(view==="month"?key(year,month,1):(year===now.getFullYear()?TODAY:key(year,0,1))),start:"",end:"",note:"",color:0};
-  M.innerHTML=`<div class="scrim" data-scrim><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="et"><h2 id="et">${id?"Επεξεργασία event":"Νέο event"}</h2><p class="sub" id="esub">${fmtLong(ev.date)}</p>${holiBox(ev.date)}
-    <form id="f">
-      <label>Τίτλος<input id="fTitle" required maxlength="120" value="${esc(ev.title)}" placeholder="π.χ. Εφημερία, ιατρείο, μάθημα"></label>
-      <label>Ημερομηνία<input id="fDate" type="date" required value="${ev.date}"></label>
-      <div class="row2"><label>Έναρξη<input id="fStart" type="time" value="${ev.start||""}"></label><label>Λήξη<input id="fEnd" type="time" value="${ev.end||""}"></label></div>
-      <label>Σημειώσεις<textarea id="fNote" maxlength="2000">${esc(ev.note)}</textarea></label>
-      <div><span style="font-size:.8rem;font-weight:600;color:var(--muted)">Χρώμα</span><div class="colors">${COLORS.map((c,i)=>`<input type="radio" name="col" id="col${i}" value="${i}" ${i==(ev.color||0)?"checked":""}><label for="col${i}" style="--c:var(${c})" aria-label="Χρώμα ${i+1}"></label>`).join("")}</div></div>
-      <div id="conf"></div>
-      <div class="actions">${id?'<button type="button" class="btn danger left" id="del">Διαγραφή</button>':""}<button type="button" class="btn" data-close>Άκυρο</button><button type="submit" class="btn primary">Αποθήκευση</button></div>
-    </form></div></div>`;
-  const f=$("f");
-  $("fDate").onchange=e=>{if(e.target.value)$("esub").textContent=fmtLong(e.target.value)};
-  f.onsubmit=e=>{e.preventDefault();
-    const s=$("fStart").value,en=$("fEnd").value;
-    if(s&&en&&en<s){$("conf").innerHTML='<div class="msg">Η λήξη είναι πριν την έναρξη. Διόρθωσε την ώρα λήξης.</div>';return}
-    const data={title:$("fTitle").value.trim(),date:$("fDate").value,start:s,end:en,note:$("fNote").value.trim(),color:+(f.querySelector('input[name="col"]:checked')||{value:0}).value,updated:Date.now()};
-    if(!data.title||!data.date)return;
-    saveEvent(id||("e"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),data);close();toast(id?"Αποθηκεύτηκε":"Προστέθηκε");
-  };
-  if(id)$("del").onclick=()=>{
-    $("conf").innerHTML=`<div class="msg">Να διαγραφεί οριστικά; <button type="button" class="btn danger" id="yes">Διαγραφή</button><button type="button" class="btn" id="no">Όχι</button></div>`;
-    $("yes").onclick=()=>{removeEvent(id);close();toast("Διαγράφηκε")};$("no").onclick=()=>$("conf").innerHTML="";
-  };
-}
-M.addEventListener("click",e=>{
-  if(e.target.matches("[data-close]")||e.target.matches("[data-scrim]"))return close();
-  const b=e.target.closest("[data-ev]");if(b)openEdit(b.dataset.ev);
-});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(M.innerHTML)close();$("menu").hidden=true}});
-
-/* ---------- Export .ics ---------- */
-function icsText(){
-  const e=s=>String(s||"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n");
-  const d8=k=>k.replace(/-/g,""),t6=t=>t.replace(":","")+"00";
-  const stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
-  const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Planner//EL","CALSCALE:GREGORIAN","X-WR-CALNAME:Planner"];
-  Object.entries(events).forEach(([id,v])=>{
-    L.push("BEGIN:VEVENT",`UID:${id}@planner-ppelek`,`DTSTAMP:${stamp}`);
-    if(v.start){L.push(`DTSTART;TZID=Europe/Athens:${d8(v.date)}T${t6(v.start)}`);L.push(`DTEND;TZID=Europe/Athens:${d8(v.date)}T${t6(v.end&&v.end>v.start?v.end:v.start)}`)}
-    else{const n=parse(v.date);n.setDate(n.getDate()+1);L.push(`DTSTART;VALUE=DATE:${d8(v.date)}`,`DTEND;VALUE=DATE:${d8(kOf(n))}`)}
-    L.push(`SUMMARY:${e(v.title)}`);if(v.note)L.push(`DESCRIPTION:${e(v.note)}`);L.push("END:VEVENT");
-  });
-  L.push("END:VCALENDAR");return L.join("\r\n");
-}
-async function exportIcs(){
-  const name=`planner-${TODAY}.ics`,file=new File([icsText()],name,{type:"text/calendar"});
-  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Planner"});return}}catch(e){if(e.name==="AbortError")return}
-  const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("Το αρχείο αποθηκεύτηκε");
-}
-
-/* ---------- Navigation ---------- */
-V.addEventListener("click",e=>{
-  const mb=e.target.closest("[data-month]");if(mb){month=+mb.dataset.month;view="month";render();scrollTo(0,0);return}
-  const evb=e.target.closest("[data-ev]");if(evb){openEdit(evb.dataset.ev);return}
-  const db=e.target.closest("[data-day]");if(db){const d=parse(db.dataset.day);
-    if(view==="month"&&d.getMonth()!==month){year=d.getFullYear();month=d.getMonth();render();return}
-    openDay(db.dataset.day)}
-});
-$("vYear").onclick=()=>{view="year";render()};
-$("vMonth").onclick=()=>{view="month";render()};
-const step=n=>{if(view==="year")year+=n;else{month+=n;if(month<0){month=11;year--}if(month>11){month=0;year++}}render()};
-$("prev").onclick=()=>step(-1);$("next").onclick=()=>step(1);
-$("todayBtn").onclick=()=>{year=now.getFullYear();month=now.getMonth();render()};
-$("addBtn").onclick=()=>openEdit(null);
-$("menuBtn").onclick=e=>{e.stopPropagation();const m=$("menu");m.hidden=!m.hidden;$("menuBtn").setAttribute("aria-expanded",!m.hidden)};
-document.addEventListener("click",e=>{if(!e.target.closest(".menu-wrap"))$("menu").hidden=true});
-$("mExport").onclick=()=>{$("menu").hidden=true;exportIcs()};
-$("mLogout").onclick=()=>{$("menu").hidden=true;signOut(auth)};
-</script>
+<script type="module" src="app.js"></script>
 </body>
 </html>
