@@ -196,7 +196,8 @@ let events={}, tasks={}, notes={}, cats=DEFAULT_CATS, uid=null, unsubs=[], agend
 const $=id=>document.getElementById(id);
 const catOf=ev=>cats.find(c=>c.id===ev.cat);
 const iconOf=ev=>svgI(catIcon(catOf(ev)),12);
-const colorOf=ev=>ev.hex||(catOf(ev)||{}).color||(typeof ev.color==="number"?LEGACY[ev.color]:null)||"#8a8f98";
+const isDone=ev=>!!(ev&&(ev.done||(ev.doneOcc&&ev.occ&&ev.doneOcc.includes(ev.occ))));
+const colorOf=ev=>isDone(ev)?((cats.find(c=>c.id==="c-done")||{}).color||"#6cc07a"):ev.hex||(catOf(ev)||{}).color||(typeof ev.color==="number"?LEGACY[ev.color]:null)||"#8a8f98";
 const GRP_DEF={"c-efim":"h","c-iatr":"h","c-heg":"h","c-math":"h","c-syn":"h","c-meet":"h"};
 const grpOf=c=>c?(c.grp||GRP_DEF[c.id]||"p"):"p";
 const SETS=[["all","Όλα"],["h","Νοσοκομείο"],["p","Προσωπικά"]];
@@ -399,7 +400,7 @@ function renderQuarter(){
 
 function chip(e,cls=""){
   const cont=e.sp&&e.i>0, span=e.sp>0;
-  const lbl=span?`${cont?"◂ ":""}${iconOf(e)}${esc(e.title)}${e.i<e.sp?" ▸":""}`:`${iconOf(e)}${e.start?`<b>${e.start}</b> `:""}${esc(e.title)}`;
+  const lbl=span?`${cont?"◂ ":""}${iconOf(e)}${esc(e.title)}${e.i<e.sp?" ▸":""}`:`${iconOf(e)}${e.start?`<b>${e.start}</b> `:""}${isDone(e)&&!e.isTask?"✓ ":""}${esc(e.title)}`;
   return `<span class="ev${span?" span":""}${cont?" cont":""} ${cls}" style="--c:${esc(colorOf(e))}" data-ev="${esc(e.id)}" data-occ="${e.occ}" data-day="${e.day}" data-drag="day">${lbl}${isSeries(e)?'<span class="rep">↻</span>':""}</span>`;
 }
 function renderMonth(){
@@ -443,7 +444,7 @@ function dayPanel(k,E){
     for(const e of evs){const c=catOf(e);
       if(e.start&&!e.sp){const s0=toMin(e.start);if(lastEnd!=null&&s0-lastEnd>=30)html+=`<div class="dp-gap"><span>ελεύθερο ${fmtDur(s0-lastEnd)}</span></div>`;const en=e.end?toMin(e.end):s0+DUR;lastEnd=Math.max(lastEnd??0,en)}
       const tm=e.sp?`<b>${e.i+1}/${e.sp+1}</b><small>μέρες</small>`:e.start?`<b>${e.start}</b><small>${e.end||""}</small>`:`<b>Όλη</b><small>μέρα</small>`;
-      html+=`<button class="dp-ev" data-ev="${esc(e.id)}" data-occ="${e.occ}" style="--c:${esc(colorOf(e))}"><span class="tm">${tm}</span><span class="bub">${svgI(catIcon(c),16)}</span><span class="tx"><b>${esc(e.title)}${isSeries(e)?'<span class="rep">↻</span>':""}</b><small>${esc([c&&c.name,e.location||e.address].filter(Boolean).join(" · "))}</small></span></button>`}
+      html+=`<button class="dp-ev" data-ev="${esc(e.id)}" data-occ="${e.occ}" style="--c:${esc(colorOf(e))}"><span class="tm">${tm}</span><span class="bub">${svgI(catIcon(c),16)}</span><span class="tx"><b>${isDone(e)&&!e.isTask?"✓ ":""}${esc(e.title)}${isSeries(e)?'<span class="rep">↻</span>':""}</b><small>${esc([c&&c.name,e.location||e.address].filter(Boolean).join(" · "))}</small></span></button>`}
     html+=`</div>`;
   }else if(!h)html+=`<p class="dp-empty">Ελεύθερη μέρα. Πάτα + για νέο event.</p>`;
   const open=ts.filter(t=>!t.done);
@@ -594,7 +595,7 @@ function timeline(days){
     for(const it of items){
       const e=it.ev,top=(it.s-minH*60)*PXM,ht=Math.max((it.e-it.s)*PXM,20),w=100/it.cols;
       const sub=[e.end?`${e.start}–${e.end}`:e.start,e.location||e.address||""].filter(Boolean).join(" · ");
-      html+=`<button class="tev" style="--c:${esc(colorOf(e))};top:${top}px;height:${ht}px;left:calc(${it.col*w}% + 2px);width:calc(${w}% - 4px)" data-ev="${esc(e.id)}" data-occ="${e.occ}" data-day="${k}" data-drag="time" aria-label="${esc(e.title+" "+sub)}"><b>${iconOf(e)}${esc(e.title)}${isSeries(e)?'<span class="rep">↻</span>':""}</b>${ht>30?`<small>${esc(sub)}</small>`:""}</button>`;
+      html+=`<button class="tev" style="--c:${esc(colorOf(e))};top:${top}px;height:${ht}px;left:calc(${it.col*w}% + 2px);width:calc(${w}% - 4px)" data-ev="${esc(e.id)}" data-occ="${e.occ}" data-day="${k}" data-drag="time" aria-label="${esc(e.title+" "+sub)}"><b>${iconOf(e)}${isDone(e)?"✓ ":""}${esc(e.title)}${isSeries(e)?'<span class="rep">↻</span>':""}</b>${ht>30?`<small>${esc(sub)}</small>`:""}</button>`;
     }
     if(n===1){const srt=items.slice().sort((a,b)=>a.s-b.s);let le=null;for(const it of srt){if(le!=null&&it.s-le>=45){const mid=((le+it.s)/2-minH*60)*PXM;html+=`<div class="tgap" style="top:${mid}px">ελεύθερο ${fmtDur(it.s-le)}</div>`}le=Math.max(le??0,it.e)}}
     if(k===T)html+=`<div class="nowline" id="nowline"></div>`;
@@ -668,7 +669,7 @@ function renderAgenda(){
     for(const e of evs){const c=catOf(e);
       if(e.start&&!e.sp){const s0=toMin(e.start);if(lastEnd!=null&&s0-lastEnd>=30)html+=`<div class="dp-gap"><span>ελεύθερο ${fmtDur(s0-lastEnd)}</span></div>`;lastEnd=Math.max(lastEnd??0,e.end?toMin(e.end):s0+DUR)}
       const tm=e.sp?`<b>${e.i+1}/${e.sp+1}</b><small>μέρες</small>`:e.start?`<b>${e.start}</b><small>${e.end||""}</small>`:`<b>Όλη</b><small>μέρα</small>`;
-      html+=`<button class="dp-ev" data-ev="${esc(e.id)}" data-occ="${e.occ}" style="--c:${esc(colorOf(e))}"><span class="tm">${tm}</span><span class="bub">${svgI(catIcon(c),16)}</span><span class="tx"><b>${esc(e.title)}${isSeries(e)?'<span class="rep">↻</span>':""}</b><small>${esc([c&&c.name,e.location||e.address].filter(Boolean).join(" · "))}</small></span></button>`}
+      html+=`<button class="dp-ev" data-ev="${esc(e.id)}" data-occ="${e.occ}" style="--c:${esc(colorOf(e))}"><span class="tm">${tm}</span><span class="bub">${svgI(catIcon(c),16)}</span><span class="tx"><b>${isDone(e)&&!e.isTask?"✓ ":""}${esc(e.title)}${isSeries(e)?'<span class="rep">↻</span>':""}</b><small>${esc([c&&c.name,e.location||e.address].filter(Boolean).join(" · "))}</small></span></button>`}
     if(ts.length)html+=`<button class="agtasks" data-goday="${k}">☐ ${ts.length} εκκρεμότητ${ts.length>1?"ες":"α"}: ${esc(ts.slice(0,3).map(t=>t.title).join(", "))}${ts.length>3?"…":""}</button>`;
     if(!evs.length&&!h&&!ts.length)html+=`<p class="dp-empty">Τίποτα προγραμματισμένο.</p>`;
     html+=`</article>`;i++;
@@ -749,6 +750,7 @@ function openEdit(id,occ,preset){
   const extraOpen=!!(ev.address||ev.url||(ev.alert1??-1)>=0||(ev.alert2??-1)>=0||ev.hex||hex||sp);
   dlg(id?"Επεξεργασία event":"Νέο event",esc(fmtLong(shownDate))+(series?` · ${esc(repeatLabel(ev.repeat,ev.date))}`:""),`${holiBox(shownDate)}
     <form id="f" novalidate>
+      ${id?`<div class="donebar"><button type="button" class="btn ${isDone({...ev,occ})?"done-on":""}" id="fDone">${isDone({...ev,occ})?"✓ Ολοκληρώθηκε · αναίρεση":"✓ Σήμανση ως ολοκληρωμένο"}</button><span class="kbd">${isSeries(ev)?"Μόνο για αυτή τη φορά. ":""}Μένει στο ημερολόγιό του, γίνεται πράσινο.</span></div>`:""}
       <label>Τίτλος<input id="fTitle" required maxlength="120" value="${esc(ev.title)}" placeholder="π.χ. Εφημερία, ιατρείο, μάθημα"></label>
       <div><span class="fieldlbl">Ημερολόγιο</span>${catPicker(ev.cat)}</div>
       <div class="row2">${dateField("fDate","Ημερομηνία",shownDate)}${dateField("fEndDate","Έως (για πολλές μέρες)",shownEnd)}</div>
@@ -793,6 +795,9 @@ function openEdit(id,occ,preset){
     },700);
   };
   $("fAddr").addEventListener("blur",()=>setTimeout(()=>{const S=$("sugg");if(S)S.hidden=true},200));
+  if($("fDone"))$("fDone").onclick=()=>{const e0=events[id];if(!e0)return;let ne;
+    if(isSeries(e0)){const set=new Set(e0.doneOcc||[]);set.has(occ)?set.delete(occ):set.add(occ);ne={...e0,doneOcc:[...set]}}else ne={...e0,done:!e0.done};
+    saveEvent(id,ne);close();toast(isDone({...ne,occ})?"Ολοκληρώθηκε ✓":"Ξανά σε εκκρεμότητα")};
   const read=()=>{
     const hv=(f.querySelector('input[name="hex"]:checked')||{}).value||"",rep=$("fRep").value,allDay=$("fAllDay").checked;
     return{title:$("fTitle").value.trim(),date:readDate("fDate"),endDate:readDate("fEndDate"),start:allDay?"":readTime("fStart"),end:allDay?"":readTime("fEnd"),
@@ -816,7 +821,7 @@ function openEdit(id,occ,preset){
     if(d.url&&!safeUrl(d.url))return err("Ο σύνδεσμος δεν είναι σωστός.");
     if(d.url)d.url=safeUrl(d.url);
     if(!id){saveEvent(newId("e"),{...d,exdates:[]});close();toast("Προστέθηκε");return}
-    if(!series){saveEvent(id,{...d,exdates:[]});close();toast("Αποθηκεύτηκε");return}
+    if(!series){saveEvent(id,{...src,...d,exdates:[]});close();toast("Αποθηκεύτηκε");return}
     $("conf").innerHTML=`<div class="msg info">Αλλαγή σε: <button type="button" class="btn" id="sOne">Μόνο αυτή τη φορά</button><button type="button" class="btn primary" id="sAll">Όλη τη σειρά</button></div>`;
     $("sOne").onclick=()=>{
       saveEvent(id,{...src,exdates:[...new Set([...(src.exdates||[]),occ])]});
@@ -1087,15 +1092,17 @@ function openImport(){
     const fresh=out.filter(e=>!(e.uid&&have.has(e.uid))&&!haveKey.has(`${e.title}|${e.date}|${e.start||""}`));
     const T=todayK(),past=fresh.filter(e=>(e.repeat==="none"?(e.endDate||e.date):(e.until||"9999"))<addDays(T,-365)).length;
     $("impRes").innerHTML=`<div class="impsum">Βρέθηκαν <b>${out.length}</b> events στο «${esc(f.name)}».<br>Νέα για εισαγωγή: <b>${fresh.length}</b>${out.length-fresh.length?` · ήδη υπάρχουν: ${out.length-fresh.length}`:""}${skipped.cancel?` · ακυρωμένα (παραλείπονται): ${skipped.cancel}`:""}${skipped.unsup?`<br>${skipped.unsup} επαναλαμβανόμενα με σύνθετο κανόνα μπαίνουν ως μία φορά.`:""}</div>
-    ${fresh.length?`<div class="fgrp"><span class="fieldlbl">Σε ποιο ημερολόγιο να μπουν</span>${catPicker("c-other")}</div>
+    ${fresh.length?`<div class="fgrp"><span class="fieldlbl">Σε ποιο ημερολόγιο να μπουν</span>${catPicker("__none")}</div>
+    <label class="chk"><input type="checkbox" id="impDone"> Σήμανση όλων ως ολοκληρωμένα (π.χ. για το παλιό ημερολόγιο «Done»)</label>
     ${past?`<label class="chk"><input type="checkbox" id="impOld"> Να μπουν και τα ${past} παλιά (πάνω από 1 χρόνο πριν)</label>`:""}
     <div class="actions"><button type="button" class="btn primary" id="impGo">Εισαγωγή ${fresh.length} events</button></div>`:""}`;
     if(!fresh.length)return;
     $("impGo").onclick=async()=>{
-      const cat=(M.querySelector('input[name=cat]:checked')||{}).value||"";const old=$("impOld")?$("impOld").checked:true;
+      const ck=M.querySelector('input[name=cat]:checked');if(!ck){toast("Διάλεξε πρώτα σε ποιο ημερολόγιο να μπουν");return}
+      const cat=ck.value||"",mkDone=$("impDone").checked;const old=$("impOld")?$("impOld").checked:true;
       const list=fresh.filter(e=>old||(e.repeat==="none"?(e.endDate||e.date):(e.until||"9999"))>=addDays(T,-365));
       $("impGo").disabled=true;let n=0;const ids=[];
-      for(const e of list){const id=newId("e");ids.push(id);put("events",id,{...e,cat,created:Date.now()},events);n++;if(n%40===0){$("impGo").textContent=`Αποθήκευση… ${n}/${list.length}`;await new Promise(r=>setTimeout(r,250))}}
+      for(const e of list){const id=newId("e");ids.push(id);put("events",id,{...e,cat,...(mkDone?{done:true}:{}),created:Date.now()},events);n++;if(n%40===0){$("impGo").textContent=`Αποθήκευση… ${n}/${list.length}`;await new Promise(r=>setTimeout(r,250))}}
       close();toast(`Μπήκαν ${n} events`,()=>{ids.forEach(id=>del("events",id,events));toast("Η εισαγωγή αναιρέθηκε")});
     };
   };
