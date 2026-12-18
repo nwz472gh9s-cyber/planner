@@ -620,7 +620,7 @@ function openTask(id,preset){
     <div class="fgrp"><span class="fieldlbl">Ημερολόγιο</span>${catPicker(v.cat||"")}</div>
     ${iconField(v.icon||"")}
     <label class="chk"><input type="checkbox" id="tImp" ${v.imp?"checked":""}> ❗ Σημαντική (κόκκινη, πρώτη στα «Άμεσα»)</label>
-    ${alertBox(v,true)}
+    ${alertBox(tEff(v),true)}
     <label>Σημείωση<textarea id="tNote" rows="3" maxlength="2000">${esc(v.note||"")}</textarea></label>
     ${t?`<p class="kbd">Δημιουργήθηκε ${esc(fmtShort(createdK(v)))}${taskDeadline(v)?` · προθεσμία ${esc(fmtShort(taskDeadline(v)))}`:""}</p>`:""}
     <div class="actions">${t?`<button type="button" class="btn" id="tEv">Κάνε την event</button><button type="button" class="btn danger" id="tDel">Διαγραφή</button>`:""}<span style="flex:1"></span><button type="button" class="btn" data-close>Άκυρο</button><button class="btn primary" type="submit">Αποθήκευση</button></div></form>`);
@@ -868,11 +868,12 @@ function alertAt(e,n,k){ // ms of reminder n (1|2) for an item on day k, or null
   if(e.start){const[h,m]=e.start.split(":");b.setHours(+h,+m,0,0)}else b.setHours(ALLDAY_H,0,0,0);
   return b.getTime()-a*60000;
 }
+const tEff=t=>t.alert1===undefined?{...t,alert1:0}:t; // tasks: automatic reminder at the deadline (14:00) unless set otherwise
 const alertKey=(e,n)=>{const a=e["alert"+n];return a===-2?`c${+e["a"+n+"d"]||0}_${(e["a"+n+"t"]||"14:00").replace(":","")}`:String(a)};
 const hm=(n,v)=>{const[h,m]=v.split(":").map(Number);return `<select id="fA${n}th" aria-label="Ώρα">${[...Array(24)].map((_,i)=>`<option ${i===h?"selected":""}>${pad(i)}</option>`).join("")}</select>:<select id="fA${n}tm" aria-label="Λεπτά">${[...Array(12)].map((_,i)=>`<option ${i*5===m-(m%5)?"selected":""}>${pad(i*5)}</option>`).join("")}</select>`};
 function alertBox(ev,forTask){
   const one=n=>{const a=ev["alert"+n]??-1;return `<div><select id="fA${n}" aria-label="${n===1?"Υπενθύμιση":"Δεύτερη υπενθύμιση"}">${alertOptions(a)}</select><div class="alcust" id="fA${n}c" ${a===-2?"":"hidden"}><input type="number" id="fA${n}d" min="0" max="60" value="${+ev["a"+n+"d"]||0}" aria-label="Μέρες πριν"> μέρες πριν, στις ${hm(n,ev["a"+n+"t"]||"14:00")}</div></div>`};
-  return `<div class="alertbox"><span class="fieldlbl">🔔 Υπενθύμιση</span><div class="row2">${one(1)}${one(2)}</div><p class="kbd al-hint">${forTask?"Μετράει από την προθεσμία, στις 14:00. Χωρίς προθεσμία, από το τέλος του χρονικού πλαισίου.":"Στα ολοήμερα, «Τη στιγμή του event» σημαίνει 14:00 της ημέρας. Με «Δική μου» διαλέγεις εσύ μέρα και ώρα."}</p></div>`;
+  return `<div class="alertbox"><span class="fieldlbl">🔔 Υπενθύμιση</span><div class="row2">${one(1)}${one(2)}</div><p class="kbd al-hint">${forTask?"Από προεπιλογή έρχεται ειδοποίηση την ημέρα της προθεσμίας, στις 14:00. Χωρίς προθεσμία, μετράει από το τέλος του χρονικού πλαισίου («Κάποια στιγμή»: καμία). Διάλεξε «Καμία» για να μην έρχεται.":"Στα ολοήμερα, «Τη στιγμή του event» σημαίνει 14:00 της ημέρας. Με «Δική μου» διαλέγεις εσύ μέρα και ώρα."}</p></div>`;
 }
 function iconField(cur){return `<div class="icfield"><span class="fieldlbl">Σηματάκι</span><button type="button" class="cicon" id="fIcBtn" aria-expanded="false" title="Διάλεξε σηματάκι">${svgI(cur,18)||"·"}</button><span class="kbd" id="fIcLbl">${cur&&ICONS[cur]?esc(ICONS[cur][0]):"Από το ημερολόγιο"}</span><input type="hidden" id="fIcon" value="${esc(cur||"")}"><div id="fIcBox" class="palbox" hidden>${iconGrid(cur,"data-fic")}<button type="button" class="btn" data-fic="" style="margin-top:6px">↺ Από το ημερολόγιο</button></div></div>`}
 function wireIcon(){const b=$("fIcBtn");if(!b)return;b.onclick=()=>{const x=$("fIcBox");x.hidden=!x.hidden;b.setAttribute("aria-expanded",!x.hidden)};
@@ -1071,7 +1072,7 @@ function scheduleAlerts(){
     if(e.i!==0)continue;const sig=e.id+e.occ;if(seen.has(sig))continue;seen.add(sig);
     for(const n of[1,2]){const at=alertAt(e,n,e.occ);if(at&&at>now&&at-now<7*864e5)alertTimers.push(setTimeout(()=>notify(e),at-now))}
   }
-  for(const t of openTasks())for(const n of[1,2]){const at=alertAt(t,n,t.due||taskDeadline(t));if(at&&at>now&&at-now<7*864e5)alertTimers.push(setTimeout(()=>notify({...t,start:"",occ:t.due||taskDeadline(t)}),at-now))}
+  for(const t0 of openTasks())for(const n of[1,2]){const t=tEff(t0);const at=alertAt(t,n,t.due||taskDeadline(t));if(at&&at>now&&at-now<7*864e5)alertTimers.push(setTimeout(()=>notify({...t,start:"",occ:t.due||taskDeadline(t)}),at-now))}
 }
 function notify(e){
   const body=[e.start?`${e.start}${e.end?"–"+e.end:""}`:"Ολοήμερο",e.location].filter(Boolean).join(" · ");
@@ -1115,7 +1116,7 @@ async function syncAlerts(){
       want[id]={uid,at:Timestamp.fromMillis(at),title:e.title,body:[`${day} · ${when}`,e.location].filter(Boolean).join(" · "),tag:`${e.id}_${e.occ}`};
     }
   }
-  for(const t of openTasks()){const k=t.due||taskDeadline(t);
+  for(const t0 of openTasks()){const t=tEff(t0),k=t.due||taskDeadline(t);
     for(const n of[1,2]){const at=alertAt(t,n,k);if(!at||at<nowMs-60000||at>nowMs+61*864e5)continue;
       const id=`${uid}_${t.id}_${k}_${alertKey(t,n)}`.replace(/[^A-Za-z0-9_-]/g,"");
       want[id]={uid,at:Timestamp.fromMillis(at),title:"☐ "+t.title,body:`Εργασία · έως ${k===todayK()?"σήμερα":fmtShort(k)}`,tag:`${t.id}_${k}`}}}
