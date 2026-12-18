@@ -724,8 +724,8 @@ body.nowk .month{grid-template-columns:repeat(7,minmax(0,1fr))}body.nowk .month 
 @media (min-width:1100px){
   body.side-on .side{display:flex;flex-direction:column;height:calc(100dvh - var(--hdr,62px));max-height:none;overflow:hidden;padding:10px 2px 10px}
   .side .sbox{flex:0 0 auto;padding:9px 10px 7px;margin-bottom:9px;border-radius:14px}
-  .side .sbox.sb-tasks{flex:0 1 auto;min-height:74px;overflow:hidden}
-  .side .sbox.sb-up{flex:1 1 0;min-height:0;overflow:hidden;margin-bottom:0}
+  .side .sbox.sb-tasks{flex:0 1 auto;min-height:74px;max-height:34vh;overflow:hidden}
+  .side .sbox.sb-up{flex:1 1 0;min-height:110px;overflow:hidden;margin-bottom:0}
   .side .sbox.sb-cats{display:flex;flex-wrap:wrap;column-gap:2px}.side .sbox.sb-cats.off{display:none}
   .side .sb-cats h4,.side .sb-cats .sets,.side .sb-cats .impf{flex:0 0 100%}
   .side .sb-cats .scat{width:calc(50% - 1px);padding:3px 3px;gap:5px;font-size:.76rem;min-width:0}
@@ -741,6 +741,9 @@ body.nowk .month{grid-template-columns:repeat(7,minmax(0,1fr))}body.nowk .month 
 .alertbox{border:1px solid var(--grid,var(--line));border-radius:12px;padding:8px 10px 6px;margin:2px 0 10px;background:color-mix(in srgb,var(--thead,#e9f2f6) 55%,var(--surface))}
 .alertbox .fieldlbl{font-weight:700;color:var(--thead-ink,#1f5f7a)}.alertbox select{width:100%}.alertbox .al-hint{margin:6px 0 0}
 .alcust{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:.82rem;flex-wrap:wrap}.alcust input[type=number]{width:58px}.alcust select{width:auto!important;padding-right:22px}
+.impfix{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fdecea;border:1px solid #f3b7b0;color:#8a2a20;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:.88rem}.impfix span{flex:1;min-width:220px}
+.supc{grid-template-columns:54px 24px minmax(0,1fr);gap:7px;padding:4px 2px}.supc .d{white-space:nowrap}.supc .bub{width:24px;height:24px}
+@media (min-width:1100px){.side .sbox.sb-up,.side .sbox.sb-tasks{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}}
 </style>
 </head>
 <body>
@@ -828,6 +831,6 @@ body.nowk .month{grid-template-columns:repeat(7,minmax(0,1fr))}body.nowk .month 
 <div id="modal"></div>
 <div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="toastBtn" hidden>Αναίρεση</button></div>
 
-<script type="module" src="app.js?v=1113"></script>
+<script type="module" src="app.js?v=1115"></script>
 </body>
 </html>
