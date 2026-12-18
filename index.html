@@ -744,6 +744,19 @@ body.nowk .month{grid-template-columns:repeat(7,minmax(0,1fr))}body.nowk .month 
 .impfix{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fdecea;border:1px solid #f3b7b0;color:#8a2a20;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:.88rem}.impfix span{flex:1;min-width:220px}
 .supc{grid-template-columns:54px 24px minmax(0,1fr);gap:7px;padding:4px 2px}.supc .d{white-space:nowrap}.supc .bub{width:24px;height:24px}
 @media (min-width:1100px){.side .sbox.sb-up,.side .sbox.sb-tasks{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}}
+/* v12 look */
+.month .dow,.month .wkn.hd{background:#dcebf2;color:#164b61;font-weight:700;font-size:.76rem;letter-spacing:.09em;padding:9px 0}
+.month .dow:nth-child(7),.month .dow:nth-child(8){color:var(--green-strong)!important}
+.tl .hd .d1{color:#164b61;font-weight:700;font-size:.76rem}.tl .hd,.tl .corner,.tl .adl{background:#dcebf2}
+.ev{background:color-mix(in srgb,var(--c) 17%,var(--surface));color:color-mix(in srgb,var(--c) 30%,var(--ink));border-left:3px solid var(--c);font-weight:500;padding:2px 6px 2px 5px;border-radius:5px}
+.ev b{color:inherit;font-weight:700}
+.cell.past .ev,.cell.past .bars,.cell.past .stack{opacity:.6}
+.cell.we:not(.cw):not(.sel){background:color-mix(in srgb,var(--green) 30%,var(--surface))}
+.cell.we.cw:not(.sel){background:color-mix(in srgb,var(--green) 22%,var(--cw))}
+.cell.today{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--today) 60%,transparent);z-index:1}
+.cell.out,.cell.out.green,.cell.out.we{opacity:1;background:var(--surface)!important}
+.cell.out .num,.cell.out .ev,.cell.out .hname,.cell.out .bars,.cell.out .stack,.cell.out .mwx{opacity:.38}
+@media (min-width:1100px){body.side-on #seg button[data-view=tasks]{display:none}}
 </style>
 </head>
 <body>
@@ -831,6 +844,6 @@ body.nowk .month{grid-template-columns:repeat(7,minmax(0,1fr))}body.nowk .month 
 <div id="modal"></div>
 <div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="toastBtn" hidden>Αναίρεση</button></div>
 
-<script type="module" src="app.js?v=1115"></script>
+<script type="module" src="app.js?v=12"></script>
 </body>
 </html>
