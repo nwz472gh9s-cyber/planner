@@ -738,6 +738,9 @@ body.nowk .month{grid-template-columns:repeat(7,minmax(0,1fr))}body.nowk .month 
   .snav{margin-bottom:9px}.snav button{padding:7px 6px;font-size:.84rem}
   html:has(body.nopage),body.nopage{overflow:hidden;height:100%}
 }
+.alertbox{border:1px solid var(--grid,var(--line));border-radius:12px;padding:8px 10px 6px;margin:2px 0 10px;background:color-mix(in srgb,var(--thead,#e9f2f6) 55%,var(--surface))}
+.alertbox .fieldlbl{font-weight:700;color:var(--thead-ink,#1f5f7a)}.alertbox select{width:100%}.alertbox .al-hint{margin:6px 0 0}
+.alcust{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:.82rem;flex-wrap:wrap}.alcust input[type=number]{width:58px}.alcust select{width:auto!important;padding-right:22px}
 </style>
 </head>
 <body>
@@ -825,6 +828,6 @@ body.nowk .month{grid-template-columns:repeat(7,minmax(0,1fr))}body.nowk .month 
 <div id="modal"></div>
 <div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="toastBtn" hidden>Αναίρεση</button></div>
 
-<script type="module" src="app.js?v=1112"></script>
+<script type="module" src="app.js?v=1113"></script>
 </body>
 </html>

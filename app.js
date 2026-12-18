@@ -245,7 +245,7 @@ onAuthStateChanged(auth,user=>{
     const next={};snap.forEach(d=>{next[d.id]=d.data()});fn(next);setSync(snap.metadata.hasPendingWrites);scheduleRender();
   },err=>toast("Πρόβλημα με τα δεδομένα: "+err.code)));
   sub("events",v=>{events={};for(const[k,x]of Object.entries(v))if(x&&x.date)events[k]=x;scheduleAlerts();queueAlertSync()});
-  sub("tasks",v=>{tasks=v});
+  sub("tasks",v=>{tasks=v;scheduleAlerts();queueAlertSync()});
   sub("notes",v=>{notes=v});
   unsubs.push(onSnapshot(doc(fs,"users",uid,"meta","categories"),snap=>{
     const v=snap.exists()?snap.data():null;
@@ -352,6 +352,7 @@ function render(){
   renderChips();renderSide();
   document.body.classList.toggle("nopage",!isPhone()&&innerWidth>=1100&&(view==="month"||view==="week"));
   ({year:renderYear,quarter:renderQuarter,month:renderMonth,week:renderWeek,day:renderDay,agenda:renderAgenda,tasks:renderTasks}[view]||renderMonth)();
+  fitMonth();
   const sl=V.dataset.slide;if(sl){delete V.dataset.slide;V.classList.remove("in-next","in-prev");void V.offsetWidth;V.classList.add(sl==="next"?"in-next":"in-prev")}
   saveUI();
 }
@@ -516,12 +517,13 @@ function openTask(id,preset){
     ${dateField("tDue","Προθεσμία (προαιρετικά)",v.due||v.date||"")}
     <div class="fgrp"><span class="fieldlbl">Ημερολόγιο</span>${catPicker(v.cat||"")}</div>
     <label class="chk"><input type="checkbox" id="tImp" ${v.imp?"checked":""}> ❗ Σημαντική (κόκκινη, πρώτη στα «Άμεσα»)</label>
+    ${alertBox(v,true)}
     <label>Σημείωση<textarea id="tNote" rows="3" maxlength="2000">${esc(v.note||"")}</textarea></label>
     ${t?`<p class="kbd">Δημιουργήθηκε ${esc(fmtShort(createdK(v)))}${taskDeadline(v)?` · προθεσμία ${esc(fmtShort(taskDeadline(v)))}`:""}</p>`:""}
     <div class="actions">${t?`<button type="button" class="btn" id="tEv">Κάνε την event</button><button type="button" class="btn danger" id="tDel">Διαγραφή</button>`:""}<span style="flex:1"></span><button type="button" class="btn" data-close>Άκυρο</button><button class="btn primary" type="submit">Αποθήκευση</button></div></form>`);
-  wireDate("tDue");
+  wireDate("tDue");wireAlerts();
   $("tf").onsubmit=e=>{e.preventDefault();const title=$("tTitle").value.trim();if(!title)return;const due=readDate("tDue");
-    const nt={...v,title,win:$("tWin").value,note:$("tNote").value.trim(),cat:(M.querySelector('input[name=cat]:checked')||{}).value||"",imp:$("tImp").checked};
+    const nt={...v,title,win:$("tWin").value,note:$("tNote").value.trim(),cat:(M.querySelector('input[name=cat]:checked')||{}).value||"",imp:$("tImp").checked,...readAlerts()};
     if(due)nt.due=due;else delete nt.due;delete nt.date;
     if(t&&t.win!==nt.win&&!due)nt.created=Date.now();
     saveTask(id||newId("t"),nt);close();toast("Η εργασία αποθηκεύτηκε")};
@@ -570,7 +572,7 @@ $("side").addEventListener("click",e=>{
   const ev=e.target.closest("[data-ev]");if(ev){openEdit(ev.dataset.ev,ev.dataset.occ);return}
 });
 $("sideBtn").onclick=()=>{sideOn=!sideOn;try{localStorage.setItem("planner-side",sideOn?"1":"0")}catch(e){}render()};
-{let rT,lastW=innerWidth;addEventListener("resize",()=>{clearTimeout(rT);rT=setTimeout(()=>{document.documentElement.style.setProperty("--hdr",document.querySelector("header.bar").offsetHeight+"px");if(innerWidth!==lastW){lastW=innerWidth;render()}},150)})}
+{let rT,lastW=innerWidth;addEventListener("resize",()=>{clearTimeout(rT);rT=setTimeout(()=>{document.documentElement.style.setProperty("--hdr",document.querySelector("header.bar").offsetHeight+"px");if(innerWidth!==lastW){lastW=innerWidth;render()}else fitMonth()},150)})}
 setTimeout(()=>document.documentElement.style.setProperty("--hdr",document.querySelector("header.bar").offsetHeight+"px"),300);
 
 /* ----- Timeline (week & day) ----- */
@@ -583,6 +585,7 @@ function layoutDay(items){
   if(group.length)flush();return items;
 }
 let tlRange={start:DAY_START,end:DAY_END};
+function fitMonth(){const g=V.querySelector(".month.fill");if(!g||isPhone()||innerWidth<1100)return;const top=g.getBoundingClientRect().top+scrollY;g.style.height=Math.max(480,innerHeight-top-14)+"px"}
 const VIEW_FROM=7,VIEW_TO=19;let tlKey="",tlTop=0;
 function tlAfter(days){
   const sc=V.querySelector(".tl-scroll");if(!sc)return;
@@ -754,7 +757,22 @@ function colorPicker(hex){
   <div class="colors grid">${PALETTE.map((c,i)=>`<input type="radio" name="hex" id="hx${i}" value="${c}" ${c===hex?"checked":""}><label for="hx${i}" style="--c:${c}" title="${colorName(i)}" aria-label="${colorName(i)}"></label>`).join("")}</div>`;
 }
 const repeatOptions=(sel,k)=>REPEATS.map(r=>`<option value="${r}" ${r===(sel||"none")?"selected":""}>${esc(repeatLabel(r,k))}</option>`).join("");
-const alertOptions=(sel)=>ALERTS.map(([v,l])=>`<option value="${v}" ${v===(sel??-1)?"selected":""}>${l}</option>`).join("");
+const alertOptions=(sel)=>ALERTS.map(([v,l])=>`<option value="${v}" ${v===(sel??-1)?"selected":""}>${l}</option>`).join("")+`<option value="-2" ${sel===-2?"selected":""}>Δική μου μέρα και ώρα…</option>`;
+const ALLDAY_H=14; // all-day events and tasks: reminders count from 14:00
+function alertAt(e,n,k){ // ms of reminder n (1|2) for an item on day k, or null
+  const a=e["alert"+n];if(a==null||a===-1||a<-2||!k)return null;const b=parse(k);
+  if(a===-2){const t=(e["a"+n+"t"]||"14:00").split(":");b.setDate(b.getDate()-(+e["a"+n+"d"]||0));b.setHours(+t[0]||0,+t[1]||0,0,0);return b.getTime()}
+  if(e.start){const[h,m]=e.start.split(":");b.setHours(+h,+m,0,0)}else b.setHours(ALLDAY_H,0,0,0);
+  return b.getTime()-a*60000;
+}
+const alertKey=(e,n)=>{const a=e["alert"+n];return a===-2?`c${+e["a"+n+"d"]||0}_${(e["a"+n+"t"]||"14:00").replace(":","")}`:String(a)};
+const hm=(n,v)=>{const[h,m]=v.split(":").map(Number);return `<select id="fA${n}th" aria-label="Ώρα">${[...Array(24)].map((_,i)=>`<option ${i===h?"selected":""}>${pad(i)}</option>`).join("")}</select>:<select id="fA${n}tm" aria-label="Λεπτά">${[...Array(12)].map((_,i)=>`<option ${i*5===m-(m%5)?"selected":""}>${pad(i*5)}</option>`).join("")}</select>`};
+function alertBox(ev,forTask){
+  const one=n=>{const a=ev["alert"+n]??-1;return `<div><select id="fA${n}" aria-label="${n===1?"Υπενθύμιση":"Δεύτερη υπενθύμιση"}">${alertOptions(a)}</select><div class="alcust" id="fA${n}c" ${a===-2?"":"hidden"}><input type="number" id="fA${n}d" min="0" max="60" value="${+ev["a"+n+"d"]||0}" aria-label="Μέρες πριν"> μέρες πριν, στις ${hm(n,ev["a"+n+"t"]||"14:00")}</div></div>`};
+  return `<div class="alertbox"><span class="fieldlbl">🔔 Υπενθύμιση</span><div class="row2">${one(1)}${one(2)}</div><p class="kbd al-hint">${forTask?"Μετράει από την προθεσμία, στις 14:00. Χωρίς προθεσμία, από το τέλος του χρονικού πλαισίου.":"Στα ολοήμερα, «Τη στιγμή του event» σημαίνει 14:00 της ημέρας. Με «Δική μου» διαλέγεις εσύ μέρα και ώρα."}</p></div>`;
+}
+function wireAlerts(){for(const n of[1,2]){const sel=$("fA"+n);if(sel)sel.onchange=()=>{$("fA"+n+"c").hidden=sel.value!=="-2"}}}
+const readAlerts=()=>({alert1:+$("fA1").value,a1d:Math.max(0,Math.min(60,+$("fA1d").value||0)),a1t:$("fA1th").value+":"+$("fA1tm").value,alert2:+$("fA2").value,a2d:Math.max(0,Math.min(60,+$("fA2d").value||0)),a2t:$("fA2th").value+":"+$("fA2tm").value});
 const mapLinks=(addr,lat,lon)=>{
   if(!addr&&lat==null)return "";const q=encodeURIComponent(addr||`${lat},${lon}`);
   const ll=lat!=null?`&ll=${lat},${lon}`:"";
@@ -770,7 +788,7 @@ function openEdit(id,occ,preset){
   const ev=src||base;
   const series=isSeries(src), shownDate=series&&occ?occ:ev.date, sp=spanOf(ev), shownEnd=sp?addDays(shownDate,sp):"";
   const hex=ev.hex||(typeof ev.color==="number"&&!ev.cat?LEGACY[ev.color]:"");
-  const extraOpen=!!(ev.address||ev.url||(ev.alert1??-1)>=0||(ev.alert2??-1)>=0||ev.hex||hex||sp);
+  const extraOpen=!!(ev.address||ev.url||ev.hex||hex||sp);
   dlg(id?"Επεξεργασία event":"Νέο event",esc(fmtLong(shownDate))+(series?` · ${esc(repeatLabel(ev.repeat,ev.date))}`:""),`${holiBox(shownDate)}
     <form id="f" novalidate>
       ${id?`<div class="donebar"><button type="button" class="btn ${isDone({...ev,occ})?"done-on":""}" id="fDone">${isDone({...ev,occ})?"✓ Ολοκληρώθηκε · αναίρεση":"✓ Σήμανση ως ολοκληρωμένο"}</button><button type="button" class="btn imp ${isImp({...ev,occ})?"imp-on":""}" id="fImp">${ev.imp&&isSeries(ev)?"❗ Σημαντικό (όλη η σειρά) · αναίρεση":isImp({...ev,occ})?"❗ Σημαντικό · αναίρεση":"❗ Σημαντικό"}</button><span class="kbd">${isSeries(ev)?"Το «Ολοκληρώθηκε» ισχύει μόνο για αυτή τη φορά. ":""}Μένει στο ημερολόγιό του, αλλάζει μόνο το χρώμα.</span></div>`:""}
@@ -779,14 +797,14 @@ function openEdit(id,occ,preset){
       <div class="row2">${dateField("fDate","Ημερομηνία",shownDate)}${dateField("fEndDate","Έως (για πολλές μέρες)",shownEnd)}</div>
       <label class="chk"><input type="checkbox" id="fAllDay" ${ev.start?"":"checked"}> Ολοήμερο</label>
       <div class="row2" id="timeRow" ${ev.start?"":"hidden"}>${timeField("fStart","Έναρξη",ev.start)}${timeField("fEnd","Λήξη",ev.end)}</div>
+      ${alertBox(ev,false)}
       <label>Τοποθεσία<input id="fLoc" maxlength="120" value="${esc(ev.location||"")}" placeholder="π.χ. Αίθουσα σεμιναρίων Παιδιατρικής"></label>
       <div class="row2"><label>Επανάληψη<select id="fRep">${repeatOptions(ev.repeat,shownDate)}</select></label><div id="untilWrap" ${series?"":"hidden"}>${dateField("fUntil","Μέχρι (προαιρετικό)",ev.until)}</div></div>
       <label>Σημειώσεις<textarea id="fNote" maxlength="4000">${esc(ev.note||"")}</textarea></label>
-      <details class="more-fields" ${extraOpen?"open":""}><summary>Διεύθυνση, σύνδεσμος, ειδοποιήσεις, χρώμα</summary><div>
+      <details class="more-fields" ${extraOpen?"open":""}><summary>Διεύθυνση, σύνδεσμος, χρώμα</summary><div>
         <div class="fgrp addrbox"><label for="fAddr">Διεύθυνση</label><input id="fAddr" maxlength="200" autocomplete="off" value="${esc(ev.address||"")}" placeholder="Γράψε διεύθυνση και διάλεξε από τη λίστα"><div class="sugg" id="sugg" hidden></div><div id="mapL">${mapLinks(ev.address,ev.lat,ev.lon)}</div></div>
         <label>Σύνδεσμος (URL)<input id="fUrl" type="url" inputmode="url" maxlength="500" value="${esc(ev.url||"")}" placeholder="https://…"></label>
         <div class="urlline" id="urlL">${ev.url&&safeUrl(ev.url)?`<a href="${esc(safeUrl(ev.url))}" target="_blank" rel="noopener">Άνοιγμα συνδέσμου</a>`:""}</div>
-        <div class="row2"><label>Ειδοποίηση<select id="fA1">${alertOptions(ev.alert1)}</select></label><label>Δεύτερη ειδοποίηση<select id="fA2">${alertOptions(ev.alert2)}</select></label></div>
         <div><span class="fieldlbl">Χρώμα μόνο για αυτό το event</span>${colorPicker(hex)}</div>
       </div></details>
       <div id="conf"></div>
@@ -795,7 +813,7 @@ function openEdit(id,occ,preset){
   const f=$("f");let lat=ev.lat??null,lon=ev.lon??null;
   if(!id&&!preset)setTimeout(()=>$("fTitle").focus(),40);
   wireDate("fDate",v=>{$("dlgS").textContent=fmtLong(v);const r=$("fRep").value;$("fRep").innerHTML=repeatOptions(r,v)});
-  wireDate("fEndDate");wireDate("fUntil");
+  wireDate("fEndDate");wireDate("fUntil");wireAlerts();
   $("fAllDay").onchange=e=>{$("timeRow").hidden=e.target.checked;if(!e.target.checked&&!readTime("fStart")){setTime("fStart","09:00");setTime("fEnd",fromMin(9*60+DUR))}};
   $("fStart_h").addEventListener("change",()=>{if($("fStart_h").value&&!$("fStart_m").value)$("fStart_m").value="00";const s=readTime("fStart"),e=readTime("fEnd");if(s&&(!e||e<=s))setTime("fEnd",fromMin(Math.min(toMin(s)+DUR,1435)))});
   $("fEnd_h").addEventListener("change",()=>{if($("fEnd_h").value&&!$("fEnd_m").value)$("fEnd_m").value="00"});
@@ -833,7 +851,7 @@ function openEdit(id,occ,preset){
     const hv=(f.querySelector('input[name="hex"]:checked')||{}).value||"",rep=$("fRep").value,allDay=$("fAllDay").checked;
     return{title:$("fTitle").value.trim(),date:readDate("fDate"),endDate:readDate("fEndDate"),start:allDay?"":readTime("fStart"),end:allDay?"":readTime("fEnd"),
       note:$("fNote").value.trim(),location:$("fLoc").value.trim(),address:$("fAddr").value.trim(),lat,lon,url:$("fUrl").value.trim(),
-      alert1:+$("fA1").value,alert2:+$("fA2").value,
+      ...readAlerts(),
       cat:(f.querySelector('input[name="cat"]:checked')||{}).value||"",hex:hv==="custom"?$("hxCustom").value:hv,
       repeat:rep,until:rep==="none"?"":readDate("fUntil"),updated:Date.now()};
   };
@@ -942,9 +960,9 @@ function scheduleAlerts(){
   const now=Date.now(),T=todayK(),E=byDate(T,addDays(T,8)),seen=new Set();
   for(const list of Object.values(E))for(const e of list){
     if(e.i!==0)continue;const sig=e.id+e.occ;if(seen.has(sig))continue;seen.add(sig);
-    const base=parse(e.occ);if(e.start){const[h,m]=e.start.split(":");base.setHours(+h,+m)}else base.setHours(9,0);
-    for(const a of [e.alert1,e.alert2]){if(a==null||a<0)continue;const at=base.getTime()-a*60000;if(at>now&&at-now<7*864e5)alertTimers.push(setTimeout(()=>notify(e),at-now))}
+    for(const n of[1,2]){const at=alertAt(e,n,e.occ);if(at&&at>now&&at-now<7*864e5)alertTimers.push(setTimeout(()=>notify(e),at-now))}
   }
+  for(const t of openTasks())for(const n of[1,2]){const at=alertAt(t,n,t.due||taskDeadline(t));if(at&&at>now&&at-now<7*864e5)alertTimers.push(setTimeout(()=>notify({...t,start:"",occ:t.due||taskDeadline(t)}),at-now))}
 }
 function notify(e){
   const body=[e.start?`${e.start}${e.end?"–"+e.end:""}`:"Ολοήμερο",e.location].filter(Boolean).join(" · ");
@@ -980,15 +998,18 @@ async function syncAlerts(){
   if(!uid||!navigator.onLine)return;
   const T=todayK(),E=byDateAll(T,addDays(T,60)),want={},nowMs=Date.now();
   for(const e of E){
-    const base=parse(e.occ);if(e.start){const[h,m]=e.start.split(":");base.setHours(+h,+m)}else base.setHours(9,0);
-    for(const a of [e.alert1,e.alert2]){
-      if(a==null||a<0)continue;const at=base.getTime()-a*60000;if(at<nowMs-60000)continue;
-      const id=`${uid}_${e.id}_${e.occ}_${a}`.replace(/[^A-Za-z0-9_-]/g,"");
+    for(const n of[1,2]){
+      const at=alertAt(e,n,e.occ);if(!at||at<nowMs-60000)continue;
+      const id=`${uid}_${e.id}_${e.occ}_${alertKey(e,n)}`.replace(/[^A-Za-z0-9_-]/g,"");
       const when=e.start?`${e.start}${e.end?"–"+e.end:""}`:"Ολοήμερο";
       const day=e.occ===todayK()?"Σήμερα":fmtShort(e.occ);
       want[id]={uid,at:Timestamp.fromMillis(at),title:e.title,body:[`${day} · ${when}`,e.location].filter(Boolean).join(" · "),tag:`${e.id}_${e.occ}`};
     }
   }
+  for(const t of openTasks()){const k=t.due||taskDeadline(t);
+    for(const n of[1,2]){const at=alertAt(t,n,k);if(!at||at<nowMs-60000||at>nowMs+61*864e5)continue;
+      const id=`${uid}_${t.id}_${k}_${alertKey(t,n)}`.replace(/[^A-Za-z0-9_-]/g,"");
+      want[id]={uid,at:Timestamp.fromMillis(at),title:"☐ "+t.title,body:`Εργασία · έως ${k===todayK()?"σήμερα":fmtShort(k)}`,tag:`${t.id}_${k}`}}}
   try{
     const have={};(await getDocs(query(collection(fs,"alerts"),where("uid","==",uid)))).forEach(d=>{have[d.id]=d.data()});
     for(const id of Object.keys(have))if(!want[id])await deleteDoc(doc(fs,"alerts",id));
