@@ -766,8 +766,13 @@ body.nowk .month{grid-template-columns:repeat(7,minmax(0,1fr))}body.nowk .month 
 .tt2 .tic{display:inline-flex;vertical-align:-2px;margin-right:5px;color:var(--c)}.tt2 .tic .ic{margin:0}
 .tev[data-ev^="task:"]{border-style:dashed;border-width:1px 1px 1px 3px}
 .qrbox{width:220px;height:220px;margin:6px auto;background:#fff;padding:6px;border-radius:10px}.qrbox svg{width:100%;height:100%}.totpkey{font-size:.95rem;letter-spacing:.05em;word-break:break-all;user-select:all}
-header.bar{z-index:50}.menu,#menu,.mm-menu{z-index:60!important}
+header.bar{z-index:50}.menu,#menu,.mm-menu{z-index:60!important}.scrim{z-index:70}.toast{z-index:80}
 .undorow{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}.undorow span{flex:1;min-width:0;font-size:.86rem}.undorow small{display:block;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (min-width:1000px){.dlg:has(.fcols){max-width:1000px}.fcols{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;align-items:start}.fcols textarea{min-height:160px}.fcols .more-fields{margin-top:4px}}
+.cgrp.b{color:#7a3fb0;border-color:color-mix(in srgb,#7a3fb0 40%,var(--line));width:auto!important;min-width:30px;padding:0 6px!important}
+.custrep{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-2px 0 10px}.custrep input[type=number]{width:64px}.custrep select{width:auto}
+.rdays{display:flex;gap:4px;flex-wrap:wrap}.rdays label{display:inline-flex;align-items:center;gap:3px;border:1px solid var(--line);border-radius:999px;padding:3px 8px;font-size:.85rem;cursor:pointer}.rdays label:has(input:checked){background:color-mix(in srgb,var(--accent) 14%,var(--surface));border-color:var(--accent)}.rdays input{margin:0}
+.dlg input:not([type=checkbox]):not([type=radio]),.dlg select,.dlg textarea{font-family:inherit;font-size:16px;font-weight:400;color:var(--ink)}.dlg select option{font-weight:400}.dlg ::placeholder{font-weight:400}
 </style>
 </head>
 <body>
@@ -819,7 +824,7 @@ header.bar{z-index:50}.menu,#menu,.mm-menu{z-index:60!important}
       <button id="mCats">Ημερολόγια και χρώματα</button>
       <button id="mNotif">Ειδοποιήσεις</button>
       <button id="mTheme">Εμφάνιση</button>
-      <button id="mImport">Εισαγωγή από .ics (Apple, Outlook, Google)</button>
+      <button id="mImport">Εισαγωγή από .ics</button>
       <button id="mExport">Εξαγωγή όλων σε .ics</button>
       <button id="mPrint">Εκτύπωση αυτής της προβολής</button>
       <button id="mKeys">Συντομεύσεις πληκτρολογίου</button>
@@ -857,7 +862,7 @@ header.bar{z-index:50}.menu,#menu,.mm-menu{z-index:60!important}
 <div id="modal"></div>
 <div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="toastBtn" hidden>Αναίρεση</button></div>
 
-<script src="qrcode.js"></script>
-<script type="module" src="app.js?v=133"></script>
+<script src="i18n.js?v=135"></script><script src="qrcode.js"></script>
+<script type="module" src="app.js?v=135"></script>
 </body>
 </html>
