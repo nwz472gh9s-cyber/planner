@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, EmailAuthProvider, reauthenticateWithCredential, updatePassword } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, EmailAuthProvider, reauthenticateWithCredential, updatePassword, multiFactor, TotpMultiFactorGenerator, TotpSecret, getMultiFactorResolver } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, setDoc, deleteDoc, onSnapshot, getDocs, query, where, Timestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 import { getMessaging, getToken, deleteToken, isSupported } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-messaging.js";
 
@@ -315,13 +315,19 @@ const AUTH_MSG={
   "auth/weak-password":"Ο νέος κωδικός είναι πολύ αδύναμος. Βάλε τουλάχιστον 6 χαρακτήρες.",
   "auth/too-many-requests":"Πολλές αποτυχημένες προσπάθειες. Δοκίμασε ξανά σε λίγα λεπτά.",
   "auth/network-request-failed":"Δεν υπάρχει σύνδεση στο ίντερνετ. Αυτό χρειάζεται ίντερνετ.",
-  "auth/unauthorized-domain":"Η διεύθυνση αυτή δεν έχει εγκριθεί στο Firebase (Authentication → Settings → Authorized domains)."
+  "auth/invalid-verification-code":"Ο 6ψήφιος κωδικός δεν είναι σωστός ή έληξε. Γράψε τον τωρινό.","auth/requires-recent-login":"Για ασφάλεια, γράψε ξανά τον κωδικό σου.","auth/unsupported-first-factor":"Αυτός ο τρόπος σύνδεσης δεν υποστηρίζει 2FA.","auth/unauthorized-domain":"Η διεύθυνση αυτή δεν έχει εγκριθεί στο Firebase (Authentication → Settings → Authorized domains)."
 };
 const showMsg=(el,t,kind)=>{el.innerHTML=t?`<div class="msg${kind?" "+kind:""}">${esc(t)}</div>`:""};
+let loginResolver=null;
+const totpHint=r=>r.hints.find(h=>h.factorId===TotpMultiFactorGenerator.FACTOR_ID)||r.hints[0];
 $("loginForm").onsubmit=async e=>{
   e.preventDefault();$("lBtn").disabled=true;showMsg($("lMsg"),"");
-  try{await signInWithEmailAndPassword(auth,$("lEmail").value.trim(),$("lPass").value)}
-  catch(err){showMsg($("lMsg"),AUTH_MSG[err.code]||"Η σύνδεση απέτυχε ("+err.code+").")}
+  try{
+    if(loginResolver){const code=$("lCode").value.replace(/\D/g,"");await loginResolver.resolveSignIn(TotpMultiFactorGenerator.assertionForSignIn(totpHint(loginResolver).uid,code));loginResolver=null;$("lCodeWrap").hidden=true;$("lCode").value=""}
+    else await signInWithEmailAndPassword(auth,$("lEmail").value.trim(),$("lPass").value)}
+  catch(err){
+    if(err.code==="auth/multi-factor-auth-required"){loginResolver=getMultiFactorResolver(auth,err);$("lCodeWrap").hidden=false;showMsg($("lMsg"),"Γράψε τον 6ψήφιο κωδικό από την εφαρμογή του κινητού σου.","ok");setTimeout(()=>$("lCode").focus(),50)}
+    else showMsg($("lMsg"),AUTH_MSG[err.code]||"Η σύνδεση απέτυχε ("+err.code+").")}
   $("lBtn").disabled=false;
 };
 $("lReset").onclick=async()=>{
@@ -1048,12 +1054,61 @@ function openCats(){
 }
 
 /* ---------- Change password ---------- */
+// Re-authenticate (password + 6-digit code when 2FA is on). codeEl: input shown when a code is needed.
+async function reauthPw(pw,codeRow,codeEl){const u=auth.currentUser;
+  try{await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,pw))}
+  catch(err){if(err.code!=="auth/multi-factor-auth-required")throw err;const r=getMultiFactorResolver(auth,err);
+    const code=(codeEl.value||"").replace(/\D/g,"");if(code.length!==6){codeRow.hidden=false;codeEl.focus();const e2=new Error("need-code");e2.code="need-code";throw e2}
+    await r.resolveSignIn(TotpMultiFactorGenerator.assertionForSignIn(totpHint(r).uid,code))}}
+function open2fa(){
+  const u=auth.currentUser,mf=multiFactor(u),on=mf.enrolledFactors.filter(f=>f.factorId===TotpMultiFactorGenerator.FACTOR_ID);
+  if(on.length){
+    dlg("Ασφάλεια σύνδεσης (2FA)","Το 2FA είναι ενεργό.",`<form id="mf"><p class="kbd">Συνδεδεμένη εφαρμογή: <b>${esc(on[0].displayName||"Κινητό")}</b>, από ${esc(new Date(on[0].enrollmentTime).toLocaleDateString("el-GR"))}. Σε κάθε νέα σύνδεση ζητείται ο 6ψήφιος κωδικός.</p>
+      <details class="more-fields"><summary>Απενεργοποίηση 2FA</summary><div>
+      <label>Κωδικός planner<input id="mPw" type="password" autocomplete="current-password" required></label>
+      <label id="mCodeRow">6ψήφιος κωδικός από την εφαρμογή<input id="mCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+      <div id="mMsg"></div><div class="actions"><button class="btn danger" type="submit" id="mBtn">Απενεργοποίηση</button></div></div></details>
+      <div class="actions"><button type="button" class="btn primary" data-close>Κλείσιμο</button></div></form>`);
+    $("mf").onsubmit=async e=>{e.preventDefault();$("mBtn").disabled=true;
+      try{await reauthPw($("mPw").value,$("mCodeRow"),$("mCode"));await multiFactor(auth.currentUser).unenroll(on[0]);close();toast("Το 2FA απενεργοποιήθηκε")}
+      catch(err){showMsg($("mMsg"),AUTH_MSG[err.code]||"Δεν έγινε ("+err.code+").");$("mBtn").disabled=false}};
+    return;
+  }
+  dlg("Ασφάλεια σύνδεσης (2FA)","Σε κάθε νέα σύνδεση θα ζητείται και ένας 6ψήφιος κωδικός από εφαρμογή στο κινητό σου (π.χ. Proton Pass).",`<form id="mf">
+    <div id="mStep1"><label>Γράψε τον κωδικό του planner για να ξεκινήσεις<input id="mPw" type="password" autocomplete="current-password" required></label>
+      <label id="mCodeRow" hidden>6ψήφιος κωδικός<input id="mCode0" inputmode="numeric" maxlength="6"></label></div>
+    <div id="mStep2" hidden>
+      <p><b>1.</b> Στο Proton Pass (ή άλλη εφαρμογή κωδικών): νέο στοιχείο → «2FA / TOTP» → σάρωσε τον κωδικό QR. Στο iPhone μπορείς και να πατήσεις τον σύνδεσμο.</p>
+      <div class="qrbox" id="mQr"></div>
+      <p class="kbd">Ή γράψε χειροκίνητα το κλειδί: <code id="mKey" class="totpkey"></code></p>
+      <p class="kbd"><a id="mLink" href="#">Άνοιγμα στην εφαρμογή κωδικών (στο κινητό)</a></p>
+      <p><b>2.</b> Γράψε τον 6ψήφιο κωδικό που δείχνει τώρα η εφαρμογή:</p>
+      <label>Κωδικός<input id="mCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+      <p class="kbd">Το κλειδί εμφανίζεται μόνο τώρα. Μην το στείλεις σε κανέναν και μην το βάλεις σε chat. Αν το αποθηκεύσεις στο Proton Pass, δεν κλειδώνεσαι έξω αν χάσεις το κινητό.</p></div>
+    <div id="mMsg"></div>
+    <div class="actions"><button type="button" class="btn" data-close>Άκυρο</button><button type="submit" class="btn primary" id="mBtn">Συνέχεια</button></div></form>`);
+  let secret=null;
+  $("mf").onsubmit=async e=>{e.preventDefault();$("mBtn").disabled=true;showMsg($("mMsg"),"");
+    try{
+      if(!secret){await reauthPw($("mPw").value,$("mCodeRow"),$("mCode0"));
+        secret=await TotpMultiFactorGenerator.generateSecret(await multiFactor(auth.currentUser).getSession());
+        const url=secret.generateQrCodeUrl(auth.currentUser.email,"Planner");
+        try{const q=qrcode(0,"M");q.addData(url);q.make();$("mQr").innerHTML=q.createSvgTag({cellSize:5,margin:2,scalable:true})}catch(x){$("mQr").textContent=""}
+        $("mKey").textContent=secret.secretKey.replace(/(.{4})/g,"$1 ").trim();$("mLink").href=url;
+        $("mStep1").hidden=true;$("mStep2").hidden=false;$("mBtn").textContent="Ενεργοποίηση";setTimeout(()=>$("mCode").focus(),50)}
+      else{const code=$("mCode").value.replace(/\D/g,"");
+        await multiFactor(auth.currentUser).enroll(TotpMultiFactorGenerator.assertionForEnrollment(secret,code),"Κινητό");
+        close();toast("Το 2FA ενεργοποιήθηκε ✓")}
+    }catch(err){showMsg($("mMsg"),err.code==="need-code"?"Γράψε και τον 6ψήφιο κωδικό.":AUTH_MSG[err.code]||"Δεν έγινε ("+(err.code||err.message)+").",err.code==="need-code"?"ok":"")}
+    if($("mBtn"))$("mBtn").disabled=false};
+}
 function openPass(){
   dlg("Αλλαγή κωδικού","Για ασφάλεια γράψε πρώτα τον τωρινό κωδικό.",`
     <form id="pf">
       <label>Τωρινός κωδικός<input id="pOld" type="password" autocomplete="current-password" required></label>
       <label>Νέος κωδικός<input id="pNew" type="password" autocomplete="new-password" minlength="6" required></label>
       <label>Νέος κωδικός ξανά<input id="pNew2" type="password" autocomplete="new-password" minlength="6" required></label>
+      <label id="pCodeRow" hidden>6ψήφιος κωδικός από την εφαρμογή<input id="pCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
       <div id="pMsg"></div>
       <div class="actions"><button type="button" class="btn" data-close>Άκυρο</button><button type="submit" class="btn primary" id="pBtn">Αλλαγή</button></div>
     </form>`);
@@ -1061,8 +1116,8 @@ function openPass(){
     const a=$("pNew").value,b=$("pNew2").value;
     if(a!==b){showMsg($("pMsg"),"Οι δύο νέοι κωδικοί δεν είναι ίδιοι.");return}
     $("pBtn").disabled=true;
-    try{const u=auth.currentUser;await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,$("pOld").value));await updatePassword(u,a);close();toast("Ο κωδικός άλλαξε")}
-    catch(err){showMsg($("pMsg"),AUTH_MSG[err.code]||"Δεν άλλαξε ("+err.code+").");$("pBtn").disabled=false}
+    try{const u=auth.currentUser;await reauthPw($("pOld").value,$("pCodeRow"),$("pCode"));await updatePassword(u,a);close();toast("Ο κωδικός άλλαξε")}
+    catch(err){showMsg($("pMsg"),err.code==="need-code"?"Γράψε και τον 6ψήφιο κωδικό από την εφαρμογή.":AUTH_MSG[err.code]||"Δεν άλλαξε ("+err.code+").",err.code==="need-code"?"ok":"");$("pBtn").disabled=false}
   };
 }
 
@@ -1438,7 +1493,7 @@ const menuAct=(id,fn)=>$(id).onclick=()=>{$("menu").hidden=true;fn()};
 menuAct("mTheme",()=>{const cur=document.documentElement.dataset.theme||"light";setTimeout(()=>{const box=document.createElement("label");box.className="chk";box.style.marginTop="12px";box.innerHTML=`<input type="checkbox" id="wxChk" ${wxOn()?"checked":""}> Καιρός Πάτρας δίπλα στις μέρες (Open-Meteo, στέλνει μόνο τις συντεταγμένες της Πάτρας)`;const a=M.querySelector(".actions");a.parentNode.insertBefore(box,a);const hb=document.createElement("div");hb.className="fgrp";hb.style.marginTop="10px";hb.innerHTML=`<span class="fieldlbl">Αργίες στον Μήνα και την Εβδομάδα</span><select id="holSel"><option value="name">Το όνομα της αργίας (π.χ. Χριστούγεννα)</option><option value="word">Μόνο η λέξη «Αργία»</option><option value="none">Τίποτα (μόνο το πράσινο κυκλάκι)</option></select>`;a.parentNode.insertBefore(hb,a);$("holSel").value=holMode();$("holSel").onchange=e=>{try{localStorage.setItem("planner-hol",e.target.value)}catch(err){}render()};const db=document.createElement("label");db.className="chk";db.style.marginTop="8px";db.innerHTML=`<input type="checkbox" id="doneChk" ${doneOn()?"checked":""}> Ολοκληρωμένες εργασίες στο ημερολόγιο (πράσινες, στη μέρα που έγιναν)`;a.parentNode.insertBefore(db,a);$("doneChk").onchange=e=>{try{localStorage.setItem("planner-donetasks",e.target.checked?"1":"0")}catch(err){}render()};const wb=document.createElement("label");wb.className="chk";wb.style.marginTop="8px";wb.innerHTML=`<input type="checkbox" id="wkChk" ${wkOn()?"checked":""}> Αριθμοί εβδομάδων στον Μήνα`;a.parentNode.insertBefore(wb,a);$("wkChk").onchange=e=>{try{localStorage.setItem("planner-wkn",e.target.checked?"1":"0")}catch(err){}render()};$("wxChk").onchange=e=>{try{localStorage.setItem("planner-wx",e.target.checked?"1":"0")}catch(err){}if(e.target.checked)wxLoad();render()}},0);
   dlg("Εμφάνιση","",`<div class="cats">${[["light","Ανοιχτή"],["dark","Σκούρη"],["auto","Όπως η συσκευή"]].map(([v,l])=>`<input type="radio" name="th" id="th_${v}" value="${v}" ${v===cur?"checked":""}><label for="th_${v}" style="--c:var(--accent)">${l}</label>`).join("")}</div><div class="actions"><button class="btn" data-close>Κλείσιμο</button></div>`);
   M.querySelectorAll('input[name=th]').forEach(r=>r.onchange=()=>{document.documentElement.dataset.theme=r.value;try{localStorage.setItem("planner-theme",r.value)}catch(e){}});});
-menuAct("mCats",openCats);menuAct("mNotif",openNotif);menuAct("mExport",exportIcs);menuAct("mImport",openImport);menuAct("mPass",openPass);
+menuAct("mCats",openCats);menuAct("mNotif",openNotif);menuAct("mExport",exportIcs);menuAct("mImport",openImport);menuAct("mPass",openPass);menuAct("m2fa",open2fa);
 menuAct("mPrint",()=>setTimeout(()=>window.print(),50));
 menuAct("mLogout",()=>signOut(auth));
 menuAct("mKeys",()=>dlg("Συντομεύσεις πληκτρολογίου","",`<p class="kbd" style="font-size:.95rem;line-height:1.9;color:var(--ink)"><b>Τ</b> ή <b>T</b> σήμερα · <b>←</b> <b>→</b> προηγούμενο/επόμενο · <b>N</b> νέο event · <b>/</b> αναζήτηση<br><b>Y</b> έτος · <b>M</b> μήνας · <b>W</b> εβδομάδα · <b>D</b> ημέρα · <b>L</b> λίστα · <b>Esc</b> κλείσιμο</p><div class="actions"><button class="btn" data-close>Κλείσιμο</button></div>`));
