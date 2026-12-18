@@ -1010,6 +1010,93 @@ function icsText(){
   L.push("END:VCALENDAR");
   return L.map(l=>{let o="";while(l.length>74){o+=l.slice(0,74)+"\r\n ";l=l.slice(74)}return o+l}).join("\r\n");
 }
+
+/* ---------- Import .ics (Apple iCloud, Outlook, Google) ---------- */
+function icsParse(text){
+  const lines=text.replace(/\r\n/g,"\n").replace(/\n[ \t]/g,"").split("\n");
+  const evs=[];let cur=null,inAlarm=false;
+  const unesc=v=>v.replace(/\\n/gi,"\n").replace(/\\,/g,",").replace(/\\;/g,";").replace(/\\\\/g,"\\");
+  for(const ln of lines){
+    if(ln==="BEGIN:VEVENT"){cur={ex:[],alarms:[]};continue}
+    if(ln==="END:VEVENT"){if(cur)evs.push(cur);cur=null;continue}
+    if(!cur)continue;
+    if(ln==="BEGIN:VALARM"){inAlarm=true;continue}if(ln==="END:VALARM"){inAlarm=false;continue}
+    const i=ln.indexOf(":");if(i<0)continue;const head=ln.slice(0,i),val=ln.slice(i+1);const [name,...pp]=head.split(";");const params={};pp.forEach(x=>{const [a,b]=x.split("=");params[a.toUpperCase()]=b});
+    const N=name.toUpperCase();
+    if(inAlarm){if(N==="TRIGGER")cur.alarms.push(val);continue}
+    if(N==="SUMMARY")cur.title=unesc(val);else if(N==="DESCRIPTION")cur.note=unesc(val);else if(N==="LOCATION")cur.location=unesc(val);else if(N==="URL")cur.url=val;
+    else if(N==="UID")cur.uid=val;else if(N==="RRULE")cur.rrule=val;else if(N==="STATUS")cur.status=val;
+    else if(N==="DTSTART")cur.ds={v:val,p:params};else if(N==="DTEND")cur.de={v:val,p:params};else if(N==="DURATION")cur.dur=val;
+    else if(N==="EXDATE")val.split(",").forEach(v=>cur.ex.push({v,p:params}));
+  }
+  return evs;
+}
+function icsTime(o){ // -> {k:"YYYY-MM-DD", t:"HH:MM"|""} in local (Athens) time
+  if(!o)return null;const v=o.v.trim();
+  if(o.p.VALUE==="DATE"||/^\d{8}$/.test(v))return {k:`${v.slice(0,4)}-${v.slice(4,6)}-${v.slice(6,8)}`,t:""};
+  const m=v.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})?(Z)?$/);if(!m)return null;
+  if(m[7]){const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]));return {k:kOf(d),t:pad(d.getHours())+":"+pad(d.getMinutes())}}
+  return {k:`${m[1]}-${m[2]}-${m[3]}`,t:`${m[4]}:${m[5]}`};
+}
+function icsRepeat(rr,startK){
+  if(!rr)return {repeat:"none",until:""};
+  const P={};rr.split(";").forEach(x=>{const [a,b]=x.split("=");P[a]=b});
+  let until="";if(P.UNTIL){const u=icsTime({v:P.UNTIL,p:{}});if(u)until=u.k}
+  const iv=+(P.INTERVAL||1);
+  if(P.COUNT&&!until){const n=+P.COUNT,step={DAILY:1,WEEKLY:7*iv,MONTHLY:30*iv,YEARLY:365}[P.FREQ]||1;until=addDays(startK,(n-1)*step)}
+  if(P.FREQ==="DAILY"&&iv===1)return {repeat:"daily",until};
+  if(P.FREQ==="WEEKLY"&&P.BYDAY==="MO,TU,WE,TH,FR")return {repeat:"weekdays",until};
+  if(P.FREQ==="WEEKLY"&&iv===1&&(!P.BYDAY||!P.BYDAY.includes(",")))return {repeat:"weekly",until};
+  if(P.FREQ==="WEEKLY"&&iv===2&&(!P.BYDAY||!P.BYDAY.includes(",")))return {repeat:"biweekly",until};
+  if(P.FREQ==="MONTHLY"&&iv===1&&P.BYDAY&&/^-?\d/.test(P.BYDAY))return {repeat:"monthly-nth",until};
+  if(P.FREQ==="MONTHLY"&&iv===1)return {repeat:"monthly",until};
+  if(P.FREQ==="YEARLY"&&iv===1)return {repeat:"yearly",until};
+  return {repeat:"unsupported",until};
+}
+const icsAlarm=tr=>{const m=(tr||"").match(/^(-)?P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?/);if(!m)return -1;const mins=(+(m[2]||0))*10080+(+(m[3]||0))*1440+(+(m[4]||0))*60+(+(m[5]||0));const ok=ALERTS.map(a=>a[0]).filter(x=>x>=0);return ok.reduce((b,x)=>Math.abs(x-mins)<Math.abs(b-mins)?x:b,ok[0])};
+function icsToEvents(list){
+  const out=[],skipped={cancel:0,unsup:0,bad:0};
+  const masters=list.filter(e=>!e.ridOverride);
+  for(const e of masters){
+    if(e.status==="CANCELLED"){skipped.cancel++;continue}
+    const s=icsTime(e.ds);if(!s||!e.title&&!s){skipped.bad++;continue}
+    let en=icsTime(e.de);
+    const allDay=!s.t;
+    let endDate="",end="";
+    if(allDay){if(en&&en.k>addDays(s.k,1))endDate=addDays(en.k,-1)}
+    else{if(en){if(en.k>s.k)endDate=en.k;end=en.t}else if(e.dur){const m=e.dur.match(/PT(?:(\d+)H)?(?:(\d+)M)?/);if(m){end=fromMin(Math.min(1439,toMin(s.t)+(+(m[1]||0))*60+(+(m[2]||0))))}}}
+    const rp=icsRepeat(e.rrule,s.k);if(rp.repeat==="unsupported"){skipped.unsup++;rp.repeat="none"}
+    const ex=e.ex.map(x=>{const t=icsTime(x);return t&&t.k}).filter(Boolean);
+    const al=e.alarms.map(icsAlarm).filter(x=>x>=0);
+    out.push({title:(e.title||"Χωρίς τίτλο").slice(0,200),date:s.k,endDate,start:s.t,end:endDate&&!allDay?end:end,note:(e.note||"").slice(0,4000),location:(e.location||"").slice(0,200),address:"",lat:null,lon:null,url:e.url||"",alert1:al[0]??-1,alert2:al[1]??-1,cat:"",hex:"",repeat:rp.repeat,until:rp.until,exdates:ex,uid:e.uid||""});
+  }
+  return {out,skipped};
+}
+function openImport(){
+  dlg("Εισαγωγή από .ics","Διάλεξε ένα αρχείο .ics από το Apple Calendar (iCloud), το Outlook ή το Google. Το αρχείο διαβάζεται μόνο εδώ, στη συσκευή σου, και τα events αποθηκεύονται στο δικό σου Firebase.",`
+   <div class="impbox"><input type="file" id="impFile" accept=".ics,text/calendar"></div><div id="impRes"></div>
+   <div class="actions"><button type="button" class="btn" data-close>Κλείσιμο</button></div>`);
+  $("impFile").onchange=async()=>{
+    const f=$("impFile").files[0];if(!f)return;const txt=await f.text();
+    const raw=icsParse(txt);const {out,skipped}=icsToEvents(raw.filter(e=>!(e.rid)));
+    const have=new Set(Object.values(events).map(e=>e.uid).filter(Boolean)),haveKey=new Set(Object.values(events).map(e=>`${e.title}|${e.date}|${e.start||""}`));
+    const fresh=out.filter(e=>!(e.uid&&have.has(e.uid))&&!haveKey.has(`${e.title}|${e.date}|${e.start||""}`));
+    const T=todayK(),past=fresh.filter(e=>(e.repeat==="none"?(e.endDate||e.date):(e.until||"9999"))<addDays(T,-365)).length;
+    $("impRes").innerHTML=`<div class="impsum">Βρέθηκαν <b>${out.length}</b> events στο «${esc(f.name)}».<br>Νέα για εισαγωγή: <b>${fresh.length}</b>${out.length-fresh.length?` · ήδη υπάρχουν: ${out.length-fresh.length}`:""}${skipped.cancel?` · ακυρωμένα (παραλείπονται): ${skipped.cancel}`:""}${skipped.unsup?`<br>${skipped.unsup} επαναλαμβανόμενα με σύνθετο κανόνα μπαίνουν ως μία φορά.`:""}</div>
+    ${fresh.length?`<div class="fgrp"><span class="fieldlbl">Σε ποιο ημερολόγιο να μπουν</span>${catPicker("c-other")}</div>
+    ${past?`<label class="chk"><input type="checkbox" id="impOld"> Να μπουν και τα ${past} παλιά (πάνω από 1 χρόνο πριν)</label>`:""}
+    <div class="actions"><button type="button" class="btn primary" id="impGo">Εισαγωγή ${fresh.length} events</button></div>`:""}`;
+    if(!fresh.length)return;
+    $("impGo").onclick=async()=>{
+      const cat=(M.querySelector('input[name=cat]:checked')||{}).value||"";const old=$("impOld")?$("impOld").checked:true;
+      const list=fresh.filter(e=>old||(e.repeat==="none"?(e.endDate||e.date):(e.until||"9999"))>=addDays(T,-365));
+      $("impGo").disabled=true;let n=0;const ids=[];
+      for(const e of list){const id=newId("e");ids.push(id);put("events",id,{...e,cat,created:Date.now()},events);n++;if(n%40===0){$("impGo").textContent=`Αποθήκευση… ${n}/${list.length}`;await new Promise(r=>setTimeout(r,250))}}
+      close();toast(`Μπήκαν ${n} events`,()=>{ids.forEach(id=>del("events",id,events));toast("Η εισαγωγή αναιρέθηκε")});
+    };
+  };
+}
+
 async function exportIcs(){
   const name=`planner-${todayK()}.ics`,file=new File([icsText()],name,{type:"text/calendar"});
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Planner"});return}}catch(e){if(e.name==="AbortError")return}
@@ -1146,7 +1233,7 @@ const menuAct=(id,fn)=>$(id).onclick=()=>{$("menu").hidden=true;fn()};
 menuAct("mTheme",()=>{const cur=document.documentElement.dataset.theme||"light";setTimeout(()=>{const box=document.createElement("label");box.className="chk";box.style.marginTop="12px";box.innerHTML=`<input type="checkbox" id="wxChk" ${wxOn()?"checked":""}> Καιρός Πάτρας δίπλα στις μέρες (Open-Meteo, στέλνει μόνο τις συντεταγμένες της Πάτρας)`;const a=M.querySelector(".actions");a.parentNode.insertBefore(box,a);const wb=document.createElement("label");wb.className="chk";wb.style.marginTop="8px";wb.innerHTML=`<input type="checkbox" id="wkChk" ${wkOn()?"checked":""}> Αριθμοί εβδομάδων στον Μήνα`;a.parentNode.insertBefore(wb,a);$("wkChk").onchange=e=>{try{localStorage.setItem("planner-wkn",e.target.checked?"1":"0")}catch(err){}render()};$("wxChk").onchange=e=>{try{localStorage.setItem("planner-wx",e.target.checked?"1":"0")}catch(err){}if(e.target.checked)wxLoad();render()}},0);
   dlg("Εμφάνιση","",`<div class="cats">${[["light","Ανοιχτή"],["dark","Σκούρη"],["auto","Όπως η συσκευή"]].map(([v,l])=>`<input type="radio" name="th" id="th_${v}" value="${v}" ${v===cur?"checked":""}><label for="th_${v}" style="--c:var(--accent)">${l}</label>`).join("")}</div><div class="actions"><button class="btn" data-close>Κλείσιμο</button></div>`);
   M.querySelectorAll('input[name=th]').forEach(r=>r.onchange=()=>{document.documentElement.dataset.theme=r.value;try{localStorage.setItem("planner-theme",r.value)}catch(e){}});});
-menuAct("mCats",openCats);menuAct("mNotif",openNotif);menuAct("mExport",exportIcs);menuAct("mPass",openPass);
+menuAct("mCats",openCats);menuAct("mNotif",openNotif);menuAct("mExport",exportIcs);menuAct("mImport",openImport);menuAct("mPass",openPass);
 menuAct("mPrint",()=>setTimeout(()=>window.print(),50));
 menuAct("mLogout",()=>signOut(auth));
 menuAct("mKeys",()=>dlg("Συντομεύσεις πληκτρολογίου","",`<p class="kbd" style="font-size:.95rem;line-height:1.9;color:var(--ink)"><b>Τ</b> ή <b>T</b> σήμερα · <b>←</b> <b>→</b> προηγούμενο/επόμενο · <b>N</b> νέο event · <b>/</b> αναζήτηση<br><b>Y</b> έτος · <b>M</b> μήνας · <b>W</b> εβδομάδα · <b>D</b> ημέρα · <b>L</b> λίστα · <b>Esc</b> κλείσιμο</p><div class="actions"><button class="btn" data-close>Κλείσιμο</button></div>`));

@@ -696,6 +696,7 @@ body.nowk .month{grid-template-columns:repeat(7,minmax(0,1fr))}body.nowk .month 
   .tgrid{grid-template-columns:minmax(0,1fr)}
   .trow .x{opacity:1}
 }
+.impbox{border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:center}.impsum{background:var(--bg);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:.9rem}.impsum b{font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -746,6 +747,7 @@ body.nowk .month{grid-template-columns:repeat(7,minmax(0,1fr))}body.nowk .month 
       <button id="mCats">Ημερολόγια και χρώματα</button>
       <button id="mNotif">Ειδοποιήσεις</button>
       <button id="mTheme">Εμφάνιση</button>
+      <button id="mImport">Εισαγωγή από .ics (Apple, Outlook, Google)</button>
       <button id="mExport">Εξαγωγή όλων σε .ics</button>
       <button id="mPrint">Εκτύπωση αυτής της προβολής</button>
       <button id="mKeys">Συντομεύσεις πληκτρολογίου</button>
@@ -782,6 +784,6 @@ body.nowk .month{grid-template-columns:repeat(7,minmax(0,1fr))}body.nowk .month 
 <div id="modal"></div>
 <div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="toastBtn" hidden>Αναίρεση</button></div>
 
-<script type="module" src="app.js?v=10"></script>
+<script type="module" src="app.js?v=11"></script>
 </body>
 </html>
