@@ -422,7 +422,7 @@ function renderMonth(){
     }else if(mode==="stacked"){
       body=`<span class="stack">${evs.slice(0,5).map(e=>`<i class="${e.sp?"sp":""}${e.sp&&e.i>0?" cont":""}" style="--c:${esc(colorOf(e))}"></i>`).join("")}</span>${evs.length>5?`<span class="more">+${evs.length-5}</span>`:""}`;
     }else{
-      const lim=isPhone()?5:fill?Math.max(3,Math.floor(((innerHeight-150)/(cells.length/7)-30)/21)):4;
+      const lim=isPhone()?5:fill?Math.max(2,Math.floor(((innerHeight-(document.querySelector("header.bar").offsetHeight||60)-190)/(cells.length/7)-32)/21)):4;
       body=`${h?`<span class="hname">${esc(h.name)}</span>`:""}${evs.slice(0,lim).map(e=>chip(e)).join("")}${evs.length>lim?`<span class="more">+${evs.length-lim}${isPhone()?"":" ακόμη"}</span>`:""}`;
     }
     const attr=mode==="list"?`data-pick="${k}"`:`data-goday="${k}" data-drop="${k}"`;
@@ -854,6 +854,8 @@ function openCats(){
     <div class="catlist" id="catList"></div>
     <div class="actions" style="justify-content:flex-start"><button type="button" class="btn" id="catAdd">+ Νέο ημερολόγιο</button></div>
     <div id="catConf"></div>
+    <details class="more-fields" style="margin-top:10px"><summary>Μεταφορά όλων των events από ένα ημερολόγιο σε άλλο</summary>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><select id="mvFrom">${cats.map(c=>`<option value="${esc(c.id)}">${esc(c.name)} (${Object.values(events).filter(e=>e.cat===c.id).length})</option>`).join("")}</select><span>→</span><select id="mvTo">${cats.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("")}</select><button type="button" class="btn" id="mvGo">Μεταφορά</button></div></details>
     <div class="actions"><button type="button" class="btn" data-close>Άκυρο</button><button type="button" class="btn primary" id="catSave">Αποθήκευση</button></div>`);
   draw();
   $("catList").addEventListener("input",e=>{const t=e.target;if(t.dataset.i!=null){list[t.dataset.i].color=t.value;const sw=$("catList").querySelector(`[data-open="${t.dataset.i}"]`);sw&&sw.style.setProperty("--c",t.value)}if(t.dataset.n!=null)list[t.dataset.n].name=t.value;if(t.dataset.s!=null)list[t.dataset.s].show=t.checked});
@@ -870,6 +872,8 @@ function openCats(){
       $("cYes").onclick=()=>{list.splice(i,1);$("catConf").innerHTML="";draw()};$("cNo").onclick=()=>$("catConf").innerHTML="";}
     else{list.splice(i,1);draw()}
   });
+  $("mvGo").onclick=()=>{const f=$("mvFrom").value,t=$("mvTo").value;if(f===t)return;const ids=Object.entries(events).filter(([,e])=>e.cat===f).map(([id])=>id);if(!ids.length){toast("Δεν υπάρχουν events σε αυτό το ημερολόγιο");return}
+    const bak=ids.map(id=>[id,{...events[id]}]);ids.forEach(id=>saveEvent(id,{...events[id],cat:t}));close();toast(`Μεταφέρθηκαν ${ids.length} events`,()=>bak.forEach(([id,e])=>saveEvent(id,e)))};
   $("catAdd").onclick=()=>{const used=new Set(list.map(c=>c.color));list.push({id:newId("c-"),name:"Νέο ημερολόγιο",color:PALETTE.filter((c,j)=>j%5===2).find(c=>!used.has(c))||PALETTE[(list.length*5+2)%PALETTE.length],show:true,icon:"dot"});openPal=list.length-1;openIc=-1;draw();
     const ins=$("catList").querySelectorAll('input[type=text]');const last=ins[ins.length-1];last.focus();last.select()};
   $("catSave").onclick=()=>{saveCats(list.map(c=>({...c,name:c.name.trim()||"Χωρίς όνομα"})));close();toast("Τα ημερολόγια αποθηκεύτηκαν")};

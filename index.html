@@ -697,6 +697,14 @@ body.nowk .month{grid-template-columns:repeat(7,minmax(0,1fr))}body.nowk .month 
   .trow .x{opacity:1}
 }
 .impbox{border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:center}.impsum{background:var(--bg);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:.9rem}.impsum b{font-variant-numeric:tabular-nums}
+
+/* v11.1: month title stands out; month fits the window */
+.mhead h2{display:block!important;margin:0;font-family:var(--font-display);font-weight:600;font-size:2.1rem;letter-spacing:-.015em;color:var(--thead-ink)}
+.mhead h2 .yr{color:color-mix(in srgb,var(--thead-ink) 45%,var(--surface));font-weight:500}
+.mhead{align-items:center;margin:8px 0 10px}
+.title{color:var(--thead-ink)}
+@media (min-width:1100px){.month.fill{height:calc(100vh - var(--hdr,62px) - 150px);min-height:480px}.month.fill .cell{min-height:0}}
+@media (max-width:640px){.mhead h2{display:none!important}}
 </style>
 </head>
 <body>
@@ -784,6 +792,6 @@ body.nowk .month{grid-template-columns:repeat(7,minmax(0,1fr))}body.nowk .month 
 <div id="modal"></div>
 <div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="toastBtn" hidden>Αναίρεση</button></div>
 
-<script type="module" src="app.js?v=11"></script>
+<script type="module" src="app.js?v=111"></script>
 </body>
 </html>
