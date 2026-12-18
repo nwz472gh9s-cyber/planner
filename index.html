@@ -64,7 +64,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .legend{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:.82rem;color:var(--muted);margin:12px 0 4px}
 .sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1px solid var(--green-line);background:var(--green)}
 .sw.hol{box-shadow:inset 0 -3px 0 var(--green-strong)}
-.sync{margin-left:auto;display:inline-flex;align-items:center;gap:6px}
+.sync{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;color:var(--muted);flex:none}
+.sync:not(.off) #syncTxt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.sync.off{color:var(--warn)}
+#chipsToggle{position:relative}
+.badge-n{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;border-radius:8px;background:var(--accent);color:#fff;font-size:.62rem;display:grid;place-items:center;padding:0 3px}
+.tcol.today{background:color-mix(in srgb,var(--today) 5%,var(--surface))}
+.tcol.green.today{background:color-mix(in srgb,var(--today) 6%,color-mix(in srgb,var(--green) 70%,var(--surface)))}
 .sync i{width:8px;height:8px;border-radius:50%;background:var(--green-strong)}
 .sync.off i{background:var(--warn)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -212,9 +218,13 @@ button{font:inherit;color:inherit;cursor:pointer}
   .tl.n1 .tev{font-size:.8rem;padding:2px 6px}.tl.n1 .tev small{display:block}.tl.n1 .ad .ev{font-size:.75rem}
   .tl.n1{grid-template-columns:44px minmax(0,1fr)!important}
   .seg{flex-wrap:nowrap;width:100%}.seg button{flex:1;padding:6px 4px;font-size:.85rem}
-  #chipsToggle{display:inline-flex!important}
-  .chips{display:none;width:100%}.chips.open{display:flex}
-  .legend{gap:6px 10px}
+  #chipsToggle{display:inline-grid!important;order:4;margin-left:auto}#searchBtn{margin-left:0}
+  .legend{margin:0!important;gap:6px 8px}.legend>span:not(.chips){display:none}
+  .chips{display:none;width:100%}.chips.open{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+  .title{flex:1 1 0!important;flex-basis:0!important}
+  .sync{order:0}.sync.off{flex-basis:100%;order:1}
+  .tl .ad{min-height:14px}
+  .tl{margin-top:6px}
   .cell{min-height:64px;padding:3px;gap:2px}
   .cell .num{width:22px;height:22px;font-size:.8rem}
   .cell .hname,.cell .badge{display:none}
@@ -323,6 +333,7 @@ details.more-fields > div{display:grid;gap:12px}
 <div id="app" hidden>
 <header class="bar"><div class="bar-in">
   <h1 class="title" id="title">Planner</h1>
+  <span class="sync" id="sync" role="status" title="Συγχρονισμένο"><i></i><span id="syncTxt">Συγχρονισμένο</span></span>
   <div class="seg" role="group" aria-label="Προβολή" id="seg">
     <button data-view="year">Έτος</button>
     <button data-view="month">Μήνας</button>
@@ -335,6 +346,7 @@ details.more-fields > div{display:grid;gap:12px}
     <button class="btn" id="todayBtn">Σήμερα</button>
     <button class="btn icon" id="next" aria-label="Επόμενο">›</button>
   </div>
+  <button class="btn icon" id="chipsToggle" aria-label="Ημερολόγια" title="Ημερολόγια" aria-expanded="false" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg><b class="badge-n" id="chipsOff" hidden></b></button>
   <button class="btn icon" id="searchBtn" aria-label="Αναζήτηση" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
   <button class="btn primary" id="addBtn">+ Νέο</button>
   <div class="menu-wrap">
@@ -362,9 +374,7 @@ details.more-fields > div{display:grid;gap:12px}
   <div class="legend">
     <span><i class="sw"></i>Σαββατοκύριακο</span>
     <span><i class="sw hol"></i>Αργία</span>
-    <button class="chip manage" id="chipsToggle" aria-expanded="false" hidden>Ημερολόγια ▾</button>
     <span class="chips" id="catChips"></span>
-    <span class="sync" id="sync"><i></i><span id="syncTxt">Συγχρονισμένο</span></span>
   </div>
   <section id="view"></section>
 </main>
@@ -372,6 +382,6 @@ details.more-fields > div{display:grid;gap:12px}
 <div id="modal"></div>
 <div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="toastBtn" hidden>Αναίρεση</button></div>
 
-<script type="module" src="app.js?v=6"></script>
+<script type="module" src="app.js?v=7"></script>
 </body>
 </html>

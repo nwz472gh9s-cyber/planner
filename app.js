@@ -157,7 +157,7 @@ const isTimed=ev=>!!ev.start&&!spanOf(ev);
 
 /* ---------- State ---------- */
 let view="month", cur=todayK();
-try{const s=JSON.parse(localStorage.getItem("planner-ui")||"{}");if(s.view)view=s.view;if(s.cur)cur=s.cur}catch(e){}
+try{const s=JSON.parse(localStorage.getItem("planner-ui")||"{}");if(s.view)view=s.view}catch(e){}
 if(cur<"2000-01-01")cur=todayK();
 const saveUI=()=>{try{localStorage.setItem("planner-ui",JSON.stringify({view,cur}))}catch(e){}};
 let events={}, tasks={}, notes={}, cats=DEFAULT_CATS, uid=null, unsubs=[], agendaDays=60;
@@ -217,6 +217,7 @@ function setSync(p){pending=p;paintSync()}
 function paintSync(){
   const off=!navigator.onLine;
   $("sync").classList.toggle("off",off||pending);
+  $("sync").title=off?(pending?"Αποστολή όταν συνδεθείς":"Χωρίς ίντερνετ"):pending?"Αποστολή αλλαγών…":"Συγχρονισμένο";
   $("syncTxt").textContent=off?(pending?"Χωρίς ίντερνετ · οι αλλαγές θα σταλούν αργότερα":"Χωρίς ίντερνετ · προβολή αποθηκευμένων"):pending?"Αποστολή αλλαγών…":"Συγχρονισμένο";
 }
 addEventListener("online",paintSync);addEventListener("offline",paintSync);
@@ -280,7 +281,7 @@ function render(){
   saveUI();
 }
 function renderChips(){
-  const off=cats.filter(c=>c.show===false).length;$("chipsToggle").textContent=`Ημερολόγια${off?` (${off} κρυμμένα)`:""} ▾`;
+  const off=cats.filter(c=>c.show===false).length;const bn=$("chipsOff");bn.hidden=!off;bn.textContent=off||"";$("chipsToggle").title=off?`Ημερολόγια (${off} κρυμμένα)`:"Ημερολόγια";
   $("catChips").innerHTML=cats.map(c=>`<button class="chip${c.show===false?" off":""}" data-chip="${esc(c.id)}" style="--c:${esc(c.color)}" aria-pressed="${c.show!==false}" title="Εμφάνιση/απόκρυψη"><i></i>${esc(c.name)}</button>`).join("")+`<button class="chip manage" data-chip="__manage">Ημερολόγια…</button>`;
 }
 $("chipsToggle").onclick=()=>{const c=$("catChips"),o=!c.classList.contains("open");c.classList.toggle("open",o);$("chipsToggle").setAttribute("aria-expanded",o)};
@@ -361,7 +362,7 @@ function timeline(days){
   for(const k of days){
     const items=(E[k]||[]).filter(isTimed).map(ev=>{const s=toMin(ev.start);let en=ev.end?toMin(ev.end):s+DUR;if(en<=s)en=s+DUR;return{ev,s,e:en}});
     layoutDay(items);
-    html+=`<div class="tcol${greenK(k)?" green":""}" data-col="${k}" data-drop="${k}" style="height:${H}px">`;
+    html+=`<div class="tcol${greenK(k)?" green":""}${k===todayK()?" today":""}" data-col="${k}" data-drop="${k}" style="height:${H}px">`;
     for(const it of items){
       const e=it.ev,top=(it.s-minH*60)*PXM,ht=Math.max((it.e-it.s)*PXM,20),w=100/it.cols;
       const sub=[e.end?`${e.start}–${e.end}`:e.start,e.location||e.address||""].filter(Boolean).join(" · ");
