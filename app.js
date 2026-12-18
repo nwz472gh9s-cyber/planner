@@ -304,6 +304,8 @@ const timeTxt=e=>e.start&&!e.sp?`<b>${e.start}${e.end?"–"+e.end:""}</b> · `:"
 
 /* ---------- Weather (Patras, Open-Meteo, no key; only the city's coordinates are sent) ---------- */
 const wkOn=()=>{try{return localStorage.getItem("planner-wkn")!=="0"}catch(e){return true}};
+const holMode=()=>{try{return localStorage.getItem("planner-hol")||"name"}catch(e){return "name"}};
+const holLabel=h=>{const m=holMode();return !h||m==="none"?"":m==="word"?"Αργία":h.name};
 let wx={};const wxOn=()=>{try{return localStorage.getItem("planner-wx")!=="0"}catch(e){return true}};
 function wxLoad(){
   if(!wxOn())return;
@@ -424,10 +426,10 @@ function renderMonth(){
       body=`<span class="stack">${evs.slice(0,5).map(e=>`<i class="${e.sp?"sp":""}${e.sp&&e.i>0?" cont":""}" style="--c:${esc(colorOf(e))}"></i>`).join("")}</span>${evs.length>5?`<span class="more">+${evs.length-5}</span>`:""}`;
     }else{
       const lim=isPhone()?5:fill?Math.max(2,Math.floor(((innerHeight-(document.querySelector("header.bar").offsetHeight||60)-190)/(cells.length/7)-32)/21)):4;
-      body=`${h?`<span class="hname">${esc(h.name)}</span>`:""}${evs.slice(0,lim).map(e=>chip(e)).join("")}${evs.length>lim?`<span class="more">+${evs.length-lim}${isPhone()?"":" ακόμη"}</span>`:""}`;
+      body=`${evs.slice(0,lim).map(e=>chip(e)).join("")}${evs.length>lim?`<span class="more">+${evs.length-lim}${isPhone()?"":" ακόμη"}</span>`:""}`;
     }
     const attr=mode==="list"?`data-pick="${k}"`:`data-goday="${k}" data-drop="${k}"`;
-    html+=`<div class="${cls.join(" ")}" ${attr} role="button" tabindex="0" aria-label="${lab}"><span class="top"><span class="num">${+k.slice(8)}</span>${mode!=="list"&&tk?`<span class="badge" title="Εκκρεμότητες">☐ ${tk}</span>`:""}${mode!=="list"&&nt?`<span class="badge" title="Σημειώσεις">✎</span>`:""}</span>${body}</div>`;
+    html+=`<div class="${cls.join(" ")}" ${attr} role="button" tabindex="0" aria-label="${lab}"><span class="top"><span class="num">${+k.slice(8)}</span>${mode==="details"&&holLabel(h)?`<span class="hname htop" title="${esc(h.name)}">${esc(holLabel(h))}</span>`:""}${mode!=="list"&&tk?`<span class="badge" title="Εκκρεμότητες">☐ ${tk}</span>`:""}${mode!=="list"&&nt?`<span class="badge" title="Σημειώσεις">✎</span>`:""}</span>${body}</div>`;
   }
   html+="</div>";
   const sw=`<div class="mmodes" role="group" aria-label="Τρόπος προβολής μήνα">${MMODES.map(([id,lb,ic])=>`<button data-mmode="${id}" aria-pressed="${id===mode}" title="${lb}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${ic}</svg><span>${lb}</span></button>`).join("")}</div>`;
@@ -578,7 +580,7 @@ function timeline(days){
   html+=`<div class="corner">${n>1?"ΕΒΔ "+isoWeek(days[0]):""}</div>`;
   for(const k of days){
     const d=parse(k),h=holOf(k),tk=tasksFor(k).filter(t=>!t.done).length;
-    html+=`<div class="hd${k===T?" today":""}${greenK(k)?" green":""}"><button class="dn" data-goday="${k}" aria-label="${esc(fmtLong(k))}"><span class="d1">${DOW[(d.getDay()+6)%7]}</span> <span class="d2">${d.getDate()}</span>${wxIcon(k,15)}${h?`<span class="hname">${esc(h.name)}</span>`:""}${tk&&n>1?`<span class="tk">☐ ${tk} εκκρεμ.</span>`:""}</button></div>`;
+    html+=`<div class="hd${k===T?" today":""}${greenK(k)?" green":""}"><button class="dn" data-goday="${k}" aria-label="${esc(fmtLong(k))}"><span class="d1">${DOW[(d.getDay()+6)%7]}</span> <span class="d2">${d.getDate()}</span>${wxIcon(k,15)}${holLabel(h)?`<span class="hname" title="${esc(h.name)}">${esc(holLabel(h))}</span>`:""}${tk&&n>1?`<span class="tk">☐ ${tk} εκκρεμ.</span>`:""}</button></div>`;
   }
   html+=`<div class="adl">Ολοήμ.</div>`;
   for(const k of days){
@@ -1241,7 +1243,7 @@ $("addBtn").onclick=()=>openEdit(null);
 $("menuBtn").onclick=e=>{e.stopPropagation();const m=$("menu");m.hidden=!m.hidden;$("menuBtn").setAttribute("aria-expanded",!m.hidden)};
 document.addEventListener("click",e=>{if(!e.target.closest(".menu-wrap"))$("menu").hidden=true});
 const menuAct=(id,fn)=>$(id).onclick=()=>{$("menu").hidden=true;fn()};
-menuAct("mTheme",()=>{const cur=document.documentElement.dataset.theme||"light";setTimeout(()=>{const box=document.createElement("label");box.className="chk";box.style.marginTop="12px";box.innerHTML=`<input type="checkbox" id="wxChk" ${wxOn()?"checked":""}> Καιρός Πάτρας δίπλα στις μέρες (Open-Meteo, στέλνει μόνο τις συντεταγμένες της Πάτρας)`;const a=M.querySelector(".actions");a.parentNode.insertBefore(box,a);const wb=document.createElement("label");wb.className="chk";wb.style.marginTop="8px";wb.innerHTML=`<input type="checkbox" id="wkChk" ${wkOn()?"checked":""}> Αριθμοί εβδομάδων στον Μήνα`;a.parentNode.insertBefore(wb,a);$("wkChk").onchange=e=>{try{localStorage.setItem("planner-wkn",e.target.checked?"1":"0")}catch(err){}render()};$("wxChk").onchange=e=>{try{localStorage.setItem("planner-wx",e.target.checked?"1":"0")}catch(err){}if(e.target.checked)wxLoad();render()}},0);
+menuAct("mTheme",()=>{const cur=document.documentElement.dataset.theme||"light";setTimeout(()=>{const box=document.createElement("label");box.className="chk";box.style.marginTop="12px";box.innerHTML=`<input type="checkbox" id="wxChk" ${wxOn()?"checked":""}> Καιρός Πάτρας δίπλα στις μέρες (Open-Meteo, στέλνει μόνο τις συντεταγμένες της Πάτρας)`;const a=M.querySelector(".actions");a.parentNode.insertBefore(box,a);const hb=document.createElement("div");hb.className="fgrp";hb.style.marginTop="10px";hb.innerHTML=`<span class="fieldlbl">Αργίες στον Μήνα και την Εβδομάδα</span><select id="holSel"><option value="name">Το όνομα της αργίας (π.χ. Χριστούγεννα)</option><option value="word">Μόνο η λέξη «Αργία»</option><option value="none">Τίποτα (μόνο το πράσινο κυκλάκι)</option></select>`;a.parentNode.insertBefore(hb,a);$("holSel").value=holMode();$("holSel").onchange=e=>{try{localStorage.setItem("planner-hol",e.target.value)}catch(err){}render()};const wb=document.createElement("label");wb.className="chk";wb.style.marginTop="8px";wb.innerHTML=`<input type="checkbox" id="wkChk" ${wkOn()?"checked":""}> Αριθμοί εβδομάδων στον Μήνα`;a.parentNode.insertBefore(wb,a);$("wkChk").onchange=e=>{try{localStorage.setItem("planner-wkn",e.target.checked?"1":"0")}catch(err){}render()};$("wxChk").onchange=e=>{try{localStorage.setItem("planner-wx",e.target.checked?"1":"0")}catch(err){}if(e.target.checked)wxLoad();render()}},0);
   dlg("Εμφάνιση","",`<div class="cats">${[["light","Ανοιχτή"],["dark","Σκούρη"],["auto","Όπως η συσκευή"]].map(([v,l])=>`<input type="radio" name="th" id="th_${v}" value="${v}" ${v===cur?"checked":""}><label for="th_${v}" style="--c:var(--accent)">${l}</label>`).join("")}</div><div class="actions"><button class="btn" data-close>Κλείσιμο</button></div>`);
   M.querySelectorAll('input[name=th]').forEach(r=>r.onchange=()=>{document.documentElement.dataset.theme=r.value;try{localStorage.setItem("planner-theme",r.value)}catch(e){}});});
 menuAct("mCats",openCats);menuAct("mNotif",openNotif);menuAct("mExport",exportIcs);menuAct("mImport",openImport);menuAct("mPass",openPass);
