@@ -1232,8 +1232,13 @@ V.addEventListener("click",e=>{
   const mm=e.target.closest("[data-mmode]");if(mm){mmode=mm.dataset.mmode;try{localStorage.setItem("planner-mmode",mmode)}catch(err){}render();return}
   const pk=e.target.closest("[data-pick]");if(pk){if(selDay===pk.dataset.pick&&e.detail>1){cur=selDay;view="day";render();scrollTo(0,0);return}selDay=pk.dataset.pick;render();const dp=V.querySelector(".dpanel");if(dp&&isPhone())dp.scrollIntoView({behavior:"smooth",block:"nearest"});return}
   const nd=e.target.closest("[data-newday]");if(nd){openEdit(null,nd.dataset.newday);return}
-  const gd=e.target.closest("[data-goday]");if(gd){cur=gd.dataset.goday;view="day";render();scrollTo(0,0)}
+  const mc=e.target.closest("div[data-goday][data-drop][role=button]");
+  if(mc&&!e.target.closest(".num,.more")){const k=mc.dataset.goday;clearTimeout(cellT);
+    if(e.detail>1){cur=k;view="day";render();scrollTo(0,0);return}
+    cellT=setTimeout(()=>{openEdit(null,k);setTimeout(()=>$("fTitle")&&$("fTitle").focus(),40)},260);return}
+  const gd=e.target.closest("[data-goday]");if(gd){clearTimeout(cellT);cur=gd.dataset.goday;view="day";render();scrollTo(0,0)}
 });
+let cellT=null;
 V.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-pick]")){e.preventDefault();selDay=e.target.dataset.pick;render();return}if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-goday][role=button]")){e.preventDefault();cur=e.target.dataset.goday;view="day";render()}});
 M.addEventListener("click",e=>{
   if(e.target.matches("[data-close]")||e.target.matches("[data-scrim]"))return close();
