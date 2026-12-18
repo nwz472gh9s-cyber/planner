@@ -725,7 +725,7 @@ body.nowk .month{grid-template-columns:repeat(7,minmax(0,1fr))}body.nowk .month 
   body.side-on .side{display:flex;flex-direction:column;height:calc(100dvh - var(--hdr,62px));max-height:none;overflow:hidden;padding:10px 2px 10px}
   .side .sbox{flex:0 0 auto;padding:9px 10px 7px;margin-bottom:9px;border-radius:14px}
   .side .sbox.sb-tasks{flex:0 1 auto;min-height:74px;max-height:34vh;overflow:hidden}
-  .side .sbox.sb-up{flex:1 1 0;min-height:110px;overflow:hidden;margin-bottom:0}
+  .side .sbox.sb-up{flex:0 1 auto;min-height:80px;overflow:hidden;margin-bottom:0}
   .side .sbox.sb-cats{display:flex;flex-wrap:wrap;column-gap:2px}.side .sbox.sb-cats.off{display:none}
   .side .sb-cats h4,.side .sb-cats .sets,.side .sb-cats .impf{flex:0 0 100%}
   .side .sb-cats .scat{width:calc(50% - 1px);padding:3px 3px;gap:5px;font-size:.76rem;min-width:0}
@@ -757,6 +757,10 @@ body.nowk .month{grid-template-columns:repeat(7,minmax(0,1fr))}body.nowk .month 
 .cell.out,.cell.out.green,.cell.out.we{opacity:1;background:var(--surface)!important}
 .cell.out .num,.cell.out .ev,.cell.out .hname,.cell.out .bars,.cell.out .stack,.cell.out .mwx{opacity:.38}
 @media (min-width:1100px){body.side-on #seg button[data-view=tasks]{display:none}}
+.supc{grid-template-columns:62px 9px minmax(0,1fr);gap:7px;padding:3px 2px;align-items:center}
+.supc .d{display:flex;flex-direction:column;align-items:flex-end;font-size:.68rem;line-height:1.15}.supc .d b{font-size:.72rem}
+.supc .bub{width:9px;height:9px;border-radius:50%;background:var(--c)!important;padding:0}.supc .bub svg{display:none}
+.supc .t{font-size:.8rem;font-weight:600}.supc .t small{display:none}
 </style>
 </head>
 <body>
@@ -844,6 +848,6 @@ body.nowk .month{grid-template-columns:repeat(7,minmax(0,1fr))}body.nowk .month 
 <div id="modal"></div>
 <div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="toastBtn" hidden>Αναίρεση</button></div>
 
-<script type="module" src="app.js?v=12"></script>
+<script type="module" src="app.js?v=121"></script>
 </body>
 </html>

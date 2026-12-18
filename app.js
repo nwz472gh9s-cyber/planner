@@ -204,7 +204,8 @@ const isImp=ev=>!!(ev&&(ev.imp||(ev.impOcc&&ev.occ&&ev.impOcc.includes(ev.occ)))
 const IMP_C="#e0453a";
 const mk=e=>e.isTask?"":isDone(e)?"✓ ":isImp(e)?"❗":"";
 let impOnly=false;try{impOnly=localStorage.getItem("planner-imponly")==="1"}catch(e){}
-const colorOf=ev=>isDone(ev)?((cats.find(c=>c.id==="c-done")||{}).color||"#6cc07a"):isImp(ev)?IMP_C:ev.hex||(catOf(ev)||{}).color||(typeof ev.color==="number"?LEGACY[ev.color]:null)||"#8a8f98";
+const NOCAT="#c08a00"; // items without a calendar: amber, distinct from the dark calendars
+const colorOf=ev=>isDone(ev)?((cats.find(c=>c.id==="c-done")||{}).color||"#6cc07a"):isImp(ev)?IMP_C:ev.hex||(catOf(ev)||{}).color||(typeof ev.color==="number"?LEGACY[ev.color]:null)||NOCAT;
 const GRP_DEF={"c-efim":"h","c-iatr":"h","c-heg":"h","c-math":"h","c-syn":"h","c-meet":"h"};
 const grpOf=c=>c?(c.grp||GRP_DEF[c.id]||"p"):"p";
 const SETS=[["all","Όλα"],["h","Νοσοκομείο"],["p","Προσωπικά"]];
@@ -490,7 +491,7 @@ function taskRow(t,T){
   const dl=taskDeadline(t),late=dl&&dl<T,c=t.cat?cats.find(x=>x.id===t.cat):null;
   const dd=dl?parse(dl):null;
   const when=late?`<span class="tlate">εκκρεμεί ${diffDays(T,dl)} μέρ${diffDays(T,dl)===1?"α":"ες"}</span>`:dl?`έως ${DOW[(dd.getDay()+6)%7]} ${dd.getDate()} ${MONTHS_SH[dd.getMonth()]}`:"";
-  return `<li class="trow${t.done?" done":""}${late?" late":""}${t.imp?" imp":""}" data-task="${esc(t.id)}" draggable="true" style="--c:${esc(c?c.color:"var(--muted)")}"><button class="ck" data-tck aria-label="${t.done?"Ξανά σε εκκρεμότητα":"Ολοκληρώθηκε"}"><span>${t.done?"✓":""}</span></button><span class="tmain" data-topen><span class="tt2">${t.imp?"❗":""}${esc(t.title)}</span><small>${c?`<i class="cdot"></i>${esc(c.name)} · `:""}${when}${t.note?" · ✎":""}</small></span><button class="x" data-tdel aria-label="Διαγραφή">×</button></li>`;
+  return `<li class="trow${t.done?" done":""}${late?" late":""}${t.imp?" imp":""}" data-task="${esc(t.id)}" draggable="true" style="--c:${esc(c?c.color:NOCAT)}"><button class="ck" data-tck aria-label="${t.done?"Ξανά σε εκκρεμότητα":"Ολοκληρώθηκε"}"><span>${t.done?"✓":""}</span></button><span class="tmain" data-topen><span class="tt2">${t.imp?"❗":""}${esc(t.title)}</span><small>${c?`<i class="cdot"></i>${esc(c.name)} · `:""}${when}${t.note?" · ✎":""}</small></span><button class="x" data-tdel aria-label="Διαγραφή">×</button></li>`;
 }
 function renderTasks(){
   const T=todayK(),all=openTasks(),groups={};
@@ -756,7 +757,7 @@ function timeField(id,label,value){
 const readTime=id=>{const h=$(id+"_h").value,m=$(id+"_m").value;return h?`${h}:${m||"00"}`:""};
 const setTime=(id,v)=>{const[h,m]=(v||"").split(":");$(id+"_h").value=h||"";const ms=$(id+"_m");if(m&&![...ms.options].some(o=>o.value===m))ms.add(new Option(m,m));ms.value=m||""};
 function catPicker(sel){
-  return `<div class="cats">${[{id:"",name:"Χωρίς",color:"#8a8f98"},...cats].map(c=>`<input type="radio" name="cat" id="cat_${esc(c.id||"none")}" value="${esc(c.id)}" ${c.id===(sel||"")?"checked":""}><label for="cat_${esc(c.id||"none")}" style="--c:${esc(c.color)}"><i></i>${esc(c.name)}</label>`).join("")}</div>`;
+  return `<div class="cats">${[{id:"",name:"Χωρίς",color:NOCAT},...cats].map(c=>`<input type="radio" name="cat" id="cat_${esc(c.id||"none")}" value="${esc(c.id)}" ${c.id===(sel||"")?"checked":""}><label for="cat_${esc(c.id||"none")}" style="--c:${esc(c.color)}"><i></i>${esc(c.name)}</label>`).join("")}</div>`;
 }
 function colorPicker(hex){
   const isCustom=hex&&!PALETTE.includes(hex);
