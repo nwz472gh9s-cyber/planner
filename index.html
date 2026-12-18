@@ -708,6 +708,9 @@ body.nowk .month{grid-template-columns:repeat(7,minmax(0,1fr))}body.nowk .month 
 .donebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}.donebar .btn{border-color:#6cc07a;color:#2f7a43;font-weight:600}.donebar .btn.done-on{background:#6cc07a;color:#fff}
 .cell .top .htop{margin-left:2px;font-size:.7rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 @media (max-width:640px){.cell .top .htop{display:none}}
+.donebar .btn.imp{border-color:#e0453a;color:#b8322a}.donebar .btn.imp.imp-on{background:#e0453a;color:#fff}
+.trow.imp .tt2{color:#c0392b;font-weight:600}.trow.imp{--c:#e0453a !important}
+.impf{display:block;width:100%;text-align:left;margin:6px 0 4px;padding:5px 9px;border:1px solid var(--line,#ddd);border-radius:9px;background:transparent;font:inherit;font-size:.82rem;color:#b8322a;cursor:pointer}.impf[aria-pressed=true]{background:#e0453a;color:#fff;border-color:#e0453a}
 </style>
 </head>
 <body>
@@ -795,6 +798,6 @@ body.nowk .month{grid-template-columns:repeat(7,minmax(0,1fr))}body.nowk .month 
 <div id="modal"></div>
 <div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="toastBtn" hidden>Αναίρεση</button></div>
 
-<script type="module" src="app.js?v=113"></script>
+<script type="module" src="app.js?v=114"></script>
 </body>
 </html>

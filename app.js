@@ -197,12 +197,16 @@ const $=id=>document.getElementById(id);
 const catOf=ev=>cats.find(c=>c.id===ev.cat);
 const iconOf=ev=>svgI(catIcon(catOf(ev)),12);
 const isDone=ev=>!!(ev&&(ev.done||(ev.doneOcc&&ev.occ&&ev.doneOcc.includes(ev.occ))));
-const colorOf=ev=>isDone(ev)?((cats.find(c=>c.id==="c-done")||{}).color||"#6cc07a"):ev.hex||(catOf(ev)||{}).color||(typeof ev.color==="number"?LEGACY[ev.color]:null)||"#8a8f98";
+const isImp=ev=>!!(ev&&(ev.imp||(ev.impOcc&&ev.occ&&ev.impOcc.includes(ev.occ))));
+const IMP_C="#e0453a";
+const mk=e=>e.isTask?"":isDone(e)?"✓ ":isImp(e)?"❗":"";
+let impOnly=false;try{impOnly=localStorage.getItem("planner-imponly")==="1"}catch(e){}
+const colorOf=ev=>isDone(ev)?((cats.find(c=>c.id==="c-done")||{}).color||"#6cc07a"):isImp(ev)?IMP_C:ev.hex||(catOf(ev)||{}).color||(typeof ev.color==="number"?LEGACY[ev.color]:null)||"#8a8f98";
 const GRP_DEF={"c-efim":"h","c-iatr":"h","c-heg":"h","c-math":"h","c-syn":"h","c-meet":"h"};
 const grpOf=c=>c?(c.grp||GRP_DEF[c.id]||"p"):"p";
 const SETS=[["all","Όλα"],["h","Νοσοκομείο"],["p","Προσωπικά"]];
 let curSet="all";try{curSet=localStorage.getItem("planner-set")||"all"}catch(e){}
-const visible=ev=>{const c=catOf(ev);if(c&&c.show===false)return false;return curSet==="all"||grpOf(c)===curSet};
+const visible=ev=>{if(impOnly&&ev&&(ev.id||ev.title)&&!isImp(ev)&&!(ev.impOcc&&ev.impOcc.length))return false;const c=catOf(ev);if(c&&c.show===false)return false;return curSet==="all"||grpOf(c)===curSet};
 
 /* ---------- Auth ---------- */
 const AUTH_MSG={
@@ -286,11 +290,12 @@ function byDate(from,to){
     if(!visible(ev))continue;
     const sp=spanOf(ev);
     for(const s of occurrences(ev,sp?addDays(from,-sp):from,to)){
+      if(impOnly&&!isImp({...ev,occ:s}))continue;
       for(let i=0;i<=sp;i++){const k=addDays(s,i);if(k<from||k>to)continue;(m[k]=m[k]||[]).push({id,occ:s,day:k,i,sp,...ev})}
     }
   }
   const dc=cats.find(c=>c.id==="c-done");
-  if(dc&&visible({cat:"c-done"}))for(const[id,t]of Object.entries(tasks)){if(!t.done||!t.doneDate||t.doneDate<from||t.doneDate>to)continue;(m[t.doneDate]=m[t.doneDate]||[]).push({id:"task:"+id,occ:t.doneDate,day:t.doneDate,i:0,sp:0,title:"✓ "+t.title,date:t.doneDate,cat:"c-done",isTask:true})}
+  if(dc&&!impOnly&&visible({cat:"c-done"}))for(const[id,t]of Object.entries(tasks)){if(!t.done||!t.doneDate||t.doneDate<from||t.doneDate>to)continue;(m[t.doneDate]=m[t.doneDate]||[]).push({id:"task:"+id,occ:t.doneDate,day:t.doneDate,i:0,sp:0,title:"✓ "+t.title,date:t.doneDate,cat:"c-done",isTask:true})}
   for(const a of Object.values(m))a.sort((x,y)=>(y.sp-x.sp)||((x.start||"")>(y.start||"")?1:-1)||(x.title>y.title?1:-1));
   return m;
 }
@@ -402,7 +407,7 @@ function renderQuarter(){
 
 function chip(e,cls=""){
   const cont=e.sp&&e.i>0, span=e.sp>0;
-  const lbl=span?`${cont?"◂ ":""}${iconOf(e)}${esc(e.title)}${e.i<e.sp?" ▸":""}`:`${iconOf(e)}${e.start?`<b>${e.start}</b> `:""}${isDone(e)&&!e.isTask?"✓ ":""}${esc(e.title)}`;
+  const lbl=span?`${cont?"◂ ":""}${iconOf(e)}${esc(e.title)}${e.i<e.sp?" ▸":""}`:`${iconOf(e)}${e.start?`<b>${e.start}</b> `:""}${mk(e)}${esc(e.title)}`;
   return `<span class="ev${span?" span":""}${cont?" cont":""} ${cls}" style="--c:${esc(colorOf(e))}" data-ev="${esc(e.id)}" data-occ="${e.occ}" data-day="${e.day}" data-drag="day">${lbl}${isSeries(e)?'<span class="rep">↻</span>':""}</span>`;
 }
 function renderMonth(){
@@ -446,7 +451,7 @@ function dayPanel(k,E){
     for(const e of evs){const c=catOf(e);
       if(e.start&&!e.sp){const s0=toMin(e.start);if(lastEnd!=null&&s0-lastEnd>=30)html+=`<div class="dp-gap"><span>ελεύθερο ${fmtDur(s0-lastEnd)}</span></div>`;const en=e.end?toMin(e.end):s0+DUR;lastEnd=Math.max(lastEnd??0,en)}
       const tm=e.sp?`<b>${e.i+1}/${e.sp+1}</b><small>μέρες</small>`:e.start?`<b>${e.start}</b><small>${e.end||""}</small>`:`<b>Όλη</b><small>μέρα</small>`;
-      html+=`<button class="dp-ev" data-ev="${esc(e.id)}" data-occ="${e.occ}" style="--c:${esc(colorOf(e))}"><span class="tm">${tm}</span><span class="bub">${svgI(catIcon(c),16)}</span><span class="tx"><b>${isDone(e)&&!e.isTask?"✓ ":""}${esc(e.title)}${isSeries(e)?'<span class="rep">↻</span>':""}</b><small>${esc([c&&c.name,e.location||e.address].filter(Boolean).join(" · "))}</small></span></button>`}
+      html+=`<button class="dp-ev" data-ev="${esc(e.id)}" data-occ="${e.occ}" style="--c:${esc(colorOf(e))}"><span class="tm">${tm}</span><span class="bub">${svgI(catIcon(c),16)}</span><span class="tx"><b>${mk(e)}${esc(e.title)}${isSeries(e)?'<span class="rep">↻</span>':""}</b><small>${esc([c&&c.name,e.location||e.address].filter(Boolean).join(" · "))}</small></span></button>`}
     html+=`</div>`;
   }else if(!h)html+=`<p class="dp-empty">Ελεύθερη μέρα. Πάτα + για νέο event.</p>`;
   const open=ts.filter(t=>!t.done);
@@ -465,6 +470,7 @@ function taskDeadline(t){
   return addDays(createdK(t),w[2]);
 }
 function taskBucket(t,T){
+  if(t.imp&&!t.done){const d0=taskDeadline(t);if(!(d0&&d0<T))return "now"}
   const dl=taskDeadline(t);
   if(dl&&dl<T)return "late";
   if(t.win==="now"&&!t.due&&!t.date)return "now";
@@ -479,12 +485,12 @@ function taskRow(t,T){
   const dl=taskDeadline(t),late=dl&&dl<T,c=t.cat?cats.find(x=>x.id===t.cat):null;
   const dd=dl?parse(dl):null;
   const when=late?`<span class="tlate">εκκρεμεί ${diffDays(T,dl)} μέρ${diffDays(T,dl)===1?"α":"ες"}</span>`:dl?`έως ${DOW[(dd.getDay()+6)%7]} ${dd.getDate()} ${MONTHS_SH[dd.getMonth()]}`:"";
-  return `<li class="trow${t.done?" done":""}${late?" late":""}" data-task="${esc(t.id)}" draggable="true" style="--c:${esc(c?c.color:"var(--muted)")}"><button class="ck" data-tck aria-label="${t.done?"Ξανά σε εκκρεμότητα":"Ολοκληρώθηκε"}"><span>${t.done?"✓":""}</span></button><span class="tmain" data-topen><span class="tt2">${esc(t.title)}</span><small>${c?`<i class="cdot"></i>${esc(c.name)} · `:""}${when}${t.note?" · ✎":""}</small></span><button class="x" data-tdel aria-label="Διαγραφή">×</button></li>`;
+  return `<li class="trow${t.done?" done":""}${late?" late":""}${t.imp?" imp":""}" data-task="${esc(t.id)}" draggable="true" style="--c:${esc(c?c.color:"var(--muted)")}"><button class="ck" data-tck aria-label="${t.done?"Ξανά σε εκκρεμότητα":"Ολοκληρώθηκε"}"><span>${t.done?"✓":""}</span></button><span class="tmain" data-topen><span class="tt2">${t.imp?"❗":""}${esc(t.title)}</span><small>${c?`<i class="cdot"></i>${esc(c.name)} · `:""}${when}${t.note?" · ✎":""}</small></span><button class="x" data-tdel aria-label="Διαγραφή">×</button></li>`;
 }
 function renderTasks(){
   const T=todayK(),all=openTasks(),groups={};
   for(const t of all)(groups[taskBucket(t,T)]=groups[taskBucket(t,T)]||[]).push(t);
-  for(const g of Object.values(groups))g.sort((a,b)=>(taskDeadline(a)||"9").localeCompare(taskDeadline(b)||"9")||(a.created||0)-(b.created||0));
+  for(const g of Object.values(groups))g.sort((a,b)=>(b.imp?1:0)-(a.imp?1:0)||(taskDeadline(a)||"9").localeCompare(taskDeadline(b)||"9")||(a.created||0)-(b.created||0));
   const done=Object.entries(tasks).map(([id,t])=>({id,...t})).filter(t=>t.done&&t.doneDate>=addDays(T,-7)).sort((a,b)=>(b.doneDate||"").localeCompare(a.doneDate||""));
   let h=`<div class="tview"><form class="tquick" id="tQuick"><input id="tNew" placeholder="Νέα εργασία… (Enter)" maxlength="200" aria-label="Νέα εργασία" autocomplete="off"><div class="twins" role="group" aria-label="Πότε">${WINS.map(([id,lb])=>`<button type="button" data-twin="${id}" aria-pressed="${id===tAddWin}">${lb}</button>`).join("")}</div><button class="btn primary" type="submit">Προσθήκη</button></form>
   <p class="tsum">${all.length} ανοιχτ${all.length===1?"ή εργασία":"ές εργασίες"}${groups.late?` · <b class="tlate">${groups.late.length} εκπρόθεσμ${groups.late.length===1?"η":"ες"}</b>`:""}</p><div class="tgrid">`;
@@ -507,12 +513,13 @@ function openTask(id,preset){
     <div class="fgrp"><span class="fieldlbl">Πότε</span><select id="tWin">${WINS.map(([w,l])=>`<option value="${w}" ${w===(v.win||"now")?"selected":""}>${l}</option>`).join("")}</select></div>
     ${dateField("tDue","Προθεσμία (προαιρετικά)",v.due||v.date||"")}
     <div class="fgrp"><span class="fieldlbl">Ημερολόγιο</span>${catPicker(v.cat||"")}</div>
+    <label class="chk"><input type="checkbox" id="tImp" ${v.imp?"checked":""}> ❗ Σημαντική (κόκκινη, πρώτη στα «Άμεσα»)</label>
     <label>Σημείωση<textarea id="tNote" rows="3" maxlength="2000">${esc(v.note||"")}</textarea></label>
     ${t?`<p class="kbd">Δημιουργήθηκε ${esc(fmtShort(createdK(v)))}${taskDeadline(v)?` · προθεσμία ${esc(fmtShort(taskDeadline(v)))}`:""}</p>`:""}
     <div class="actions">${t?`<button type="button" class="btn" id="tEv">Κάνε την event</button><button type="button" class="btn danger" id="tDel">Διαγραφή</button>`:""}<span style="flex:1"></span><button type="button" class="btn" data-close>Άκυρο</button><button class="btn primary" type="submit">Αποθήκευση</button></div></form>`);
   wireDate("tDue");
   $("tf").onsubmit=e=>{e.preventDefault();const title=$("tTitle").value.trim();if(!title)return;const due=readDate("tDue");
-    const nt={...v,title,win:$("tWin").value,note:$("tNote").value.trim(),cat:(M.querySelector('input[name=cat]:checked')||{}).value||""};
+    const nt={...v,title,win:$("tWin").value,note:$("tNote").value.trim(),cat:(M.querySelector('input[name=cat]:checked')||{}).value||"",imp:$("tImp").checked};
     if(due)nt.due=due;else delete nt.due;delete nt.date;
     if(t&&t.win!==nt.win&&!due)nt.created=Date.now();
     saveTask(id||newId("t"),nt);close();toast("Η εργασία αποθηκεύτηκε")};
@@ -531,7 +538,7 @@ function renderSide(){
   const T=todayK(),base=sideMonth||cur,d=parse(base),y=d.getFullYear(),m=d.getMonth(),cells=cellsFor(y,m),E=byDate(cells[0],cells[cells.length-1]);
   const wk0=view==="week"?mondayOf(cur):null,wk1=wk0?addDays(wk0,6):null;
   let h=`<div class="sbox${sideCfg.cal?"":" off"}"><div class="minihead"><button class="btn icon" data-smini="${m===0?key(y-1,11,1):key(y,m-1,1)}" aria-label="Προηγούμενος μήνας">‹</button><span>${MONTHS[m]} ${y}</span><button class="btn icon" data-smini="${m+1>11?key(y+1,0,1):key(y,m+1,1)}" aria-label="Επόμενος μήνας">›</button></div><div class="minical">${DOW.map(x=>`<span class="dow">${x}</span>`).join("")}${cells.map(c=>`<button data-sgo="${c}" class="${[c===cur&&view!=="week"?"sel":"",wk0&&c>=wk0&&c<=wk1?"wk":"",c===T?"today":"",greenK(c)?"green":"",+c.slice(5,7)-1!==m?"out":"",(E[c]||[]).length?"has":""].join(" ")}">${+c.slice(8)}</button>`).join("")}</div></div>`;
-  h+=`<div class="sbox${sideCfg.cats?"":" off"}"><h4>Ημερολόγια <button data-smanage>Επεξεργασία</button></h4><span class="sets" role="group" aria-label="Σετ ημερολογίων">${SETS.map(([id,lb])=>`<button class="setb" data-set="${id}" aria-pressed="${id===curSet}">${lb}</button>`).join("")}</span>${cats.map(c=>{const inSet=curSet==="all"||grpOf(c)===curSet;return `<button class="scat${inSet?"":" dim"}" data-chip="${esc(c.id)}" style="--c:${esc(c.color)}" aria-pressed="${c.show!==false}"><span class="bx${c.show!==false?" on":""}"></span>${svgI(catIcon(c),15)}<span>${esc(c.name)}</span></button>`}).join("")}</div>`;
+  h+=`<div class="sbox${sideCfg.cats?"":" off"}"><h4>Ημερολόγια <button data-smanage>Επεξεργασία</button></h4><span class="sets" role="group" aria-label="Σετ ημερολογίων">${SETS.map(([id,lb])=>`<button class="setb" data-set="${id}" aria-pressed="${id===curSet}">${lb}</button>`).join("")}</span><button class="impf" data-imponly aria-pressed="${impOnly}">❗ Μόνο σημαντικά</button>${cats.map(c=>{const inSet=curSet==="all"||grpOf(c)===curSet;return `<button class="scat${inSet?"":" dim"}" data-chip="${esc(c.id)}" style="--c:${esc(c.color)}" aria-pressed="${c.show!==false}"><span class="bx${c.show!==false?" on":""}"></span>${svgI(catIcon(c),15)}<span>${esc(c.name)}</span></button>`}).join("")}</div>`;
   const ot=openTasks(),late=ot.filter(t=>taskBucket(t,T)==="late"),nowT=ot.filter(t=>["now","today"].includes(taskBucket(t,T)));
   const show=[...late,...nowT].slice(0,8);
   h+=`<div class="sbox${sideCfg.tasks?"":" off"}"><h4>Εργασίες · ${ot.length}${late.length?` <span class="tlate">${late.length} εκπρόθ.</span>`:""}<button data-gotasks>Όλες ›</button></h4>${show.length?`<ul class="tlist small">${show.map(t=>taskRow(t,T)).join("")}</ul>${late.length+nowT.length>8?`<p class="sempty">και ${late.length+nowT.length-8} ακόμα…</p>`:""}`:`<p class="sempty">Τίποτα άμεσο. 👏</p>`}<form class="tadd" id="sTaskAdd"><input id="sTaskNew" placeholder="Νέα εργασία (Άμεσα)" maxlength="200" aria-label="Νέα εργασία"><button class="btn" type="submit" aria-label="Προσθήκη">+</button></form></div>`;
@@ -546,6 +553,7 @@ function renderSide(){
 }
 $("side").addEventListener("click",e=>taskClick(e),true);
 $("side").addEventListener("click",e=>{
+  if(e.target.closest("[data-imponly]")){impOnly=!impOnly;try{localStorage.setItem("planner-imponly",impOnly?"1":"0")}catch(err){}render();return}
   const sm=e.target.closest("[data-smini]");if(sm){sideMonth=sm.dataset.smini;renderSide();return}
   const sg=e.target.closest("[data-sgo]");if(sg){const k=sg.dataset.sgo;cur=k;selDay=k;sideMonth=null;if(view==="year"||view==="quarter"||view==="agenda")view="day";render();return}
   if(e.target.closest("[data-smanage]"))return openCats();
@@ -597,7 +605,7 @@ function timeline(days){
     for(const it of items){
       const e=it.ev,top=(it.s-minH*60)*PXM,ht=Math.max((it.e-it.s)*PXM,20),w=100/it.cols;
       const sub=[e.end?`${e.start}–${e.end}`:e.start,e.location||e.address||""].filter(Boolean).join(" · ");
-      html+=`<button class="tev" style="--c:${esc(colorOf(e))};top:${top}px;height:${ht}px;left:calc(${it.col*w}% + 2px);width:calc(${w}% - 4px)" data-ev="${esc(e.id)}" data-occ="${e.occ}" data-day="${k}" data-drag="time" aria-label="${esc(e.title+" "+sub)}"><b>${iconOf(e)}${isDone(e)?"✓ ":""}${esc(e.title)}${isSeries(e)?'<span class="rep">↻</span>':""}</b>${ht>30?`<small>${esc(sub)}</small>`:""}</button>`;
+      html+=`<button class="tev" style="--c:${esc(colorOf(e))};top:${top}px;height:${ht}px;left:calc(${it.col*w}% + 2px);width:calc(${w}% - 4px)" data-ev="${esc(e.id)}" data-occ="${e.occ}" data-day="${k}" data-drag="time" aria-label="${esc(e.title+" "+sub)}"><b>${iconOf(e)}${mk(e)}${esc(e.title)}${isSeries(e)?'<span class="rep">↻</span>':""}</b>${ht>30?`<small>${esc(sub)}</small>`:""}</button>`;
     }
     if(n===1){const srt=items.slice().sort((a,b)=>a.s-b.s);let le=null;for(const it of srt){if(le!=null&&it.s-le>=45){const mid=((le+it.s)/2-minH*60)*PXM;html+=`<div class="tgap" style="top:${mid}px">ελεύθερο ${fmtDur(it.s-le)}</div>`}le=Math.max(le??0,it.e)}}
     if(k===T)html+=`<div class="nowline" id="nowline"></div>`;
@@ -671,7 +679,7 @@ function renderAgenda(){
     for(const e of evs){const c=catOf(e);
       if(e.start&&!e.sp){const s0=toMin(e.start);if(lastEnd!=null&&s0-lastEnd>=30)html+=`<div class="dp-gap"><span>ελεύθερο ${fmtDur(s0-lastEnd)}</span></div>`;lastEnd=Math.max(lastEnd??0,e.end?toMin(e.end):s0+DUR)}
       const tm=e.sp?`<b>${e.i+1}/${e.sp+1}</b><small>μέρες</small>`:e.start?`<b>${e.start}</b><small>${e.end||""}</small>`:`<b>Όλη</b><small>μέρα</small>`;
-      html+=`<button class="dp-ev" data-ev="${esc(e.id)}" data-occ="${e.occ}" style="--c:${esc(colorOf(e))}"><span class="tm">${tm}</span><span class="bub">${svgI(catIcon(c),16)}</span><span class="tx"><b>${isDone(e)&&!e.isTask?"✓ ":""}${esc(e.title)}${isSeries(e)?'<span class="rep">↻</span>':""}</b><small>${esc([c&&c.name,e.location||e.address].filter(Boolean).join(" · "))}</small></span></button>`}
+      html+=`<button class="dp-ev" data-ev="${esc(e.id)}" data-occ="${e.occ}" style="--c:${esc(colorOf(e))}"><span class="tm">${tm}</span><span class="bub">${svgI(catIcon(c),16)}</span><span class="tx"><b>${mk(e)}${esc(e.title)}${isSeries(e)?'<span class="rep">↻</span>':""}</b><small>${esc([c&&c.name,e.location||e.address].filter(Boolean).join(" · "))}</small></span></button>`}
     if(ts.length)html+=`<button class="agtasks" data-goday="${k}">☐ ${ts.length} εκκρεμότητ${ts.length>1?"ες":"α"}: ${esc(ts.slice(0,3).map(t=>t.title).join(", "))}${ts.length>3?"…":""}</button>`;
     if(!evs.length&&!h&&!ts.length)html+=`<p class="dp-empty">Τίποτα προγραμματισμένο.</p>`;
     html+=`</article>`;i++;
@@ -752,7 +760,7 @@ function openEdit(id,occ,preset){
   const extraOpen=!!(ev.address||ev.url||(ev.alert1??-1)>=0||(ev.alert2??-1)>=0||ev.hex||hex||sp);
   dlg(id?"Επεξεργασία event":"Νέο event",esc(fmtLong(shownDate))+(series?` · ${esc(repeatLabel(ev.repeat,ev.date))}`:""),`${holiBox(shownDate)}
     <form id="f" novalidate>
-      ${id?`<div class="donebar"><button type="button" class="btn ${isDone({...ev,occ})?"done-on":""}" id="fDone">${isDone({...ev,occ})?"✓ Ολοκληρώθηκε · αναίρεση":"✓ Σήμανση ως ολοκληρωμένο"}</button><span class="kbd">${isSeries(ev)?"Μόνο για αυτή τη φορά. ":""}Μένει στο ημερολόγιό του, γίνεται πράσινο.</span></div>`:""}
+      ${id?`<div class="donebar"><button type="button" class="btn ${isDone({...ev,occ})?"done-on":""}" id="fDone">${isDone({...ev,occ})?"✓ Ολοκληρώθηκε · αναίρεση":"✓ Σήμανση ως ολοκληρωμένο"}</button><button type="button" class="btn imp ${isImp({...ev,occ})?"imp-on":""}" id="fImp">${isImp({...ev,occ})?"❗ Σημαντικό · αναίρεση":"❗ Σημαντικό"}</button><span class="kbd">${isSeries(ev)?"Μόνο για αυτή τη φορά. ":""}Μένει στο ημερολόγιό του, αλλάζει μόνο το χρώμα.</span></div>`:""}
       <label>Τίτλος<input id="fTitle" required maxlength="120" value="${esc(ev.title)}" placeholder="π.χ. Εφημερία, ιατρείο, μάθημα"></label>
       <div><span class="fieldlbl">Ημερολόγιο</span>${catPicker(ev.cat)}</div>
       <div class="row2">${dateField("fDate","Ημερομηνία",shownDate)}${dateField("fEndDate","Έως (για πολλές μέρες)",shownEnd)}</div>
@@ -800,6 +808,9 @@ function openEdit(id,occ,preset){
   if($("fDone"))$("fDone").onclick=()=>{const e0=events[id];if(!e0)return;let ne;
     if(isSeries(e0)){const set=new Set(e0.doneOcc||[]);set.has(occ)?set.delete(occ):set.add(occ);ne={...e0,doneOcc:[...set]}}else ne={...e0,done:!e0.done};
     saveEvent(id,ne);close();toast(isDone({...ne,occ})?"Ολοκληρώθηκε ✓":"Ξανά σε εκκρεμότητα")};
+  if($("fImp"))$("fImp").onclick=()=>{const e0=events[id];if(!e0)return;let ne;
+    if(isSeries(e0)){const set=new Set(e0.impOcc||[]);set.has(occ)?set.delete(occ):set.add(occ);ne={...e0,impOcc:[...set]}}else ne={...e0,imp:!e0.imp};
+    saveEvent(id,ne);close();toast(isImp({...ne,occ})?"Σημειώθηκε ως σημαντικό ❗":"Δεν είναι πια σημαντικό")};
   const read=()=>{
     const hv=(f.querySelector('input[name="hex"]:checked')||{}).value||"",rep=$("fRep").value,allDay=$("fAllDay").checked;
     return{title:$("fTitle").value.trim(),date:readDate("fDate"),endDate:readDate("fEndDate"),start:allDay?"":readTime("fStart"),end:allDay?"":readTime("fEnd"),
@@ -1096,15 +1107,16 @@ function openImport(){
     $("impRes").innerHTML=`<div class="impsum">Βρέθηκαν <b>${out.length}</b> events στο «${esc(f.name)}».<br>Νέα για εισαγωγή: <b>${fresh.length}</b>${out.length-fresh.length?` · ήδη υπάρχουν: ${out.length-fresh.length}`:""}${skipped.cancel?` · ακυρωμένα (παραλείπονται): ${skipped.cancel}`:""}${skipped.unsup?`<br>${skipped.unsup} επαναλαμβανόμενα με σύνθετο κανόνα μπαίνουν ως μία φορά.`:""}</div>
     ${fresh.length?`<div class="fgrp"><span class="fieldlbl">Σε ποιο ημερολόγιο να μπουν</span>${catPicker("__none")}</div>
     <label class="chk"><input type="checkbox" id="impDone"> Σήμανση όλων ως ολοκληρωμένα (π.χ. για το παλιό ημερολόγιο «Done»)</label>
+    <label class="chk"><input type="checkbox" id="impImp"> Σήμανση όλων ως σημαντικά ❗ (κόκκινα, π.χ. για το παλιό «Alert»)</label>
     ${past?`<label class="chk"><input type="checkbox" id="impOld"> Να μπουν και τα ${past} παλιά (πάνω από 1 χρόνο πριν)</label>`:""}
     <div class="actions"><button type="button" class="btn primary" id="impGo">Εισαγωγή ${fresh.length} events</button></div>`:""}`;
     if(!fresh.length)return;
     $("impGo").onclick=async()=>{
       const ck=M.querySelector('input[name=cat]:checked');if(!ck){toast("Διάλεξε πρώτα σε ποιο ημερολόγιο να μπουν");return}
-      const cat=ck.value||"",mkDone=$("impDone").checked;const old=$("impOld")?$("impOld").checked:true;
+      const cat=ck.value||"",mkDone=$("impDone").checked,mkImp=$("impImp").checked;const old=$("impOld")?$("impOld").checked:true;
       const list=fresh.filter(e=>old||(e.repeat==="none"?(e.endDate||e.date):(e.until||"9999"))>=addDays(T,-365));
       $("impGo").disabled=true;let n=0;const ids=[];
-      for(const e of list){const id=newId("e");ids.push(id);put("events",id,{...e,cat,...(mkDone?{done:true}:{}),created:Date.now()},events);n++;if(n%40===0){$("impGo").textContent=`Αποθήκευση… ${n}/${list.length}`;await new Promise(r=>setTimeout(r,250))}}
+      for(const e of list){const id=newId("e");ids.push(id);put("events",id,{...e,cat,...(mkDone?{done:true}:{}),...(mkImp?{imp:true}:{}),created:Date.now()},events);n++;if(n%40===0){$("impGo").textContent=`Αποθήκευση… ${n}/${list.length}`;await new Promise(r=>setTimeout(r,250))}}
       close();toast(`Μπήκαν ${n} events`,()=>{ids.forEach(id=>del("events",id,events));toast("Η εισαγωγή αναιρέθηκε")});
     };
   };
