@@ -302,12 +302,13 @@ function scheduleRender(){if(renderQueued)return;renderQueued=true;requestAnimat
 function render(){
   if(!uid)return;
   const d=parse(cur),y=d.getFullYear(),m=d.getMonth();
-  document.querySelectorAll("#seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.view===view));
+  document.querySelectorAll("#seg button,.tb-seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.view===view));
+  {const mb=$("mmodeBtn");mb.hidden=view!=="month";const md=MMODES.find(x=>x[0]===curMode());if(md)mb.innerHTML=`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${md[2]}</svg>`;$("mmodeMenu").hidden=true}
   const T=$("title");
   if(view==="year")T.innerHTML=`Planner ${y}`;
   else if(view==="month")T.innerHTML=`${MONTHS[m]} ${y}`;
   else if(view==="week"){const s=mondayOf(cur),e=addDays(s,6);T.innerHTML=`${fmtShort(s)} – ${fmtShort(e)} ${e.slice(0,4)}<small>Εβδομάδα ${isoWeek(s)}</small>`}
-  else if(view==="day")T.innerHTML=`${esc(fmtLong(cur))}`;
+  else if(view==="day"){const dd=parse(cur);T.innerHTML=isPhone()?`${DOW[(dd.getDay()+6)%7].charAt(0)+DOW[(dd.getDay()+6)%7].slice(1).toLowerCase()} ${dd.getDate()} ${MONTHS_SH[dd.getMonth()]}`:`${esc(fmtLong(cur))}`}
   else T.innerHTML=`Από ${esc(fmtShort(todayK()))}`;
   renderChips();
   ({year:renderYear,month:renderMonth,week:renderWeek,day:renderDay,agenda:renderAgenda}[view]||renderMonth)();
@@ -922,7 +923,23 @@ M.addEventListener("click",e=>{
 });
 
 /* ---------- Navigation & shortcuts ---------- */
-document.querySelectorAll("#seg button").forEach(b=>b.onclick=()=>{view=b.dataset.view;render()});
+document.querySelectorAll("#seg button,.tb-seg button").forEach(b=>b.onclick=()=>{view=b.dataset.view;render();scrollTo(0,0)});
+$("todayBtn2").onclick=()=>{cur=todayK();selDay=todayK();render();scrollTo(0,0)};
+$("addBtn2").onclick=()=>openEdit(null,view==="month"&&curMode()==="list"&&selDay?selDay:(view==="day"?cur:undefined));
+$("mmodeBtn").onclick=e=>{e.stopPropagation();const m=$("mmodeMenu"),o=m.hidden;
+  m.innerHTML=MMODES.map(([id,lb,ic])=>`<button data-mmode2="${id}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${ic}</svg>${lb}${id===curMode()?'<span class="ck">✓</span>':""}</button>`).join("");
+  m.hidden=!o;$("mmodeBtn").setAttribute("aria-expanded",o)};
+$("mmodeMenu").onclick=e=>{const b=e.target.closest("[data-mmode2]");if(!b)return;mmode=b.dataset.mmode2;try{localStorage.setItem("planner-mmode",mmode)}catch(err){}render()};
+document.addEventListener("click",e=>{if(!e.target.closest(".mm-wrap"))$("mmodeMenu").hidden=true});
+function openPicker(){
+  let y=+cur.slice(0,4);const cm=+cur.slice(5,7)-1,T=todayK();
+  const draw=()=>{$("pk").innerHTML=`<div class="yr"><button class="btn icon" data-py="-1" aria-label="Προηγούμενο έτος">‹</button><b>${y}</b><button class="btn icon" data-py="1" aria-label="Επόμενο έτος">›</button></div><div class="mg">${MONTHS.map((n,i)=>`<button data-pm="${i}" class="${y===+cur.slice(0,4)&&i===cm?"on":""}${y===+T.slice(0,4)&&i===+T.slice(5,7)-1?" now":""}">${MONTHS_SH[i]}</button>`).join("")}</div><div class="actions"><button class="btn" data-pyear>Όλο το ${y}</button><button class="btn" data-close>Κλείσιμο</button></div>`};
+  dlg("Μετάβαση σε","",`<div class="picker" id="pk"></div>`);draw();
+  $("pk").onclick=e=>{const py=e.target.closest("[data-py]");if(py){y+=+py.dataset.py;draw();return}
+    const pm=e.target.closest("[data-pm]");if(pm){cur=key(y,+pm.dataset.pm,1);selDay=null;if(view!=="month"&&view!=="week"&&view!=="day")view="month";if(view==="week"||view==="day")cur=key(y,+pm.dataset.pm,1);close();render();scrollTo(0,0);return}
+    if(e.target.closest("[data-pyear]")){cur=key(y,0,1);view="year";close();render();scrollTo(0,0)}};
+}
+$("title").onclick=openPicker;$("title").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openPicker()}};
 function step(n){
   const d=parse(cur);
   if(view==="year")cur=key(d.getFullYear()+n,d.getMonth(),1);
