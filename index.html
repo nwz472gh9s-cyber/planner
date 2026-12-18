@@ -602,13 +602,100 @@ body:has(#login:not([hidden])) .tabbar,body:has(#app[hidden]) .tabbar{display:no
 .agstrip button.green .n{width:28px;height:28px;display:grid;place-items:center}
 .tl .hd.green .d2{background:var(--green);color:var(--green-strong);border-radius:50%;padding:0 6px;display:inline-block;min-width:1.7em;text-align:center}
 .tl .hd.green .d1{color:var(--green-strong)}
-.month .dow:nth-child(6),.month .dow:nth-child(7),.mgrid .dow:nth-child(6),.mgrid .dow:nth-child(7),.qg .dow:nth-child(6),.qg .dow:nth-child(7),.minical .dow:nth-child(6),.minical .dow:nth-child(7){color:var(--green-strong);font-weight:700}
+.month .dow:nth-child(7),.month .dow:nth-child(8),.mgrid .dow:nth-child(6),.mgrid .dow:nth-child(7),.qg .dow:nth-child(6),.qg .dow:nth-child(7),.minical .dow:nth-child(6),.minical .dow:nth-child(7){color:var(--green-strong);font-weight:700}
 .cell.today .num,.qc.today .n{background:var(--today)!important;color:#fff!important}
 .minical button.today{box-shadow:inset 0 0 0 2px var(--today)}
 .tl .hd.today.green .d2{background:none;color:var(--today)}
 .agstrip button.today.green .n{background:none;color:#fff}
 .m-list .cell.green.sel:not(.today) .num{background:var(--green-strong);color:#fff}
 .cell.out.green .num{opacity:.6}
+
+/* ===== v9.3: Ocean look, week numbers, past days, current week, softer grid ===== */
+:root{--thead:#e9f2f6;--thead-ink:#1f5f7a;--cw:#f5fafc;--grid:rgba(16,40,56,.07)}
+.month{background:var(--grid);grid-template-columns:30px repeat(7,minmax(0,1fr))}
+.month .dow,.month .wkn.hd{background:var(--thead);color:var(--thead-ink);font-weight:600}
+.wkn{background:var(--surface);font-size:.68rem;color:var(--muted);display:flex;align-items:flex-start;justify-content:center;padding-top:9px;font-variant-numeric:tabular-nums}
+.month.fill{grid-template-rows:auto repeat(var(--rows),minmax(96px,1fr))}
+.tl .hd,.tl .corner,.tl .adl{background:var(--thead)}
+.tl .hd .d1{color:var(--thead-ink)}
+.tl .hd.green{background:var(--thead)}
+.tl .ad,.tl .ad.green{background:color-mix(in srgb,var(--thead) 45%,var(--surface))}
+.tcol{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(rgba(16,40,56,.035) 1px,transparent 1px)}
+.tl .hd,.tl .ad,.tcol,.tl .adl,.tl .corner{border-color:var(--grid)}
+.side .minical .dow,.qg .dow,.mgrid .dow{color:var(--thead-ink)}
+.side .minical .dow:nth-child(6),.side .minical .dow:nth-child(7){color:var(--green-strong)}
+/* current week and past days */
+.cell.cw,.cell.cw.green{background:var(--cw)}
+.cell.past .num{opacity:.5}
+.cell.past .ev,.cell.past .bars,.cell.past .stack{opacity:.5}
+.tcol.past .tev{opacity:.55}
+/* softer event chips: pastel fill, coloured icon or dot */
+.ev{border-left:0;background:color-mix(in srgb,var(--c) 13%,var(--surface));color:color-mix(in srgb,var(--c) 50%,var(--ink));padding:2px 6px;font-size:.74rem;line-height:1.3}
+.ev .ic{color:var(--c);opacity:1}
+.ev:not(:has(.ic))::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--c);margin-right:4px;vertical-align:1px}
+.ev.span{background:color-mix(in srgb,var(--c) 20%,var(--surface))}
+.ev b{font-weight:600;color:inherit}
+.more{font-weight:600;color:var(--accent);cursor:pointer}
+.month.fill .cell{gap:2px}
+@media (min-width:1100px){.month.fill{height:calc(100vh - var(--hdr,62px) - 112px)}}
+/* touch screens: no sticky hover colour */
+@media (hover:none){.cell:hover,.qc:hover{background:var(--surface)}.cell.cw:hover{background:var(--cw)}.m-list .cell.sel:hover{background:var(--accent-soft)}.tev:hover{transform:none}}
+/* sidebar customise */
+.side .sbox.off{display:none}
+.scfg{padding:2px 4px}
+.scfgb{border:0;background:none;color:var(--muted);font-size:.8rem;padding:4px 2px}
+.scfgb:hover{color:var(--accent)}
+.scfgl{display:grid;gap:4px;padding:6px 4px;font-size:.85rem}
+@media (max-width:640px){
+  .month{grid-template-columns:repeat(7,minmax(0,1fr))}
+  .month .wkn{display:none}
+  .m-compact,.m-list,.m-stacked{background:var(--surface)}
+  .m-compact .cell.cw,.m-list .cell.cw,.m-stacked .cell.cw{background:var(--cw)}
+}
+body.nowk .month{grid-template-columns:repeat(7,minmax(0,1fr))}body.nowk .month .wkn{display:none}
+.month .dow:nth-child(7),.month .dow:nth-child(8){color:var(--green-strong)!important}
+
+/* ===== v10: Εργασίες ===== */
+.tview{margin-top:14px;display:grid;gap:14px}
+.tquick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--line2);border-radius:16px;padding:10px 12px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 6px 20px rgba(16,24,40,.05)}
+.tquick input{flex:1 1 260px;min-width:0;font-size:1rem}
+.twins{display:inline-flex;flex-wrap:wrap;background:var(--line2);border-radius:999px;padding:3px;gap:2px}
+.twins button{border:0;background:none;border-radius:999px;padding:5px 10px;font-size:.78rem;font-weight:600;color:var(--muted)}
+.twins button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(16,24,40,.12)}
+.tsum{margin:0;color:var(--muted);font-size:.88rem}
+.tlate{color:var(--danger)!important;font-weight:700}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;align-items:start}
+.tgroup{background:var(--surface);border:1px solid var(--line2);border-radius:16px;padding:10px 12px 8px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 6px 20px rgba(16,24,40,.05)}
+.tgroup.over{box-shadow:0 0 0 2px var(--accent)}
+.tgroup h3{margin:0 0 6px;font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--thead-ink,var(--muted));display:flex;justify-content:space-between;align-items:center}
+.tgroup h3 span{background:var(--thead,var(--line2));color:var(--thead-ink,var(--ink));border-radius:999px;padding:0 8px;font-size:.72rem;letter-spacing:0}
+.g-late{border-color:color-mix(in srgb,var(--danger) 35%,var(--line2));background:color-mix(in srgb,var(--danger) 4%,var(--surface))}
+.g-late h3{color:var(--danger)}.g-late h3 span{background:var(--danger);color:#fff}
+.g-now h3{color:var(--today)}
+.tdonebtn{border:0;background:none;padding:0;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;display:flex;gap:8px;align-items:center}
+.tlist{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+.trow{display:grid;grid-template-columns:32px minmax(0,1fr) 28px;align-items:center;gap:2px;border-radius:10px;padding:2px 0}
+.trow:hover{background:color-mix(in srgb,var(--accent) 5%,var(--surface))}
+.trow .ck{width:32px;height:32px;border:0;background:none;display:grid;place-items:center;padding:0}
+.trow .ck span{width:20px;height:20px;border:2px solid var(--c);border-radius:50%;display:grid;place-items:center;font-size:12px;color:#fff}
+.trow.done .ck span{background:var(--green-strong);border-color:var(--green-strong)}
+.trow.done .tt2{text-decoration:line-through;color:var(--muted)}
+.tmain{cursor:pointer;min-width:0;padding:4px 0}
+.tt2{display:block;overflow-wrap:anywhere;font-size:.93rem}
+.tmain small{display:flex;align-items:center;gap:4px;color:var(--muted);font-size:.74rem;flex-wrap:wrap}
+.cdot{width:7px;height:7px;border-radius:50%;background:var(--c);display:inline-block}
+.trow .x{border:0;background:none;color:var(--muted);font-size:1.05rem;height:30px;opacity:.5}
+.trow:hover .x{opacity:1}
+.tempty{color:var(--muted);font-size:.82rem;padding:6px 4px;font-style:italic}
+.tlist.small .tt2{font-size:.86rem}.tlist.small .trow .ck{width:28px;height:28px}.tlist.small .ck span{width:17px;height:17px}
+.side h4 .tlate{font-size:.68rem;letter-spacing:0;text-transform:none}
+@media (max-width:640px){
+  .tb-seg button{font-size:.7rem}
+  .tquick{padding:8px}.twins{width:100%;justify-content:space-between}.twins button{padding:5px 7px;font-size:.72rem}
+  .tquick .btn.primary{width:100%}
+  .tgrid{grid-template-columns:minmax(0,1fr)}
+  .trow .x{opacity:1}
+}
 </style>
 </head>
 <body>
@@ -640,6 +727,7 @@ body:has(#login:not([hidden])) .tabbar,body:has(#app[hidden]) .tabbar{display:no
     <button data-view="week">Εβδομάδα</button>
     <button data-view="day">Ημέρα</button>
     <button data-view="agenda">Λίστα</button>
+    <button data-view="tasks">Εργασίες</button>
   </div>
   <div class="nav">
     <button class="btn icon" id="prev" aria-label="Προηγούμενο">‹</button>
@@ -687,13 +775,13 @@ body:has(#login:not([hidden])) .tabbar,body:has(#app[hidden]) .tabbar{display:no
 <nav class="tabbar" id="tabbar" aria-label="Προβολές">
   <button class="tb-today" id="todayBtn2">Σήμερα</button>
   <div class="tb-seg" role="group">
-    <button data-view="day">Ημέρα</button><button data-view="week">Εβδ.</button><button data-view="month">Μήνας</button><button data-view="year">Έτος</button><button data-view="agenda">Λίστα</button>
+    <button data-view="day">Ημέρα</button><button data-view="week">Εβδ.</button><button data-view="month">Μήνας</button><button data-view="year">Έτος</button><button data-view="agenda">Λίστα</button><button data-view="tasks">Εργ.</button>
   </div>
   <button class="tb-add" id="addBtn2" aria-label="Νέο event"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 </nav>
 <div id="modal"></div>
 <div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="toastBtn" hidden>Αναίρεση</button></div>
 
-<script type="module" src="app.js?v=92"></script>
+<script type="module" src="app.js?v=10"></script>
 </body>
 </html>

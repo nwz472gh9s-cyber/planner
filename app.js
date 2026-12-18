@@ -288,6 +288,8 @@ function byDate(from,to){
       for(let i=0;i<=sp;i++){const k=addDays(s,i);if(k<from||k>to)continue;(m[k]=m[k]||[]).push({id,occ:s,day:k,i,sp,...ev})}
     }
   }
+  const dc=cats.find(c=>c.id==="c-done");
+  if(dc&&visible({cat:"c-done"}))for(const[id,t]of Object.entries(tasks)){if(!t.done||!t.doneDate||t.doneDate<from||t.doneDate>to)continue;(m[t.doneDate]=m[t.doneDate]||[]).push({id:"task:"+id,occ:t.doneDate,day:t.doneDate,i:0,sp:0,title:"✓ "+t.title,date:t.doneDate,cat:"c-done",isTask:true})}
   for(const a of Object.values(m))a.sort((x,y)=>(y.sp-x.sp)||((x.start||"")>(y.start||"")?1:-1)||(x.title>y.title?1:-1));
   return m;
 }
@@ -300,6 +302,7 @@ function tasksFor(k){
 const timeTxt=e=>e.start&&!e.sp?`<b>${e.start}${e.end?"–"+e.end:""}</b> · `:"";
 
 /* ---------- Weather (Patras, Open-Meteo, no key; only the city's coordinates are sent) ---------- */
+const wkOn=()=>{try{return localStorage.getItem("planner-wkn")!=="0"}catch(e){return true}};
 let wx={};const wxOn=()=>{try{return localStorage.getItem("planner-wx")!=="0"}catch(e){return true}};
 function wxLoad(){
   if(!wxOn())return;
@@ -334,9 +337,11 @@ function render(){
   else if(view==="month")T.innerHTML=`${MONTHS[m]} ${y}`;
   else if(view==="week"){const s=mondayOf(cur),e=addDays(s,6);T.innerHTML=`${fmtShort(s)} – ${fmtShort(e)} ${e.slice(0,4)}<small>Εβδομάδα ${isoWeek(s)}</small>`}
   else if(view==="day"){const dd=parse(cur);T.innerHTML=isPhone()?`${DOW[(dd.getDay()+6)%7].charAt(0)+DOW[(dd.getDay()+6)%7].slice(1).toLowerCase()} ${dd.getDate()} ${MONTHS_SH[dd.getMonth()]}`:`${esc(fmtLong(cur))}`}
+  else if(view==="tasks")T.innerHTML=`Εργασίες`;
   else T.innerHTML=`Από ${esc(fmtShort(todayK()))}`;
+  document.body.classList.toggle("nowk",!wkOn());
   renderChips();renderSide();
-  ({year:renderYear,quarter:renderQuarter,month:renderMonth,week:renderWeek,day:renderDay,agenda:renderAgenda}[view]||renderMonth)();
+  ({year:renderYear,quarter:renderQuarter,month:renderMonth,week:renderWeek,day:renderDay,agenda:renderAgenda,tasks:renderTasks}[view]||renderMonth)();
   const sl=V.dataset.slide;if(sl){delete V.dataset.slide;V.classList.remove("in-next","in-prev");void V.offsetWidth;V.classList.add(sl==="next"?"in-next":"in-prev")}
   saveUI();
 }
@@ -402,10 +407,13 @@ function renderMonth(){
   if(!selDay||+selDay.slice(5,7)-1!==m||+selDay.slice(0,4)!==y)selDay=(+T.slice(5,7)-1===m&&+T.slice(0,4)===y)?T:key(y,m,1);
   let n=0;
   const fill=!isPhone()&&innerWidth>=1100&&mode!=="list";
-  let html=`<div class="month m-${mode}${fill?" fill":""}" style="--rows:${cells.length/7}">`+DOW.map(x=>`<span class="dow">${x}</span>`).join("");
+  const cw0=mondayOf(T),cw1=addDays(cw0,6);
+  let html=`<div class="month m-${mode}${fill?" fill":""}" style="--rows:${cells.length/7}"><span class="wkn hd"></span>`+DOW.map(x=>`<span class="dow">${x}</span>`).join("");
   for(const k of cells){
     const inM=+k.slice(5,7)-1===m,h=holOf(k),evs=E[k]||[],cls=["cell"],tk=tasksFor(k).filter(t=>!t.done).length,nt=notes[k]&&notes[k].text;
     if(greenK(k))cls.push("green");if(!inM)cls.push("out");if(k===T)cls.push("today");if(h)cls.push("hol");if(mode==="list"&&k===selDay)cls.push("sel");
+    if(k<T)cls.push("past");if(k>=cw0&&k<=cw1)cls.push("cw");
+    if(parse(k).getDay()===1)html+=`<span class="wkn">${isoWeek(k)}</span>`;
     if(inM)n+=evs.filter(e=>e.i===0).length;
     const lab=esc(fmtLong(k)+(h?" · "+h.name:"")+(evs.length?" · "+evs.map(e=>e.title).join(", "):""));
     let body="";
@@ -415,7 +423,7 @@ function renderMonth(){
       body=`<span class="stack">${evs.slice(0,5).map(e=>`<i class="${e.sp?"sp":""}${e.sp&&e.i>0?" cont":""}" style="--c:${esc(colorOf(e))}"></i>`).join("")}</span>${evs.length>5?`<span class="more">+${evs.length-5}</span>`:""}`;
     }else{
       const lim=isPhone()?5:fill?Math.max(3,Math.floor(((innerHeight-150)/(cells.length/7)-30)/21)):4;
-      body=`${h?`<span class="hname">${esc(h.name)}</span>`:""}${evs.slice(0,lim).map(e=>chip(e)).join("")}${evs.length>lim?`<span class="more">+${evs.length-lim} ακόμη</span>`:""}`;
+      body=`${h?`<span class="hname">${esc(h.name)}</span>`:""}${evs.slice(0,lim).map(e=>chip(e)).join("")}${evs.length>lim?`<span class="more">+${evs.length-lim}${isPhone()?"":" ακόμη"}</span>`:""}`;
     }
     const attr=mode==="list"?`data-pick="${k}"`:`data-goday="${k}" data-drop="${k}"`;
     html+=`<div class="${cls.join(" ")}" ${attr} role="button" tabindex="0" aria-label="${lab}"><span class="top"><span class="num">${+k.slice(8)}</span>${mode!=="list"&&tk?`<span class="badge" title="Εκκρεμότητες">☐ ${tk}</span>`:""}${mode!=="list"&&nt?`<span class="badge" title="Σημειώσεις">✎</span>`:""}</span>${body}</div>`;
@@ -443,29 +451,103 @@ function dayPanel(k,E){
   if(nt)html+=`<h4>Σημείωση</h4><p class="dp-note" data-goday="${k}">${esc(nt.length>220?nt.slice(0,220)+"…":nt)}</p>`;
   return html+`</section>`;
 }
+/* ----- Εργασίες (to-do list with time windows) ----- */
+const WINS=[["now","Άμεσα",0],["d3","Εντός 1–3 ημερών",3],["week","Αυτή την εβδομάδα",7],["month","Αυτόν τον μήνα",31],["some","Κάποια στιγμή",null]];
+const winName=w=>(WINS.find(x=>x[0]===w)||WINS[0])[1];
+let tAddWin="now",tShowDone=false;
+const createdK=t=>{const d=new Date(t.created||Date.now());return kOf(d)};
+function taskDeadline(t){
+  if(t.due)return t.due;if(t.date)return t.date;
+  const w=WINS.find(x=>x[0]===(t.win||"now"));if(!w||w[2]==null)return "";
+  return addDays(createdK(t),w[2]);
+}
+function taskBucket(t,T){
+  const dl=taskDeadline(t);
+  if(dl&&dl<T)return "late";
+  if(t.win==="now"&&!t.due&&!t.date)return "now";
+  if(!dl)return "some";
+  const n=diffDays(dl,T);
+  return n<=0?"today":n<=3?"d3":n<=7?"week":n<=31?"month":"later";
+}
+const BUCKETS=[["late","Εκπρόθεσμες"],["now","Άμεσα"],["today","Σήμερα"],["d3","Εντός 1–3 ημερών"],["week","Αυτή την εβδομάδα"],["month","Αυτόν τον μήνα"],["later","Αργότερα"],["some","Κάποια στιγμή"]];
+const BUCKET_WIN={now:"now",today:"now",d3:"d3",week:"week",month:"month",later:"month",some:"some",late:"now"};
+function openTasks(){return Object.entries(tasks).map(([id,t])=>({id,...t})).filter(t=>!t.done)}
+function taskRow(t,T){
+  const dl=taskDeadline(t),late=dl&&dl<T,c=t.cat?cats.find(x=>x.id===t.cat):null;
+  const dd=dl?parse(dl):null;
+  const when=late?`<span class="tlate">εκκρεμεί ${diffDays(T,dl)} μέρ${diffDays(T,dl)===1?"α":"ες"}</span>`:dl?`έως ${DOW[(dd.getDay()+6)%7]} ${dd.getDate()} ${MONTHS_SH[dd.getMonth()]}`:"";
+  return `<li class="trow${t.done?" done":""}${late?" late":""}" data-task="${esc(t.id)}" draggable="true" style="--c:${esc(c?c.color:"var(--muted)")}"><button class="ck" data-tck aria-label="${t.done?"Ξανά σε εκκρεμότητα":"Ολοκληρώθηκε"}"><span>${t.done?"✓":""}</span></button><span class="tmain" data-topen><span class="tt2">${esc(t.title)}</span><small>${c?`<i class="cdot"></i>${esc(c.name)} · `:""}${when}${t.note?" · ✎":""}</small></span><button class="x" data-tdel aria-label="Διαγραφή">×</button></li>`;
+}
+function renderTasks(){
+  const T=todayK(),all=openTasks(),groups={};
+  for(const t of all)(groups[taskBucket(t,T)]=groups[taskBucket(t,T)]||[]).push(t);
+  for(const g of Object.values(groups))g.sort((a,b)=>(taskDeadline(a)||"9").localeCompare(taskDeadline(b)||"9")||(a.created||0)-(b.created||0));
+  const done=Object.entries(tasks).map(([id,t])=>({id,...t})).filter(t=>t.done&&t.doneDate>=addDays(T,-7)).sort((a,b)=>(b.doneDate||"").localeCompare(a.doneDate||""));
+  let h=`<div class="tview"><form class="tquick" id="tQuick"><input id="tNew" placeholder="Νέα εργασία… (Enter)" maxlength="200" aria-label="Νέα εργασία" autocomplete="off"><div class="twins" role="group" aria-label="Πότε">${WINS.map(([id,lb])=>`<button type="button" data-twin="${id}" aria-pressed="${id===tAddWin}">${lb}</button>`).join("")}</div><button class="btn primary" type="submit">Προσθήκη</button></form>
+  <p class="tsum">${all.length} ανοιχτ${all.length===1?"ή εργασία":"ές εργασίες"}${groups.late?` · <b class="tlate">${groups.late.length} εκπρόθεσμ${groups.late.length===1?"η":"ες"}</b>`:""}</p><div class="tgrid">`;
+  for(const[b,lb]of BUCKETS){const g=groups[b]||[];if(!g.length&&(b==="late"||b==="later"||b==="today"))continue;
+    h+=`<section class="tgroup g-${b}" data-tdrop="${b}"><h3>${lb}<span>${g.length||""}</span></h3><ul class="tlist">${g.map(t=>taskRow(t,T)).join("")||`<li class="tempty">Σύρε εδώ ή πρόσθεσε από πάνω.</li>`}</ul></section>`}
+  h+=`</div><section class="tgroup g-done"><h3><button class="tdonebtn" data-tdone>${tShowDone?"▾":"▸"} Ολοκληρωμένες τις τελευταίες 7 μέρες<span>${done.length||""}</span></button></h3>${tShowDone?`<ul class="tlist">${done.map(t=>taskRow(t,T)).join("")||'<li class="tempty">Καμία ακόμα.</li>'}</ul>`:""}</section></div>`;
+  V.innerHTML=h;
+  $("tQuick").onsubmit=e=>{e.preventDefault();const v=$("tNew").value.trim();if(!v)return;saveTask(newId("t"),{title:v,win:tAddWin,done:false,doneDate:"",created:Date.now()});$("tNew").value="";setTimeout(()=>$("tNew")&&$("tNew").focus(),60)};
+  V.querySelectorAll("[data-twin]").forEach(b=>b.onclick=()=>{tAddWin=b.dataset.twin;V.querySelectorAll("[data-twin]").forEach(x=>x.setAttribute("aria-pressed",x===b));$("tNew").focus()});
+  V.querySelector("[data-tdone]").onclick=()=>{tShowDone=!tShowDone;render()};
+  let dragId=null;
+  V.querySelectorAll(".trow[draggable]").forEach(r=>{r.ondragstart=e=>{dragId=r.dataset.task;e.dataTransfer.effectAllowed="move";r.classList.add("dragging")};r.ondragend=()=>r.classList.remove("dragging")});
+  V.querySelectorAll("[data-tdrop]").forEach(g=>{g.ondragover=e=>{if(dragId){e.preventDefault();g.classList.add("over")}};g.ondragleave=()=>g.classList.remove("over");
+    g.ondrop=e=>{e.preventDefault();g.classList.remove("over");const t=tasks[dragId];if(!t)return;const w=BUCKET_WIN[g.dataset.tdrop];const nt={...t,win:w,created:Date.now()};delete nt.due;delete nt.date;saveTask(dragId,nt);dragId=null}});
+}
+function openTask(id,preset){
+  const t=id?tasks[id]:null,v=t||preset||{title:"",win:"now",done:false,doneDate:"",created:Date.now()};
+  dlg(t?"Εργασία":"Νέα εργασία","",`<form id="tf">
+    <label>Τίτλος<input id="tTitle" value="${esc(v.title||"")}" maxlength="200" required></label>
+    <div class="fgrp"><span class="fieldlbl">Πότε</span><select id="tWin">${WINS.map(([w,l])=>`<option value="${w}" ${w===(v.win||"now")?"selected":""}>${l}</option>`).join("")}</select></div>
+    ${dateField("tDue","Προθεσμία (προαιρετικά)",v.due||v.date||"")}
+    <div class="fgrp"><span class="fieldlbl">Ημερολόγιο</span>${catPicker(v.cat||"")}</div>
+    <label>Σημείωση<textarea id="tNote" rows="3" maxlength="2000">${esc(v.note||"")}</textarea></label>
+    ${t?`<p class="kbd">Δημιουργήθηκε ${esc(fmtShort(createdK(v)))}${taskDeadline(v)?` · προθεσμία ${esc(fmtShort(taskDeadline(v)))}`:""}</p>`:""}
+    <div class="actions">${t?`<button type="button" class="btn" id="tEv">Κάνε την event</button><button type="button" class="btn danger" id="tDel">Διαγραφή</button>`:""}<span style="flex:1"></span><button type="button" class="btn" data-close>Άκυρο</button><button class="btn primary" type="submit">Αποθήκευση</button></div></form>`);
+  wireDate("tDue");
+  $("tf").onsubmit=e=>{e.preventDefault();const title=$("tTitle").value.trim();if(!title)return;const due=readDate("tDue");
+    const nt={...v,title,win:$("tWin").value,note:$("tNote").value.trim(),cat:(M.querySelector('input[name=cat]:checked')||{}).value||""};
+    if(due)nt.due=due;else delete nt.due;delete nt.date;
+    if(t&&t.win!==nt.win&&!due)nt.created=Date.now();
+    saveTask(id||newId("t"),nt);close();toast("Η εργασία αποθηκεύτηκε")};
+  if(t){$("tDel").onclick=()=>{const bak={...t};removeTask(id);close();toast("Η εργασία διαγράφηκε",()=>saveTask(id,bak))};
+    $("tEv").onclick=()=>{close();openEdit(null,v.due||v.date||todayK(),{title:v.title,date:v.due||v.date||todayK(),endDate:"",start:"09:00",end:fromMin(9*60+DUR),note:v.note||"",location:"",address:"",lat:null,lon:null,url:"",alert1:-1,alert2:-1,cat:v.cat||"",hex:"",repeat:"none",until:""});toast("Αποθήκευσε το event και μετά τσέκαρε την εργασία ως ολοκληρωμένη")}}
+  setTimeout(()=>$("tTitle")&&!t&&$("tTitle").focus(),40);
+}
+
 /* ----- Desktop sidebar ----- */
-let sideOn=true,sideMonth=null;try{sideOn=localStorage.getItem("planner-side")!=="0"}catch(e){}
+let sideOn=true,sideMonth=null,sideCfgOpen=false;
+let sideCfg={cal:1,cats:1,tasks:1,up:1};try{Object.assign(sideCfg,JSON.parse(localStorage.getItem("planner-sidecfg")||"{}"))}catch(e){}try{sideOn=localStorage.getItem("planner-side")!=="0"}catch(e){}
 const sideWanted=()=>innerWidth>=1100;
 function renderSide(){
   document.body.classList.toggle("side-on",sideOn);$("sideBtn").setAttribute("aria-pressed",sideOn);
   const S=$("side");if(!sideOn||!sideWanted()){S.innerHTML="";return}
   const T=todayK(),base=sideMonth||cur,d=parse(base),y=d.getFullYear(),m=d.getMonth(),cells=cellsFor(y,m),E=byDate(cells[0],cells[cells.length-1]);
   const wk0=view==="week"?mondayOf(cur):null,wk1=wk0?addDays(wk0,6):null;
-  let h=`<div class="sbox"><div class="minihead"><button class="btn icon" data-smini="${m===0?key(y-1,11,1):key(y,m-1,1)}" aria-label="Προηγούμενος μήνας">‹</button><span>${MONTHS[m]} ${y}</span><button class="btn icon" data-smini="${m+1>11?key(y+1,0,1):key(y,m+1,1)}" aria-label="Επόμενος μήνας">›</button></div><div class="minical">${DOW.map(x=>`<span class="dow">${x}</span>`).join("")}${cells.map(c=>`<button data-sgo="${c}" class="${[c===cur&&view!=="week"?"sel":"",wk0&&c>=wk0&&c<=wk1?"wk":"",c===T?"today":"",greenK(c)?"green":"",+c.slice(5,7)-1!==m?"out":"",(E[c]||[]).length?"has":""].join(" ")}">${+c.slice(8)}</button>`).join("")}</div></div>`;
-  h+=`<div class="sbox"><h4>Ημερολόγια <button data-smanage>Επεξεργασία</button></h4><span class="sets" role="group" aria-label="Σετ ημερολογίων">${SETS.map(([id,lb])=>`<button class="setb" data-set="${id}" aria-pressed="${id===curSet}">${lb}</button>`).join("")}</span>${cats.map(c=>{const inSet=curSet==="all"||grpOf(c)===curSet;return `<button class="scat${inSet?"":" dim"}" data-chip="${esc(c.id)}" style="--c:${esc(c.color)}" aria-pressed="${c.show!==false}"><span class="bx${c.show!==false?" on":""}"></span>${svgI(catIcon(c),15)}<span>${esc(c.name)}</span></button>`}).join("")}</div>`;
-  const ts=tasksFor(T);
-  h+=`<div class="sbox"><h4>Εκκρεμότητες σήμερα${ts.filter(t=>!t.done).length?` · ${ts.filter(t=>!t.done).length}`:""}</h4>${ts.length?`<ul class="tasks">${ts.map(taskItem).join("")}</ul>`:`<p class="sempty">Καμία εκκρεμότητα.</p>`}<form class="tadd" id="sTaskAdd"><input id="sTaskNew" placeholder="Νέα εκκρεμότητα" maxlength="200" aria-label="Νέα εκκρεμότητα για σήμερα"><button class="btn" type="submit" aria-label="Προσθήκη">+</button></form></div>`;
+  let h=`<div class="sbox${sideCfg.cal?"":" off"}"><div class="minihead"><button class="btn icon" data-smini="${m===0?key(y-1,11,1):key(y,m-1,1)}" aria-label="Προηγούμενος μήνας">‹</button><span>${MONTHS[m]} ${y}</span><button class="btn icon" data-smini="${m+1>11?key(y+1,0,1):key(y,m+1,1)}" aria-label="Επόμενος μήνας">›</button></div><div class="minical">${DOW.map(x=>`<span class="dow">${x}</span>`).join("")}${cells.map(c=>`<button data-sgo="${c}" class="${[c===cur&&view!=="week"?"sel":"",wk0&&c>=wk0&&c<=wk1?"wk":"",c===T?"today":"",greenK(c)?"green":"",+c.slice(5,7)-1!==m?"out":"",(E[c]||[]).length?"has":""].join(" ")}">${+c.slice(8)}</button>`).join("")}</div></div>`;
+  h+=`<div class="sbox${sideCfg.cats?"":" off"}"><h4>Ημερολόγια <button data-smanage>Επεξεργασία</button></h4><span class="sets" role="group" aria-label="Σετ ημερολογίων">${SETS.map(([id,lb])=>`<button class="setb" data-set="${id}" aria-pressed="${id===curSet}">${lb}</button>`).join("")}</span>${cats.map(c=>{const inSet=curSet==="all"||grpOf(c)===curSet;return `<button class="scat${inSet?"":" dim"}" data-chip="${esc(c.id)}" style="--c:${esc(c.color)}" aria-pressed="${c.show!==false}"><span class="bx${c.show!==false?" on":""}"></span>${svgI(catIcon(c),15)}<span>${esc(c.name)}</span></button>`}).join("")}</div>`;
+  const ot=openTasks(),late=ot.filter(t=>taskBucket(t,T)==="late"),nowT=ot.filter(t=>["now","today"].includes(taskBucket(t,T)));
+  const show=[...late,...nowT].slice(0,8);
+  h+=`<div class="sbox${sideCfg.tasks?"":" off"}"><h4>Εργασίες · ${ot.length}${late.length?` <span class="tlate">${late.length} εκπρόθ.</span>`:""}<button data-gotasks>Όλες ›</button></h4>${show.length?`<ul class="tlist small">${show.map(t=>taskRow(t,T)).join("")}</ul>${late.length+nowT.length>8?`<p class="sempty">και ${late.length+nowT.length-8} ακόμα…</p>`:""}`:`<p class="sempty">Τίποτα άμεσο. 👏</p>`}<form class="tadd" id="sTaskAdd"><input id="sTaskNew" placeholder="Νέα εργασία (Άμεσα)" maxlength="200" aria-label="Νέα εργασία"><button class="btn" type="submit" aria-label="Προσθήκη">+</button></form></div>`;
   const now=nowDate(),nm=now.getHours()*60+now.getMinutes(),UE=byDate(T,addDays(T,14)),up=[];
   for(let i=0;i<=14&&up.length<5;i++){const k=addDays(T,i);for(const e of (UE[k]||[])){if(e.sp&&e.i>0)continue;if(i===0&&e.start&&!e.sp&&(e.end?toMin(e.end):toMin(e.start)+DUR)<nm)continue;up.push(e);if(up.length>=5)break}}
-  h+=`<div class="sbox"><h4>Επόμενα</h4>${up.length?up.map(e=>{const c=catOf(e),dd=parse(e.day),rel=e.day===T?"Σήμερα":e.day===addDays(T,1)?"Αύριο":`${DOW[(dd.getDay()+6)%7]} ${dd.getDate()}/${dd.getMonth()+1}`;return `<button class="supc" data-ev="${esc(e.id)}" data-occ="${e.occ}" style="--c:${esc(colorOf(e))}"><span class="d">${rel}<b>${e.sp?"όλη μέρα":e.start||"όλη μέρα"}</b></span><span class="bub">${svgI(catIcon(c),13)}</span><span class="t">${esc(e.title)}<small>${esc(c?c.name:"")}</small></span></button>`}).join(""):`<p class="sempty">Τίποτα τις επόμενες 2 εβδομάδες.</p>`}</div>`;
+  h+=`<div class="sbox${sideCfg.up?"":" off"}"><h4>Επόμενα</h4>${up.length?up.map(e=>{const c=catOf(e),dd=parse(e.day),rel=e.day===T?"Σήμερα":e.day===addDays(T,1)?"Αύριο":`${DOW[(dd.getDay()+6)%7]} ${dd.getDate()}/${dd.getMonth()+1}`;return `<button class="supc" data-ev="${esc(e.id)}" data-occ="${e.occ}" style="--c:${esc(colorOf(e))}"><span class="d">${rel}<b>${e.sp?"όλη μέρα":e.start||"όλη μέρα"}</b></span><span class="bub">${svgI(catIcon(c),13)}</span><span class="t">${esc(e.title)}<small>${esc(c?c.name:"")}</small></span></button>`}).join(""):`<p class="sempty">Τίποτα τις επόμενες 2 εβδομάδες.</p>`}</div>`;
+  const SC=[["cal","Μικρό ημερολόγιο"],["cats","Ημερολόγια και σετ"],["tasks","Εργασίες"],["up","Επόμενα events"]];
+  h+=`<div class="scfg"><button class="scfgb" data-scfg aria-expanded="${sideCfgOpen}">⚙ Προσαρμογή στήλης</button>${sideCfgOpen?`<div class="scfgl">${SC.map(([k2,l])=>`<label class="chk"><input type="checkbox" data-sc="${k2}" ${sideCfg[k2]?"checked":""}> ${l}</label>`).join("")}</div>`:""}</div>`;
   S.innerHTML=h;
-  $("sTaskAdd").onsubmit=e=>{e.preventDefault();const t=$("sTaskNew").value.trim();if(!t)return;saveTask(newId("t"),{title:t,date:T,done:false,doneDate:"",created:Date.now()});setTimeout(()=>$("sTaskNew")&&$("sTaskNew").focus(),60)};
+  S.querySelectorAll("[data-sc]").forEach(c=>c.onchange=()=>{sideCfg[c.dataset.sc]=c.checked?1:0;try{localStorage.setItem("planner-sidecfg",JSON.stringify(sideCfg))}catch(e){}renderSide()});
+  $("sTaskAdd").onsubmit=e=>{e.preventDefault();const t=$("sTaskNew").value.trim();if(!t)return;saveTask(newId("t"),{title:t,win:"now",done:false,doneDate:"",created:Date.now()});setTimeout(()=>$("sTaskNew")&&$("sTaskNew").focus(),60)};
 }
 $("side").addEventListener("click",e=>taskClick(e),true);
 $("side").addEventListener("click",e=>{
   const sm=e.target.closest("[data-smini]");if(sm){sideMonth=sm.dataset.smini;renderSide();return}
   const sg=e.target.closest("[data-sgo]");if(sg){const k=sg.dataset.sgo;cur=k;selDay=k;sideMonth=null;if(view==="year"||view==="quarter"||view==="agenda")view="day";render();return}
   if(e.target.closest("[data-smanage]"))return openCats();
+  if(e.target.closest("[data-gotasks]")){view="tasks";render();scrollTo(0,0);return}
+  if(e.target.closest("[data-scfg]")){sideCfgOpen=!sideCfgOpen;renderSide();return}
   const sb=e.target.closest("[data-set]");if(sb){curSet=sb.dataset.set;try{localStorage.setItem("planner-set",curSet)}catch(err){}render();return}
   const ch=e.target.closest("[data-chip]");if(ch){const id=ch.dataset.chip;saveCats(cats.map(c=>c.id===id?{...c,show:c.show===false}:c));return}
   const ev=e.target.closest("[data-ev]");if(ev){openEdit(ev.dataset.ev,ev.dataset.occ);return}
@@ -508,7 +590,7 @@ function timeline(days){
   for(const k of days){
     const items=(E[k]||[]).filter(isTimed).map(ev=>{const s=toMin(ev.start);let en=ev.end?toMin(ev.end):s+DUR;if(en<=s)en=s+DUR;return{ev,s,e:en}});
     layoutDay(items);
-    html+=`<div class="tcol${greenK(k)?" green":""}${k===todayK()?" today":""}" data-col="${k}" data-drop="${k}" style="height:${H}px">`;
+    html+=`<div class="tcol${greenK(k)?" green":""}${k===todayK()?" today":""}${k<T?" past":""}" data-col="${k}" data-drop="${k}" style="height:${H}px">`;
     for(const it of items){
       const e=it.ev,top=(it.s-minH*60)*PXM,ht=Math.max((it.e-it.s)*PXM,20),w=100/it.cols;
       const sub=[e.end?`${e.start}–${e.end}`:e.start,e.location||e.address||""].filter(Boolean).join(" · ");
@@ -559,6 +641,7 @@ const taskClick=e=>{
   const li=e.target.closest("[data-task]");if(!li)return;e.stopPropagation();
   const id=li.dataset.task,t=tasks[id];if(!t)return;
   if(e.target.closest("[data-tck]")){const d=!t.done;saveTask(id,{...t,done:d,doneDate:d?todayK():""});return}
+  if(e.target.closest("[data-topen]")){openTask(id);return}
   if(e.target.closest("[data-tdel]")){const bak={...t};removeTask(id);toast("Η εκκρεμότητα διαγράφηκε",()=>saveTask(id,bak));return}
   if(e.target.closest("[data-tedit]")){
     const sp=e.target.closest("[data-tedit]");if(sp.querySelector("input"))return;
@@ -657,6 +740,7 @@ const safeUrl=u=>{try{const x=new URL(/^https?:\/\//i.test(u)?u:"https://"+u);re
 
 /* ---------- Event editor ---------- */
 function openEdit(id,occ,preset){
+  if(id&&String(id).startsWith("task:"))return openTask(String(id).slice(5));
   const src=id?events[id]:null;
   const base=preset||{title:"",date:occ||(view==="year"?todayK():cur),endDate:"",start:"",end:"",note:"",location:"",address:"",lat:null,lon:null,url:"",alert1:-1,alert2:-1,cat:"",hex:"",repeat:"none",until:""};
   const ev=src||base;
@@ -937,7 +1021,7 @@ async function exportIcs(){
 let drag=null,suppressClick=false,lastDrag=0;
 document.addEventListener("touchmove",e=>{if(drag&&drag.active)e.preventDefault()},{passive:false});
 V.addEventListener("pointerdown",e=>{
-  const el=e.target.closest("[data-drag]");if(!el||e.button>0)return;
+  const el=e.target.closest("[data-drag]");if(!el||e.button>0||String(el.dataset.ev||"").startsWith("task:"))return;
   const r=el.getBoundingClientRect();
   drag={el,x:e.clientX,y:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,kind:el.dataset.drag,id:el.dataset.ev,occ:el.dataset.occ,day:el.dataset.day,active:false,pid:e.pointerId,touch:e.pointerType!=="mouse"};
   if(drag.touch)drag.timer=setTimeout(()=>{if(drag){startDrag();navigator.vibrate&&navigator.vibrate(15)}},380);
@@ -1059,7 +1143,7 @@ $("addBtn").onclick=()=>openEdit(null);
 $("menuBtn").onclick=e=>{e.stopPropagation();const m=$("menu");m.hidden=!m.hidden;$("menuBtn").setAttribute("aria-expanded",!m.hidden)};
 document.addEventListener("click",e=>{if(!e.target.closest(".menu-wrap"))$("menu").hidden=true});
 const menuAct=(id,fn)=>$(id).onclick=()=>{$("menu").hidden=true;fn()};
-menuAct("mTheme",()=>{const cur=document.documentElement.dataset.theme||"light";setTimeout(()=>{const box=document.createElement("label");box.className="chk";box.style.marginTop="12px";box.innerHTML=`<input type="checkbox" id="wxChk" ${wxOn()?"checked":""}> Καιρός Πάτρας δίπλα στις μέρες (Open-Meteo, στέλνει μόνο τις συντεταγμένες της Πάτρας)`;const a=M.querySelector(".actions");a.parentNode.insertBefore(box,a);$("wxChk").onchange=e=>{try{localStorage.setItem("planner-wx",e.target.checked?"1":"0")}catch(err){}if(e.target.checked)wxLoad();render()}},0);
+menuAct("mTheme",()=>{const cur=document.documentElement.dataset.theme||"light";setTimeout(()=>{const box=document.createElement("label");box.className="chk";box.style.marginTop="12px";box.innerHTML=`<input type="checkbox" id="wxChk" ${wxOn()?"checked":""}> Καιρός Πάτρας δίπλα στις μέρες (Open-Meteo, στέλνει μόνο τις συντεταγμένες της Πάτρας)`;const a=M.querySelector(".actions");a.parentNode.insertBefore(box,a);const wb=document.createElement("label");wb.className="chk";wb.style.marginTop="8px";wb.innerHTML=`<input type="checkbox" id="wkChk" ${wkOn()?"checked":""}> Αριθμοί εβδομάδων στον Μήνα`;a.parentNode.insertBefore(wb,a);$("wkChk").onchange=e=>{try{localStorage.setItem("planner-wkn",e.target.checked?"1":"0")}catch(err){}render()};$("wxChk").onchange=e=>{try{localStorage.setItem("planner-wx",e.target.checked?"1":"0")}catch(err){}if(e.target.checked)wxLoad();render()}},0);
   dlg("Εμφάνιση","",`<div class="cats">${[["light","Ανοιχτή"],["dark","Σκούρη"],["auto","Όπως η συσκευή"]].map(([v,l])=>`<input type="radio" name="th" id="th_${v}" value="${v}" ${v===cur?"checked":""}><label for="th_${v}" style="--c:var(--accent)">${l}</label>`).join("")}</div><div class="actions"><button class="btn" data-close>Κλείσιμο</button></div>`);
   M.querySelectorAll('input[name=th]').forEach(r=>r.onchange=()=>{document.documentElement.dataset.theme=r.value;try{localStorage.setItem("planner-theme",r.value)}catch(e){}});});
 menuAct("mCats",openCats);menuAct("mNotif",openNotif);menuAct("mExport",exportIcs);menuAct("mPass",openPass);
@@ -1069,7 +1153,7 @@ menuAct("mKeys",()=>dlg("Συντομεύσεις πληκτρολογίου",""
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape"){if(M.innerHTML)close();$("menu").hidden=true;return}
   if(!uid||M.innerHTML||e.metaKey||e.ctrlKey||e.altKey||/input|textarea|select/i.test(document.activeElement.tagName))return;
-  const k=e.key.toLowerCase(),map={y:"year",q:"quarter",m:"month",w:"week",d:"day",l:"agenda"};
+  const k=e.key.toLowerCase(),map={y:"year",q:"quarter",m:"month",w:"week",d:"day",l:"agenda",e:"tasks"};
   if(map[k]){view=map[k];render()}
   else if(k==="t"||k==="τ"){cur=todayK();render()}
   else if(e.key==="ArrowLeft")step(-1);
