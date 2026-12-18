@@ -832,11 +832,11 @@ $("q").oninput=()=>{
     let when=ev.date;if(isSeries(ev)){const nx=occurrences(ev,T,addDays(T,800))[0];when=nx||ev.date}
     hits.push({id,ev,when});
   }
-  for(const[id,t]of Object.entries(tasks))if(norm(t.title).includes(q))hits.push({task:true,id,ev:{title:t.title},when:t.done?t.doneDate:(t.date<T?T:t.date)});
+  for(const[id,t]of Object.entries(tasks))if(norm(t.title).includes(q))hits.push({task:true,done:!!t.done,id,ev:{title:t.title},when:t.done?t.doneDate:(t.date<T?T:t.date)});
   for(const[k,n]of Object.entries(notes))if(norm(n.text).includes(q))hits.push({note:true,id:k,ev:{title:n.text.slice(0,80)},when:k});
   hits.sort((a,b)=>Math.abs(diffDays(a.when,T))-Math.abs(diffDays(b.when,T)));
   R.hidden=false;
-  R.innerHTML=hits.length?hits.slice(0,60).map(h=>`<button data-goday="${h.when}" ${h.task||h.note?"":`data-sev="${esc(h.id)}"`}><span>${esc(toEU(h.when))}<small>${esc(DOW_LONG[parse(h.when).getDay()])}</small></span><span>${h.task?"☐ ":h.note?"✎ ":""}${esc(h.ev.title)}${isSeries(h.ev)?'<span class="rep">↻</span>':""}<small>${esc(h.task?"Εκκρεμότητα":h.note?"Σημείωση ημέρας":[(catOf(h.ev)||{}).name,h.ev.start,h.ev.location].filter(Boolean).join(" · "))}</small></span></button>`).join(""):`<p class="empty">Δεν βρέθηκε τίποτα για «${esc($("q").value)}».</p>`;
+  R.innerHTML=hits.length?hits.slice(0,60).map(h=>`<button data-goday="${h.when}" ${h.task||h.note?"":`data-sev="${esc(h.id)}"`}><span>${esc(toEU(h.when))}<small>${esc(DOW_LONG[parse(h.when).getDay()])}</small></span><span>${h.task?(h.done?"✓ ":"☐ "):h.note?"✎ ":""}${esc(h.ev.title)}${isSeries(h.ev)?'<span class="rep">↻</span>':""}<small>${esc(h.task?(h.done?"Ολοκληρωμένη εργασία":"Εκκρεμότητα"):h.note?"Σημείωση ημέρας":[(catOf(h.ev)||{}).name,h.ev.start,h.ev.location].filter(Boolean).join(" · "))}</small></span></button>`).join(""):`<p class="empty">Δεν βρέθηκε τίποτα για «${esc($("q").value)}».</p>`;
 };
 $("results").addEventListener("click",e=>{const b=e.target.closest("[data-goday]");if(!b)return;e.stopPropagation();cur=b.dataset.goday;view="day";$("searchBtn").click();render();scrollTo(0,0)});
 
