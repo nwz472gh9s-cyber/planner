@@ -577,12 +577,19 @@ function layoutDay(items){
   if(group.length)flush();return items;
 }
 let tlRange={start:DAY_START,end:DAY_END};
+const VIEW_FROM=7,VIEW_TO=19;let tlKey="",tlTop=0;
+function tlAfter(days){
+  const sc=V.querySelector(".tl-scroll");if(!sc)return;
+  const hd=sc.querySelector(".hd");if(hd)sc.style.setProperty("--hdh",hd.offsetHeight+"px");
+  const key=days[0]+"|"+days.length+"|"+view;
+  sc.scrollTop=key===tlKey?tlTop:Math.max(0,VIEW_FROM*60*PXM-10);tlKey=key;tlTop=sc.scrollTop;
+  sc.addEventListener("scroll",()=>{tlTop=sc.scrollTop},{passive:true});
+}
 function timeline(days){
   const E=byDate(days[0],days[days.length-1]),T=todayK();
-  let minH=DAY_START,maxH=DAY_END;
-  for(const k of days)for(const e of (E[k]||[]))if(isTimed(e)){const s=toMin(e.start),en=e.end?toMin(e.end):s+DUR;minH=Math.min(minH,Math.floor(s/60));maxH=Math.max(maxH,Math.ceil(Math.min(en,1440)/60))}
+  const minH=0,maxH=24; // all 24 hours; the view opens scrolled to VIEW_FROM–VIEW_TO
   tlRange={start:minH,end:maxH};
-  PXM=(!isPhone()&&innerWidth>=1100)?Math.max(0.8,Math.min(1.6,(innerHeight-(document.querySelector("header.bar").offsetHeight||60)-150)/((maxH-minH)*60))):0.8;
+  PXM=(!isPhone()&&innerWidth>=1100)?Math.max(0.8,Math.min(1.6,(innerHeight-(document.querySelector("header.bar").offsetHeight||60)-215)/((VIEW_TO-VIEW_FROM)*60))):0.8;
   const hh=60*PXM,H=(maxH-minH)*hh,n=days.length;
   let html=`<div class="tl-wrap"><div class="tl-scroll"><div class="tl n${n}" style="--n:${n};--colmin:${n>1?"96px":"200px"};--hh:${hh}px">`;
   html+=`<div class="corner">${n>1?"ΕΒΔ "+isoWeek(days[0]):""}</div>`;
@@ -621,7 +628,7 @@ function placeNowLine(){
 setInterval(placeNowLine,60000);
 function renderWeek(){
   const s=mondayOf(cur),days=[...Array(7)].map((_,i)=>addDays(s,i));
-  V.innerHTML=timeline(days);placeNowLine();
+  V.innerHTML=timeline(days);placeNowLine();tlAfter(days);
 }
 function renderDay(){
   const k=cur,tl=timeline([k]),ts=tasksFor(k),nt=(notes[k]&&notes[k].text)||"",h=holOf(k);
@@ -635,7 +642,7 @@ function renderDay(){
     <section class="panel notes"><h3>Σημειώσεις ημέρας</h3><textarea id="dayNote" aria-label="Σημειώσεις ημέρας" placeholder="Γράψε ό,τι θέλεις για αυτή τη μέρα…">${esc(nt)}</textarea><small id="noteState">Αποθηκεύεται αυτόματα</small></section>
     <section class="panel">${miniCal(k)}</section>
   </aside></div>`;
-  placeNowLine();
+  placeNowLine();tlAfter([k]);
   $("taskAdd").onsubmit=e=>{e.preventDefault();const t=$("taskNew").value.trim();if(!t)return;saveTask(newId("t"),{title:t,date:k,done:false,doneDate:"",created:Date.now()});$("taskNew").value="";setTimeout(()=>$("taskNew")&&$("taskNew").focus(),30)};
   let nT;$("dayNote").oninput=e=>{$("noteState").textContent="Αποθήκευση…";clearTimeout(nT);const v=e.target.value;nT=setTimeout(()=>{
     if(v.trim())put("notes",k,{text:v,updated:Date.now()},notes);else if(notes[k])del("notes",k,notes);$("noteState")&&($("noteState").textContent="Αποθηκεύτηκε")},700)};
