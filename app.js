@@ -283,7 +283,9 @@ if(cur<"2000-01-01")cur=todayK();
 const isPhone=()=>matchMedia("(max-width:640px)").matches;
 let mmode=null,selDay=null;try{mmode=localStorage.getItem("planner-mmode")}catch(e){}
 const MMODES=[["compact","Συνοπτική",'<rect x="3" y="10" width="18" height="4" rx="2"/>'],["stacked","Σε στοίβα",'<rect x="4" y="5" width="16" height="5" rx="2.5"/><rect x="4" y="14" width="16" height="5" rx="2.5"/>'],["details","Στοιχεία",'<rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/><path d="M7 7.5h8M7 16.5h6"/>'],["list","Λίστα",'<rect x="4" y="3" width="16" height="9" rx="1.5"/><path d="M4 16h16M4 20h16"/>']];
-const curMode=()=>mmode||(isPhone()?"list":"details");
+MMODES.splice(0,MMODES.length,...MMODES.filter(x=>["details","list"].includes(x[0])));
+const MM_OK=["details","list"];
+const curMode=()=>MM_OK.includes(mmode)?mmode:(isPhone()?"list":"details");
 const saveUI=()=>{try{localStorage.setItem("planner-ui",JSON.stringify({view,cur}))}catch(e){}};
 let events={}, tasks={}, notes={}, cats=DEFAULT_CATS, uid=null, unsubs=[], agendaDays=60;
 const $=id=>document.getElementById(id);
@@ -304,7 +306,7 @@ const GRP_DEF={"c-efim":"h","c-iatr":"h","c-heg":"h","c-math":"h","c-syn":"h","c
 const grpOf=c=>c?(c.grp||GRP_DEF[c.id]||"p"):"p";
 const SETS=[["all","Όλα"],["h","Νοσοκομείο"],["p","Προσωπικά"]];
 let curSet="all";try{curSet=localStorage.getItem("planner-set")||"all"}catch(e){}
-const visible=ev=>{if(impOnly&&ev&&(ev.id||ev.title)&&!isImp(ev)&&!(ev.impOcc&&ev.impOcc.length))return false;const c=catOf(ev);if(c&&c.show===false&&c.id!=="c-done")return false;return curSet==="all"||grpOf(c)===curSet};
+const visible=ev=>{if(impOnly&&ev&&(ev.id||ev.title)&&!isImp(ev)&&!(ev.impOcc&&ev.impOcc.length))return false;const c=catOf(ev);if(c&&c.show===false&&c.id!=="c-done")return false;if(!c||c.id==="c-done")return true;return curSet==="all"||grpOf(c)===curSet};
 
 /* ---------- Auth ---------- */
 const AUTH_MSG={
@@ -399,7 +401,7 @@ function byDate(from,to){
     }
   }
   const dc=cats.find(c=>c.id==="c-done");
-  if(!impOnly&&doneOn())for(const[id,t]of Object.entries(tasks)){if(!t.done||!t.doneDate||t.doneDate<from||t.doneDate>to)continue;(m[t.doneDate]=m[t.doneDate]||[]).push({id:"task:"+id,occ:t.doneDate,day:t.doneDate,i:0,sp:0,title:"✓ "+t.title,date:t.doneDate,cat:"c-done",isTask:true})}
+  if(!impOnly&&doneOn())for(const[id,t]of Object.entries(tasks)){if(!t.done||!t.doneDate||t.doneDate<from||t.doneDate>to||(t.cat&&!visible({cat:t.cat})))continue;(m[t.doneDate]=m[t.doneDate]||[]).push({id:"task:"+id,occ:t.doneDate,day:t.doneDate,i:0,sp:0,title:"✓ "+t.title,date:t.doneDate,cat:"c-done",isTask:true})}
   for(const a of Object.values(m))a.sort((x,y)=>(y.sp-x.sp)||((x.start||"")>(y.start||"")?1:-1)||(x.title>y.title?1:-1));
   return m;
 }
@@ -707,7 +709,7 @@ function tlAfter(days){
 }
 function timeline(days){
   const E=byDate(days[0],days[days.length-1]),T=todayK();
-  {const ds=new Set(days);for(const t of openTasks()){if(!t.due||!ds.has(t.due))continue;const c=t.cat?cats.find(x=>x.id===t.cat):null;if(c&&c.show===false)continue;
+  {const ds=new Set(days);for(const t of openTasks()){if(!t.due||!ds.has(t.due))continue;if(!visible({cat:t.cat||""}))continue;
     (E[t.due]=E[t.due]||[]).push({id:"task:"+t.id,occ:t.due,day:t.due,i:0,sp:0,title:"☐ "+t.title,cat:t.cat||"",start:t.time||"",end:t.time?fromMin(Math.min(toMin(t.time)+30,1439)):"",isTask:true,icon:t.icon,imp:t.imp,impBy:"user"})}}
   const minH=0,maxH=24; // all 24 hours; the view opens scrolled to VIEW_FROM–VIEW_TO
   tlRange={start:minH,end:maxH};
@@ -1306,7 +1308,19 @@ function icsToEvents(list){
 function openImport(){
   dlg("Εισαγωγή από .ics","Διάλεξε ένα αρχείο .ics από το Apple Calendar (iCloud), το Outlook ή το Google. Το αρχείο διαβάζεται μόνο εδώ, στη συσκευή σου, και τα events αποθηκεύονται στο δικό σου Firebase.",`
    <div class="impbox"><input type="file" id="impFile" accept=".ics,text/calendar"></div><div id="impRes"></div>
+   <details class="more-fields" id="impUndoBox"><summary>Αναίρεση παλιάς εισαγωγής…</summary><div id="impUndo"></div></details>
    <div class="actions"><button type="button" class="btn" data-close>Κλείσιμο</button></div>`);
+  const drawUndo=()=>{const all=[...Object.entries(events).map(([id,v])=>({col:"events",id,v})),...Object.entries(tasks).map(([id,v])=>({col:"tasks",id,v}))].filter(x=>x.v&&x.v.uid&&x.v.created).sort((a,b)=>a.v.created-b.v.created);
+    const groups=[];for(const x of all){const g=groups[groups.length-1];if(g&&x.v.created-g.last<120000){g.items.push(x);g.last=x.v.created}else groups.push({first:x.v.created,last:x.v.created,items:[x]})}
+    const fmt=ms=>{const d=new Date(ms);return `${d.getDate()}/${d.getMonth()+1} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+    $("impUndo").innerHTML=groups.length?`<p class="kbd">Κάθε γραμμή είναι μία εισαγωγή. Σβήνει μόνο όσα μπήκαν τότε από .ics (με Αναίρεση μετά).</p>`+groups.slice().reverse().map((g,ri)=>{const i=groups.length-1-ri,ne=g.items.filter(x=>x.col==="events").length,nt=g.items.length-ne,nd=g.items.filter(x=>x.v.done).length;
+      return `<div class="undorow"><span><b>${fmt(g.first)}</b> · ${[ne?ne+" events":"",nt?nt+" εργασίες":""].filter(Boolean).join(" + ")}${nd?` (${nd} ολοκληρωμένα)`:""}<small>${esc(g.items.slice(0,3).map(x=>x.v.title).join(" · "))}${g.items.length>3?" …":""}</small></span><button type="button" class="btn danger" data-undoimp="${i}">Σβήσιμο</button></div>`}).join(""):`<p class="kbd">Δεν βρέθηκαν εισαγωγές.</p>`;
+    $("impUndo").querySelectorAll("[data-undoimp]").forEach(b=>b.onclick=async()=>{const g=groups[+b.dataset.undoimp];
+      if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent=`Σίγουρα; ${g.items.length} στοιχεία`;return}
+      b.disabled=true;const bak=g.items.map(x=>({...x,v:{...x.v}}));let n=0;
+      for(const x of g.items){del(x.col,x.id,x.col==="events"?events:tasks);n++;if(n%40===0){b.textContent=`Σβήσιμο… ${n}/${g.items.length}`;await new Promise(r=>setTimeout(r,250))}}
+      close();toast(`Σβήστηκαν ${n} στοιχεία της εισαγωγής ${fmt(g.first)}`,async()=>{let k=0;for(const x of bak){put(x.col,x.id,x.v,x.col==="events"?events:tasks);if(++k%40===0)await new Promise(r=>setTimeout(r,250))}toast("Επανήλθαν")})})};
+  $("impUndoBox").ontoggle=()=>{if($("impUndoBox").open)drawUndo()};
   $("impFile").onchange=async()=>{
     const f=$("impFile").files[0];if(!f)return;const txt=await f.text();
     const raw=icsParse(txt);const {out,skipped}=icsToEvents(raw.filter(e=>!(e.rid)));
