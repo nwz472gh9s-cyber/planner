@@ -434,7 +434,7 @@ function renderMonth(){
       body=`${evs.slice(0,lim).map(e=>chip(e)).join("")}${evs.length>lim?`<span class="more">+${evs.length-lim}${isPhone()?"":" ακόμη"}</span>`:""}`;
     }
     const attr=mode==="list"?`data-pick="${k}"`:`data-goday="${k}" data-drop="${k}"`;
-    html+=`<div class="${cls.join(" ")}" ${attr} role="button" tabindex="0" aria-label="${lab}"><span class="top"><span class="num">${+k.slice(8)}</span>${mode==="details"&&holLabel(h)?`<span class="hname htop" title="${esc(h.name)}">${esc(holLabel(h))}</span>`:""}${mode!=="list"&&tk?`<span class="badge" title="Εκκρεμότητες">☐ ${tk}</span>`:""}${mode!=="list"&&nt?`<span class="badge" title="Σημειώσεις">✎</span>`:""}</span>${body}</div>`;
+    html+=`<div class="${cls.join(" ")}" ${attr} role="button" tabindex="0" aria-label="${lab}"><span class="top"><span class="num">${+k.slice(8)}</span>${mode==="details"&&holLabel(h)?`<span class="hname htop" title="${esc(h.name)}">${esc(holLabel(h))}</span>`:""}${mode!=="list"&&tk?`<span class="badge" title="Εκκρεμότητες">☐ ${tk}</span>`:""}${inM&&!isPhone()?`<span class="mwx">${wxIcon(k,14)}</span>`:""}${mode!=="list"&&nt?`<span class="badge" title="Σημειώσεις">✎</span>`:""}</span>${body}</div>`;
   }
   html+="</div>";
   const sw=`<div class="mmodes" role="group" aria-label="Τρόπος προβολής μήνα">${MMODES.map(([id,lb,ic])=>`<button data-mmode="${id}" aria-pressed="${id===mode}" title="${lb}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${ic}</svg><span>${lb}</span></button>`).join("")}</div>`;
