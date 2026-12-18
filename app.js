@@ -639,7 +639,7 @@ function openTask(id,preset){
     if(t&&t.win!==nt.win&&!due)nt.created=Date.now();
     saveTask(id||newId("t"),nt);close();toast("Η εργασία αποθηκεύτηκε")};
   if(t){$("tDel").onclick=()=>{const bak={...t};removeTask(id);close();toast("Η εργασία διαγράφηκε",()=>saveTask(id,bak))};
-    $("tEv").onclick=()=>{close();openEdit(null,v.due||v.date||todayK(),{title:v.title,date:v.due||v.date||todayK(),endDate:"",start:"09:00",end:fromMin(9*60+DUR),note:v.note||"",location:"",address:"",lat:null,lon:null,url:"",alert1:-1,alert2:-1,cat:v.cat||"",hex:"",repeat:"none",until:""});toast("Αποθήκευσε το event και μετά τσέκαρε την εργασία ως ολοκληρωμένη")}}
+    $("tEv").onclick=()=>{close();const dk=v.due||v.date||taskDeadline(v)||todayK(),st=v.time||"09:00";openEdit(null,dk,{title:v.title,date:dk,endDate:"",start:st,end:fromMin(Math.min(toMin(st)+DUR,1439)),note:v.note||"",location:"",address:"",lat:null,lon:null,url:"",alert1:-1,alert2:-1,cat:v.cat||"",hex:"",repeat:"none",until:"",icon:v.icon||"",...(v.imp?{imp:true,impBy:"user"}:{}),fromTask:id});toast("Διάλεξε ώρα και πάτα Αποθήκευση. Η εργασία θα φύγει από τις Εργασίες.")}}
   setTimeout(()=>$("tTitle")&&!t&&$("tTitle").focus(),40);
 }
 
@@ -987,7 +987,8 @@ function openEdit(id,occ,preset){
     if(d.until&&d.until<d.date)return err("Η ημερομηνία «Μέχρι» είναι πριν την αρχή της επανάληψης.");
     if(d.url&&!safeUrl(d.url))return err("Ο σύνδεσμος δεν είναι σωστός.");
     if(d.url)d.url=safeUrl(d.url);
-    if(!id){saveEvent(newId("e"),{...d,exdates:[]});close();toast("Προστέθηκε");return}
+    if(!id){const ft=preset&&preset.fromTask,nd={...d,exdates:[],...(preset&&preset.imp?{imp:true,impBy:"user"}:{})};const nid=newId("e");saveEvent(nid,nd);close();
+      if(ft&&tasks[ft]){const bak={...tasks[ft]};removeTask(ft);toast("Έγινε event και η εργασία έφυγε",()=>{removeEvent(nid);saveTask(ft,bak)})}else toast("Προστέθηκε");return}
     if(!series){saveEvent(id,{...src,...d,exdates:[]});close();toast("Αποθηκεύτηκε");return}
     $("conf").innerHTML=`<div class="msg info">Αλλαγή σε: <button type="button" class="btn" id="sOne">Μόνο αυτή τη φορά</button><button type="button" class="btn primary" id="sAll">Όλη τη σειρά</button></div>`;
     $("sOne").onclick=()=>{
@@ -1363,9 +1364,10 @@ async function exportIcs(){
 let drag=null,suppressClick=false,lastDrag=0;
 document.addEventListener("touchmove",e=>{if(drag&&drag.active)e.preventDefault()},{passive:false});
 V.addEventListener("pointerdown",e=>{
-  const el=e.target.closest("[data-drag]");if(!el||e.button>0||String(el.dataset.ev||"").startsWith("task:"))return;
+  const el=e.target.closest("[data-drag]");if(!el||e.button>0)return;
+  const isT=String(el.dataset.ev||"").startsWith("task:");if(isT){const t=tasks[el.dataset.ev.slice(5)];if(!t||t.done||!el.closest(".tl"))return}
   const r=el.getBoundingClientRect();
-  drag={el,x:e.clientX,y:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,kind:el.dataset.drag,id:el.dataset.ev,occ:el.dataset.occ,day:el.dataset.day,active:false,pid:e.pointerId,touch:e.pointerType!=="mouse"};
+  drag={el,x:e.clientX,y:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,kind:el.dataset.drag,id:el.dataset.ev,occ:el.dataset.occ,day:el.dataset.day,active:false,pid:e.pointerId,touch:e.pointerType!=="mouse",isTask:isT};if(isT&&!drag.day)drag.day=drag.occ;
   if(drag.touch)drag.timer=setTimeout(()=>{if(drag){startDrag();navigator.vibrate&&navigator.vibrate(15)}},380);
 });
 function startDrag(){
@@ -1378,8 +1380,8 @@ function dropTarget(x,y){
   const d=drag;d.ghost.style.display="none";d.tip.style.display="none";const t=document.elementFromPoint(x,y);d.ghost.style.display="";d.tip.style.display="";
   if(!t)return null;
   const col=t.closest("[data-col]");
-  if(col&&d.kind==="time"){
-    const r=col.getBoundingClientRect(),m=tlRange.start*60+(y-d.dy-r.top)/PXM;
+  if(col&&(d.kind==="time"||d.isTask)){
+    const r=col.getBoundingClientRect(),m=tlRange.start*60+(y-(d.kind==="time"?d.dy:0)-r.top)/PXM;
     const snap=Math.max(0,Math.min(1425,Math.round(m/15)*15));return{day:col.dataset.col,start:fromMin(snap)};
   }
   const z=t.closest("[data-drop]");return z?{day:z.dataset.drop,start:null}:null;
@@ -1397,9 +1399,14 @@ const endDrag=e=>{
   const d=drag;if(!d||e.pointerId!==d.pid)return;clearTimeout(d.timer);drag=null;
   if(!d.active)return;
   d.ghost.remove();d.tip.remove();d.el.classList.remove("dragging");suppressClick=true;lastDrag=Date.now();setTimeout(()=>suppressClick=false,50);
-  if(e.type==="pointerup"&&d.target)applyMove(d.id,d.occ,diffDays(d.target.day,d.day),d.target.start);else render();
+  if(e.type==="pointerup"&&d.target){if(d.isTask)applyTaskDrop(d.id.slice(5),d.target);else applyMove(d.id,d.occ,diffDays(d.target.day,d.day),d.target.start)}else render();
 };
 addEventListener("pointerup",endDrag);addEventListener("pointercancel",endDrag);
+function applyTaskDrop(tid,tg){const t=tasks[tid];if(!t)return render();const bak={...t};
+  if(tg.start){const ev={title:t.title,date:tg.day,endDate:"",start:tg.start,end:fromMin(Math.min(toMin(tg.start)+DUR,1439)),note:t.note||"",location:"",address:"",lat:null,lon:null,url:"",alert1:-1,alert2:-1,cat:t.cat||"",hex:"",repeat:"none",until:"",exdates:[],icon:t.icon||"",...(t.imp?{imp:true,impBy:"user"}:{}),created:Date.now()};
+    const nid=newId("e");saveEvent(nid,ev);removeTask(tid);toast(`Έγινε event: ${fmtShort(tg.day)} ${tg.start}`,()=>{removeEvent(nid);saveTask(tid,bak)});return}
+  if(tg.day===(t.due||""))return render();
+  saveTask(tid,{...t,due:tg.day});toast(`Η προθεσμία έγινε ${fmtShort(tg.day)}`,()=>saveTask(tid,bak))}
 function applyMove(id,occ,shift,newStart){
   const ev=events[id];if(!ev)return render();
   let start=ev.start,end=ev.end;
