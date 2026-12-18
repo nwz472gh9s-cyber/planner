@@ -584,7 +584,7 @@ function openTasks(){return Object.entries(tasks).map(([id,t])=>({id,...t})).fil
 function taskRow(t,T){
   const dl=taskDeadline(t),late=dl&&dl<T,c=t.cat?cats.find(x=>x.id===t.cat):null;
   const dd=dl?parse(dl):null;
-  const when=late?`<span class="tlate">εκκρεμεί ${diffDays(T,dl)} μέρ${diffDays(T,dl)===1?"α":"ες"}</span>`:dl?`έως ${DOW[(dd.getDay()+6)%7]} ${dd.getDate()} ${MONTHS_SH[dd.getMonth()]}`:"";
+  const when=late?`<span class="tlate">εκκρεμεί ${diffDays(T,dl)} μέρ${diffDays(T,dl)===1?"α":"ες"}</span>`:dl?`έως ${DOW[(dd.getDay()+6)%7]} ${dd.getDate()} ${MONTHS_SH[dd.getMonth()]}${t.due&&t.time?", "+t.time:""}`:"";
   return `<li class="trow${t.done?" done":""}${late?" late":""}${t.imp?" imp":""}" data-task="${esc(t.id)}" draggable="true" style="--c:${esc(c?c.color:NOCAT)}"><button class="ck" data-tck aria-label="${t.done?"Ξανά σε εκκρεμότητα":"Ολοκληρώθηκε"}"><span>${t.done?"✓":""}</span></button><span class="tmain" data-topen><span class="tt2">${t.imp?"❗":""}${t.icon||(c&&catIcon(c))?`<span class="tic">${svgI(t.icon||catIcon(c),14)}</span>`:""}${esc(t.title)}</span><small>${c?`<i class="cdot"></i>${esc(c.name)} · `:""}${when}${t.note?" · ✎":""}</small></span><button class="x" data-tdel aria-label="Διαγραφή">×</button></li>`;
 }
 function renderTasks(){
@@ -617,6 +617,7 @@ function openTask(id,preset){
     <label>Τίτλος<input id="tTitle" value="${esc(v.title||"")}" maxlength="200" required></label>
     <div class="fgrp"><span class="fieldlbl">Πότε</span><select id="tWin">${WINS.map(([w,l])=>`<option value="${w}" ${w===(v.win||"now")?"selected":""}>${l}</option>`).join("")}</select></div>
     ${dateField("tDue","Προθεσμία (προαιρετικά)",v.due||v.date||"")}
+    <div class="ttime">${timeField("tTime","Ώρα (προαιρετικά: χωρίς ώρα = όλη μέρα)",v.time||"")}</div>
     <div class="fgrp"><span class="fieldlbl">Ημερολόγιο</span>${catPicker(v.cat||"")}</div>
     ${iconField(v.icon||"")}
     <label class="chk"><input type="checkbox" id="tImp" ${v.imp?"checked":""}> ❗ Σημαντική (κόκκινη, πρώτη στα «Άμεσα»)</label>
@@ -625,9 +626,10 @@ function openTask(id,preset){
     ${t?`<p class="kbd">Δημιουργήθηκε ${esc(fmtShort(createdK(v)))}${taskDeadline(v)?` · προθεσμία ${esc(fmtShort(taskDeadline(v)))}`:""}</p>`:""}
     <div class="actions">${t?`<button type="button" class="btn" id="tEv">Κάνε την event</button><button type="button" class="btn danger" id="tDel">Διαγραφή</button>`:""}<span style="flex:1"></span><button type="button" class="btn" data-close>Άκυρο</button><button class="btn primary" type="submit">Αποθήκευση</button></div></form>`);
   wireDate("tDue");wireAlerts();wireIcon();
-  $("tf").onsubmit=e=>{e.preventDefault();const title=$("tTitle").value.trim();if(!title)return;const due=readDate("tDue");
+  $("tf").onsubmit=e=>{e.preventDefault();const title=$("tTitle").value.trim();if(!title)return;const due=readDate("tDue"),tm=readTime("tTime");
     const nt={...v,title,win:$("tWin").value,note:$("tNote").value.trim(),cat:(M.querySelector('input[name=cat]:checked')||{}).value||"",imp:$("tImp").checked,...($("tImp").checked?{impBy:"user"}:{}),...readAlerts(),icon:$("fIcon").value};
     if(due)nt.due=due;else delete nt.due;delete nt.date;
+    if(due&&tm)nt.time=tm;else delete nt.time;
     if(t&&t.win!==nt.win&&!due)nt.created=Date.now();
     saveTask(id||newId("t"),nt);close();toast("Η εργασία αποθηκεύτηκε")};
   if(t){$("tDel").onclick=()=>{const bak={...t};removeTask(id);close();toast("Η εργασία διαγράφηκε",()=>saveTask(id,bak))};
@@ -699,6 +701,8 @@ function tlAfter(days){
 }
 function timeline(days){
   const E=byDate(days[0],days[days.length-1]),T=todayK();
+  {const ds=new Set(days);for(const t of openTasks()){if(!t.due||!ds.has(t.due))continue;const c=t.cat?cats.find(x=>x.id===t.cat):null;if(c&&c.show===false)continue;
+    (E[t.due]=E[t.due]||[]).push({id:"task:"+t.id,occ:t.due,day:t.due,i:0,sp:0,title:"☐ "+t.title,cat:t.cat||"",start:t.time||"",end:t.time?fromMin(Math.min(toMin(t.time)+30,1439)):"",isTask:true,icon:t.icon,imp:t.imp,impBy:"user"})}}
   const minH=0,maxH=24; // all 24 hours; the view opens scrolled to VIEW_FROM–VIEW_TO
   tlRange={start:minH,end:maxH};
   PXM=(!isPhone()&&innerWidth>=1100)?Math.max(0.8,Math.min(1.6,(innerHeight-(document.querySelector("header.bar").offsetHeight||60)-215)/((VIEW_TO-VIEW_FROM)*60))):0.8;
@@ -868,7 +872,7 @@ function alertAt(e,n,k){ // ms of reminder n (1|2) for an item on day k, or null
   if(e.start){const[h,m]=e.start.split(":");b.setHours(+h,+m,0,0)}else b.setHours(ALLDAY_H,0,0,0);
   return b.getTime()-a*60000;
 }
-const tEff=t=>t.alert1===undefined?{...t,alert1:0}:t; // tasks: automatic reminder at the deadline (14:00) unless set otherwise
+const tEff=t=>({...t,start:t.time||"",...(t.alert1===undefined?{alert1:0}:{})}); // tasks: automatic reminder at the deadline (14:00) unless set otherwise
 const alertKey=(e,n)=>{const a=e["alert"+n];return a===-2?`c${+e["a"+n+"d"]||0}_${(e["a"+n+"t"]||"14:00").replace(":","")}`:String(a)};
 const hm=(n,v)=>{const[h,m]=v.split(":").map(Number);return `<select id="fA${n}th" aria-label="Ώρα">${[...Array(24)].map((_,i)=>`<option ${i===h?"selected":""}>${pad(i)}</option>`).join("")}</select>:<select id="fA${n}tm" aria-label="Λεπτά">${[...Array(12)].map((_,i)=>`<option ${i*5===m-(m%5)?"selected":""}>${pad(i*5)}</option>`).join("")}</select>`};
 function alertBox(ev,forTask){
