@@ -81,7 +81,99 @@ const ICONS={
   pin:["Πινέζα",'<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'],
   doc:["Έγγραφο",'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>'],
   cal:["Ημερολόγιο",'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
+  syringe:["Σύριγγα",'<path d="m18 2 4 4M17 7l-9.5 9.5-3-3L14 4M14 4l6 6M9 11l2 2M4.5 16.5 2 22l5.5-2.5"/>'],
+  pill:["Χάπι",'<rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="m9.5 9.5 5 5"/>'],
+  hospital:["Νοσοκομείο",'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 7v6M9 10h6M9 21v-4h6v4"/>'],
+  cross:["Σταυρός (ιατρικό)",'<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>'],
+  thermo:["Θερμόμετρο",'<path d="M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0z"/><path d="M12 15V9"/>'],
+  ecg:["Καρδιογράφημα",'<path d="M2 12h4l2-5 4 10 2-5h8"/>'],
+  micro:["Μικροσκόπιο",'<path d="M6 18h8M3 22h18M14 22a7 7 0 1 0 0-14h-1"/><path d="M9 14h2M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2zM12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"/>'],
+  dna:["DNA / γενετική",'<path d="M5 3c0 6 14 6 14 12M19 3c0 3-2 4.5-5 6M5 21c0-3 2-4.5 5-6M19 21c0-6-14-6-14-12"/><path d="M7 6h10M7 18h10"/>'],
+  eye:["Μάτι",'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'],
+  ear:["Αυτί / ακοή",'<path d="M6 8.5a6 6 0 0 1 12 0c0 6-6 6-6 10a3 3 0 0 1-6 0"/><path d="M15 8.5a3 3 0 0 0-6 0"/>'],
+  neuron:["Νευρώνας",'<circle cx="12" cy="12" r="3"/><path d="M12 9V3M14.6 13.5 20 17M9.4 13.5 4 17M12 3l-2-1M12 3l2-1M20 17l1 2M4 17l-1 2"/>'],
+  bed:["Κρεβάτι / νοσηλεία",'<path d="M2 20V6M2 16h20v4M22 16v-4a3 3 0 0 0-3-3h-8v7"/><circle cx="6.5" cy="11.5" r="2"/>'],
+  ambul:["Ασθενοφόρο",'<path d="M3 17V8a1 1 0 0 1 1-1h10v10M14 10h4l3 4v3h-2"/><path d="M7 10v4M5 12h4"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>'],
+  clip:["Πρόχειρο / ιστορικό",'<rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/>'],
+  vial:["Δείγμα / εξέταση αίματος",'<path d="M9 2h6M10 2v14a2 2 0 0 0 4 0V2M10 10h4"/>'],
+  wheel:["Αναπηρικό αμαξίδιο",'<circle cx="11" cy="4" r="1.5"/><path d="M11 7v6h5l2 5M11 10h5"/><path d="M8 11a5 5 0 1 0 7 6"/>'],
+  brief:["Χαρτοφύλακας",'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>'],
+  present:["Παρουσίαση",'<path d="M2 3h20M4 3v11h16V3M12 14v4M8 21l4-3 4 3"/>'],
+  pen:["Στυλό / γράψιμο",'<path d="M16 3l5 5L8 21H3v-5z"/><path d="m14 5 5 5"/>'],
+  laptop:["Υπολογιστής",'<rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>'],
+  mail:["Email",'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'],
+  video:["Βιντεοκλήση",'<rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/>'],
+  chat:["Συζήτηση",'<path d="M21 12a8 8 0 0 1-11.6 7.2L3 21l1.8-5.9A8 8 0 1 1 21 12z"/>'],
+  grad:["Αποφοίτηση / εξετάσεις",'<path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5M22 9v6"/>'],
+  flask:["Έρευνα",'<path d="M9 3h6M10 3v6L4 20a1 1 0 0 0 .9 1.5h14.2A1 1 0 0 0 20 20l-6-11V3"/><path d="M7 15h10"/>'],
+  chart:["Γράφημα / στατιστικά",'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>'],
+  folder:["Φάκελος",'<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'],
+  print:["Εκτυπωτής",'<path d="M6 9V3h12v6M6 17H4a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7"/>'],
+  sign:["Υπογραφή",'<path d="M3 17c3 0 4-8 6-8s0 8 3 8 3-4 5-4 2 3 4 3M3 21h18"/>'],
+  award:["Βραβείο / διάκριση",'<circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 8 5-3 5 3-1.5-8"/>'],
+  mega:["Ανακοίνωση",'<path d="M3 10v4l13 5V5z"/><path d="M16 9a3 3 0 0 1 0 6M6 14l1 6h3l-1-5"/>'],
+  clock:["Ρολόι",'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],
+  alarm:["Ξυπνητήρι",'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3 2 6M19 3l3 3"/>'],
+  bell:["Καμπανάκι",'<path d="M18 16V11a6 6 0 0 0-12 0v5l-2 2h16z"/><path d="M10 21a2 2 0 0 0 4 0"/>'],
+  hourgl:["Κλεψύδρα",'<path d="M6 2h12M6 22h12M7 2c0 6 10 6 10 10S7 16 7 22M17 2c0 6-10 6-10 10s10 4 10 10"/>'],
+  flag:["Σημαία / ορόσημο",'<path d="M5 22V3M5 4h12l-2 4 2 4H5"/>'],
+  target:["Στόχος",'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>'],
+  list:["Λίστα",'<path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>'],
+  warn:["Προσοχή",'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>'],
+  lock:["Κλειδαριά / κωδικός",'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>'],
+  key:["Κλειδί",'<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/>'],
+  repeat:["Επανάληψη / ρουτίνα",'<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>'],
+  cloud:["Cloud / backup",'<path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19.5 10 4 4 0 0 1 18 18z"/>'],
+  money:["Χρήματα",'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.01M18 12h.01"/>'],
+  card:["Κάρτα / πληρωμή",'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>'],
+  bank:["Τράπεζα",'<path d="M3 10 12 4l9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/>'],
+  receipt:["Λογαριασμός",'<path d="M5 2v20l3-2 2 2 2-2 2 2 2-2 3 2V2z"/><path d="M9 7h6M9 11h6M9 15h4"/>'],
+  euro:["Ευρώ",'<path d="M18 6a7 7 0 1 0 0 12M4 10h10M4 14h9"/>'],
+  car:["Αυτοκίνητο",'<path d="M5 17H3v-5l2-5h14l2 5v5h-2"/><path d="M3 12h18"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>'],
+  wrench:["Επισκευή / συντήρηση",'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>'],
+  shield:["Ασφάλεια",'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'],
+  cup:["Καφές",'<path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 2v3M12 2v3"/>'],
+  food:["Φαγητό",'<path d="M4 3v8a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2V3M6 13v8M6 3v5M18 3c-2 0-3 3-3 7h3v11"/>'],
+  basket:["Αγορές / σούπερ μάρκετ",'<path d="M3 9h18l-2 11H5z"/><path d="m8 9 4-6 4 6M9 13v4M15 13v4"/>'],
+  plant:["Φυτό / κήπος",'<path d="M7 20h10M12 20v-8M12 12c0-4 3-7 7-7 0 4-3 7-7 7zM12 14c0-3-2-5-6-5 0 3 2 5 6 5z"/>'],
+  broom:["Καθαριότητα",'<path d="m14 4 6 6M17 7l-8 8M9 15l-5 2 2 5 5-2 2-5z"/>'],
+  shirt:["Ρούχα",'<path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3c-1 2-2 3-4 3S9 5 8 3z"/>'],
+  scissor:["Κομμωτήριο",'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/>'],
+  cat:["Γάτα",'<path d="M4 20V9l3-5 3 4h4l3-4 3 5v11z"/><circle cx="9" cy="13" r="1"/><circle cx="15" cy="13" r="1"/><path d="M11 16.5h2"/>'],
+  dog:["Σκύλος",'<path d="M10 5.2C10 3.9 8.8 3 7.5 3 6 3 5 4 4.6 5.6L3 12l3 1M14 5.2C14 3.9 15.2 3 16.5 3c1.5 0 2.5 1 2.9 2.6L21 12l-3 1"/><path d="M6 11v4a6 6 0 0 0 12 0v-4a6 6 0 0 0-12 0z"/><circle cx="10" cy="12" r=".8"/><circle cx="14" cy="12" r=".8"/><path d="M11 16h2l-1 1z"/>'],
+  family:["Οικογένεια",'<circle cx="8" cy="5" r="2.5"/><circle cx="16" cy="5" r="2.5"/><circle cx="12" cy="12" r="2"/><path d="M4 21v-7a4 4 0 0 1 8 0M12 21v-5M20 21v-7a4 4 0 0 0-8 0"/>'],
+  music:["Μουσική",'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'],
+  film:["Σινεμά",'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 8h4M3 16h4M17 8h4M17 16h4M3 12h18"/>'],
+  theater:["Θέατρο",'<path d="M3 4h10v6a5 5 0 0 1-10 0z"/><path d="M11 12h10v4a5 5 0 0 1-10 0M6 8h.01M10 8h.01M15 15h.01M19 15h.01"/>'],
+  camera:["Φωτογραφία",'<path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/>'],
+  palette:["Ζωγραφική / τέχνη",'<path d="M12 21a9 9 0 1 1 9-9c0 3-3 3-5 3-1.5 0-2 1.5-1 2.5S14 21 12 21z"/><circle cx="7.5" cy="11" r="1"/><circle cx="11" cy="7" r="1"/><circle cx="16" cy="8.5" r="1"/>'],
+  game:["Παιχνίδι",'<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3M15 12h.01M18 13h.01"/>'],
+  yoga:["Γιόγκα / διαλογισμός",'<circle cx="12" cy="4.5" r="2"/><path d="M12 7v6M5 10l7 3 7-3M7 20l5-4 5 4M4 20h16"/>'],
+  bike:["Ποδήλατο",'<circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M15 6h2l1.5 11M5.5 17 9 9h6l-3.5 8M9 6h3"/>'],
+  swim:["Κολύμβηση",'<circle cx="17" cy="6" r="2"/><path d="M2 18c2 0 2-1.5 4-1.5S8 18 10 18s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M5 13l5-4 4 3 3-2"/>'],
+  apple:["Διατροφή",'<path d="M12 7c-2-2-7-2-7 4 0 5 3 10 7 9 4 1 7-4 7-9 0-6-5-6-7-4z"/><path d="M12 7c0-2 1-4 3-4"/>'],
+  sleep:["Ύπνος",'<path d="M3 13a9 9 0 0 0 17 4A8 8 0 0 1 9 5a9 9 0 0 0-6 8z"/><path d="M15 3h4l-4 4h4"/>'],
+  tooth:["Οδοντίατρος",'<path d="M7 3c-3 0-4 3-3 6l2 11c.3 1.5 2.4 1.5 2.7 0L10 14h4l1.3 6c.3 1.5 2.4 1.5 2.7 0l2-11c1-3 0-6-3-6-2 0-3 1-5 1S9 3 7 3z"/>'],
+  glasses:["Γυαλιά / οφθαλμίατρος",'<circle cx="6" cy="15" r="4"/><circle cx="18" cy="15" r="4"/><path d="M10 15h4M2 15l2-8M22 15l-2-8"/>'],
+  globe:["Ταξίδι εξωτερικού",'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'],
+  suitcase:["Βαλίτσα",'<rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V4h6v3M9 11v5M15 11v5"/>'],
+  train:["Τρένο / ΚΤΕΛ",'<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 21l1.5-4M15 21l-1.5-4"/><circle cx="9" cy="14" r=".7"/><circle cx="15" cy="14" r=".7"/>'],
+  ship:["Πλοίο",'<path d="M3 17l2 4h14l2-4-9-3z"/><path d="M6 15V9h12v6M12 4v5"/>'],
+  beach:["Παραλία / διακοπές",'<path d="M3 21h18M12 21V11M5 11a7 7 0 0 1 14 0z"/>'],
+  mount:["Βουνό / εκδρομή",'<path d="m2 20 7-12 4 6 3-4 6 10z"/>'],
+  map:["Χάρτης",'<path d="M3 6 9 4l6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>'],
+  building:["Κτίριο / υπηρεσία",'<rect x="4" y="3" width="16" height="18"/><path d="M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2M10 21v-3h4v3"/>'],
+  church:["Εκκλησία",'<path d="M12 2v4M10 4h4M8 21V10l4-4 4 4v11M4 21v-6l4-2M20 21v-6l-4-2M2 21h20M11 21v-4h2v4"/>'],
+  cake:["Τούρτα",'<path d="M4 21v-8h16v8M4 16c2 1.5 4 1.5 5 0 1.5 1.5 3.5 1.5 5 0 1.5 1.5 3.5 1.5 5 0M12 13V9M12 6a1 1 0 0 1 0-2"/><path d="M2 21h20"/>'],
+  party:["Πάρτι",'<path d="M4 21 9 8l7 7z"/><path d="M14 4v2M19 9h2M17.5 4.5l-1.5 1.5M18 13h.01M12 9c1-1 1-3 0-4"/>'],
+  tree:["Χριστούγεννα",'<path d="M12 2 6 10h3l-4 6h4l-3 4h12l-3-4h4l-4-6h3z"/><path d="M12 20v2"/>'],
+  sun:["Ήλιος",'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'],
+  bolt:["Επείγον / ενέργεια",'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'],
+  sparkle:["Νέο / ιδέα",'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>'],
+  bulb:["Ιδέα",'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>']
 };
+const ICON_GROUPS=[["Βασικά", ["moon", "steth", "wave", "cap", "mic", "people", "plane", "heart", "gift", "check", "dot", "book", "brain", "baby", "home", "cart", "paw", "run", "phone", "star", "pin", "doc", "cal"]], ["Ιατρικά", ["syringe", "pill", "hospital", "cross", "thermo", "ecg", "micro", "dna", "eye", "ear", "neuron", "bed", "ambul", "clip", "vial", "wheel"]], ["Δουλειά & διδασκαλία", ["brief", "present", "pen", "laptop", "mail", "video", "chat", "grad", "flask", "chart", "folder", "print", "sign", "award", "mega"]], ["Χρόνος & οργάνωση", ["clock", "alarm", "bell", "hourgl", "flag", "target", "list", "warn", "lock", "key", "repeat", "cloud"]], ["Χρήματα & διοικητικά", ["money", "card", "bank", "receipt", "euro", "car", "wrench", "shield", "building"]], ["Σπίτι & ελεύθερος χρόνος", ["cup", "food", "basket", "plant", "broom", "shirt", "scissor", "cat", "dog", "family", "music", "film", "theater", "camera", "palette", "game"]], ["Υγεία & ευεξία", ["yoga", "bike", "swim", "apple", "sleep", "tooth", "glasses"]], ["Ταξίδια & μέρη", ["globe", "suitcase", "train", "ship", "beach", "mount", "map", "church"]], ["Γιορτές & άλλα", ["cake", "party", "tree", "sun", "bolt", "sparkle", "bulb"]]];
+const iconGrid=(cur,attr)=>`<div class="icgroups">${ICON_GROUPS.map(([g,ks])=>`<div class="icg"><h5>${g}</h5><div class="icgrid">${ks.filter(k=>ICONS[k]).map(k=>`<button type="button" class="icb${k===cur?" on":""}" ${attr}="${k}" title="${esc(ICONS[k][0])}" aria-label="${esc(ICONS[k][0])}">${svgI(k,20)}</button>`).join("")}</div></div>`).join("")}</div>`;
 const DEF_ICON={"c-efim":"moon","c-iatr":"steth","c-heg":"wave","c-math":"cap","c-syn":"mic","c-meet":"people","c-adeia":"plane","c-pers":"heart","c-bday":"gift","c-done":"check","c-other":"dot"};
 const svgI=(k,sz=14)=>ICONS[k]?`<svg class="ic" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k][1]}</svg>`:"";
 const catIcon=c=>c?(c.icon||DEF_ICON[c.id]||""):"";
@@ -196,7 +288,7 @@ const saveUI=()=>{try{localStorage.setItem("planner-ui",JSON.stringify({view,cur
 let events={}, tasks={}, notes={}, cats=DEFAULT_CATS, uid=null, unsubs=[], agendaDays=60;
 const $=id=>document.getElementById(id);
 const catOf=ev=>cats.find(c=>c.id===ev.cat);
-const iconOf=ev=>svgI(catIcon(catOf(ev)),12);
+const iconOf=ev=>svgI(ev.icon||catIcon(catOf(ev)),12);
 const isDone=ev=>!!(ev&&(ev.done||(ev.doneOcc&&ev.occ&&ev.doneOcc.includes(ev.occ))));
 const TIME_RE=/^\s*\d{1,2}[:.]\d{2}(\s*[-–]\s*\d{1,2}[:.]\d{2})?\s*/;
 const dT=e=>{const t=e.title||"";if(!e.start||!TIME_RE.test(t))return t;const r=t.replace(TIME_RE,"");return r||t};
@@ -459,7 +551,7 @@ function dayPanel(k,E){
     for(const e of evs){const c=catOf(e);
       if(e.start&&!e.sp){const s0=toMin(e.start);if(lastEnd!=null&&s0-lastEnd>=30)html+=`<div class="dp-gap"><span>ελεύθερο ${fmtDur(s0-lastEnd)}</span></div>`;const en=e.end?toMin(e.end):s0+DUR;lastEnd=Math.max(lastEnd??0,en)}
       const tm=e.sp?`<b>${e.i+1}/${e.sp+1}</b><small>μέρες</small>`:e.start?`<b>${e.start}</b><small>${e.end||""}</small>`:`<b>Όλη</b><small>μέρα</small>`;
-      html+=`<button class="dp-ev" data-ev="${esc(e.id)}" data-occ="${e.occ}" style="--c:${esc(colorOf(e))}"><span class="tm">${tm}</span><span class="bub">${svgI(catIcon(c),16)}</span><span class="tx"><b>${mk(e)}${esc(dT(e))}${isSeries(e)?'<span class="rep">↻</span>':""}</b><small>${esc([c&&c.name,e.location||e.address].filter(Boolean).join(" · "))}</small></span></button>`}
+      html+=`<button class="dp-ev" data-ev="${esc(e.id)}" data-occ="${e.occ}" style="--c:${esc(colorOf(e))}"><span class="tm">${tm}</span><span class="bub">${svgI(e.icon||catIcon(c),16)}</span><span class="tx"><b>${mk(e)}${esc(dT(e))}${isSeries(e)?'<span class="rep">↻</span>':""}</b><small>${esc([c&&c.name,e.location||e.address].filter(Boolean).join(" · "))}</small></span></button>`}
     html+=`</div>`;
   }else if(!h)html+=`<p class="dp-empty">Ελεύθερη μέρα. Πάτα + για νέο event.</p>`;
   const open=ts.filter(t=>!t.done);
@@ -493,7 +585,7 @@ function taskRow(t,T){
   const dl=taskDeadline(t),late=dl&&dl<T,c=t.cat?cats.find(x=>x.id===t.cat):null;
   const dd=dl?parse(dl):null;
   const when=late?`<span class="tlate">εκκρεμεί ${diffDays(T,dl)} μέρ${diffDays(T,dl)===1?"α":"ες"}</span>`:dl?`έως ${DOW[(dd.getDay()+6)%7]} ${dd.getDate()} ${MONTHS_SH[dd.getMonth()]}`:"";
-  return `<li class="trow${t.done?" done":""}${late?" late":""}${t.imp?" imp":""}" data-task="${esc(t.id)}" draggable="true" style="--c:${esc(c?c.color:NOCAT)}"><button class="ck" data-tck aria-label="${t.done?"Ξανά σε εκκρεμότητα":"Ολοκληρώθηκε"}"><span>${t.done?"✓":""}</span></button><span class="tmain" data-topen><span class="tt2">${t.imp?"❗":""}${esc(t.title)}</span><small>${c?`<i class="cdot"></i>${esc(c.name)} · `:""}${when}${t.note?" · ✎":""}</small></span><button class="x" data-tdel aria-label="Διαγραφή">×</button></li>`;
+  return `<li class="trow${t.done?" done":""}${late?" late":""}${t.imp?" imp":""}" data-task="${esc(t.id)}" draggable="true" style="--c:${esc(c?c.color:NOCAT)}"><button class="ck" data-tck aria-label="${t.done?"Ξανά σε εκκρεμότητα":"Ολοκληρώθηκε"}"><span>${t.done?"✓":""}</span></button><span class="tmain" data-topen><span class="tt2">${t.imp?"❗":""}${t.icon||(c&&catIcon(c))?`<span class="tic">${svgI(t.icon||catIcon(c),14)}</span>`:""}${esc(t.title)}</span><small>${c?`<i class="cdot"></i>${esc(c.name)} · `:""}${when}${t.note?" · ✎":""}</small></span><button class="x" data-tdel aria-label="Διαγραφή">×</button></li>`;
 }
 function renderTasks(){
   const T=todayK(),all=openTasks(),groups={};
@@ -526,14 +618,15 @@ function openTask(id,preset){
     <div class="fgrp"><span class="fieldlbl">Πότε</span><select id="tWin">${WINS.map(([w,l])=>`<option value="${w}" ${w===(v.win||"now")?"selected":""}>${l}</option>`).join("")}</select></div>
     ${dateField("tDue","Προθεσμία (προαιρετικά)",v.due||v.date||"")}
     <div class="fgrp"><span class="fieldlbl">Ημερολόγιο</span>${catPicker(v.cat||"")}</div>
+    ${iconField(v.icon||"")}
     <label class="chk"><input type="checkbox" id="tImp" ${v.imp?"checked":""}> ❗ Σημαντική (κόκκινη, πρώτη στα «Άμεσα»)</label>
     ${alertBox(v,true)}
     <label>Σημείωση<textarea id="tNote" rows="3" maxlength="2000">${esc(v.note||"")}</textarea></label>
     ${t?`<p class="kbd">Δημιουργήθηκε ${esc(fmtShort(createdK(v)))}${taskDeadline(v)?` · προθεσμία ${esc(fmtShort(taskDeadline(v)))}`:""}</p>`:""}
     <div class="actions">${t?`<button type="button" class="btn" id="tEv">Κάνε την event</button><button type="button" class="btn danger" id="tDel">Διαγραφή</button>`:""}<span style="flex:1"></span><button type="button" class="btn" data-close>Άκυρο</button><button class="btn primary" type="submit">Αποθήκευση</button></div></form>`);
-  wireDate("tDue");wireAlerts();
+  wireDate("tDue");wireAlerts();wireIcon();
   $("tf").onsubmit=e=>{e.preventDefault();const title=$("tTitle").value.trim();if(!title)return;const due=readDate("tDue");
-    const nt={...v,title,win:$("tWin").value,note:$("tNote").value.trim(),cat:(M.querySelector('input[name=cat]:checked')||{}).value||"",imp:$("tImp").checked,...($("tImp").checked?{impBy:"user"}:{}),...readAlerts()};
+    const nt={...v,title,win:$("tWin").value,note:$("tNote").value.trim(),cat:(M.querySelector('input[name=cat]:checked')||{}).value||"",imp:$("tImp").checked,...($("tImp").checked?{impBy:"user"}:{}),...readAlerts(),icon:$("fIcon").value};
     if(due)nt.due=due;else delete nt.due;delete nt.date;
     if(t&&t.win!==nt.win&&!due)nt.created=Date.now();
     saveTask(id||newId("t"),nt);close();toast("Η εργασία αποθηκεύτηκε")};
@@ -705,7 +798,7 @@ function renderAgenda(){
     for(const e of evs){const c=catOf(e);
       if(e.start&&!e.sp){const s0=toMin(e.start);if(lastEnd!=null&&s0-lastEnd>=30)html+=`<div class="dp-gap"><span>ελεύθερο ${fmtDur(s0-lastEnd)}</span></div>`;lastEnd=Math.max(lastEnd??0,e.end?toMin(e.end):s0+DUR)}
       const tm=e.sp?`<b>${e.i+1}/${e.sp+1}</b><small>μέρες</small>`:e.start?`<b>${e.start}</b><small>${e.end||""}</small>`:`<b>Όλη</b><small>μέρα</small>`;
-      html+=`<button class="dp-ev" data-ev="${esc(e.id)}" data-occ="${e.occ}" style="--c:${esc(colorOf(e))}"><span class="tm">${tm}</span><span class="bub">${svgI(catIcon(c),16)}</span><span class="tx"><b>${mk(e)}${esc(dT(e))}${isSeries(e)?'<span class="rep">↻</span>':""}</b><small>${esc([c&&c.name,e.location||e.address].filter(Boolean).join(" · "))}</small></span></button>`}
+      html+=`<button class="dp-ev" data-ev="${esc(e.id)}" data-occ="${e.occ}" style="--c:${esc(colorOf(e))}"><span class="tm">${tm}</span><span class="bub">${svgI(e.icon||catIcon(c),16)}</span><span class="tx"><b>${mk(e)}${esc(dT(e))}${isSeries(e)?'<span class="rep">↻</span>':""}</b><small>${esc([c&&c.name,e.location||e.address].filter(Boolean).join(" · "))}</small></span></button>`}
     if(ts.length)html+=`<button class="agtasks" data-goday="${k}">☐ ${ts.length} εκκρεμότητ${ts.length>1?"ες":"α"}: ${esc(ts.slice(0,3).map(t=>t.title).join(", "))}${ts.length>3?"…":""}</button>`;
     if(!evs.length&&!h&&!ts.length)html+=`<p class="dp-empty">Τίποτα προγραμματισμένο.</p>`;
     html+=`</article>`;i++;
@@ -781,6 +874,9 @@ function alertBox(ev,forTask){
   const one=n=>{const a=ev["alert"+n]??-1;return `<div><select id="fA${n}" aria-label="${n===1?"Υπενθύμιση":"Δεύτερη υπενθύμιση"}">${alertOptions(a)}</select><div class="alcust" id="fA${n}c" ${a===-2?"":"hidden"}><input type="number" id="fA${n}d" min="0" max="60" value="${+ev["a"+n+"d"]||0}" aria-label="Μέρες πριν"> μέρες πριν, στις ${hm(n,ev["a"+n+"t"]||"14:00")}</div></div>`};
   return `<div class="alertbox"><span class="fieldlbl">🔔 Υπενθύμιση</span><div class="row2">${one(1)}${one(2)}</div><p class="kbd al-hint">${forTask?"Μετράει από την προθεσμία, στις 14:00. Χωρίς προθεσμία, από το τέλος του χρονικού πλαισίου.":"Στα ολοήμερα, «Τη στιγμή του event» σημαίνει 14:00 της ημέρας. Με «Δική μου» διαλέγεις εσύ μέρα και ώρα."}</p></div>`;
 }
+function iconField(cur){return `<div class="icfield"><span class="fieldlbl">Σηματάκι</span><button type="button" class="cicon" id="fIcBtn" aria-expanded="false" title="Διάλεξε σηματάκι">${svgI(cur,18)||"·"}</button><span class="kbd" id="fIcLbl">${cur&&ICONS[cur]?esc(ICONS[cur][0]):"Από το ημερολόγιο"}</span><input type="hidden" id="fIcon" value="${esc(cur||"")}"><div id="fIcBox" class="palbox" hidden>${iconGrid(cur,"data-fic")}<button type="button" class="btn" data-fic="" style="margin-top:6px">↺ Από το ημερολόγιο</button></div></div>`}
+function wireIcon(){const b=$("fIcBtn");if(!b)return;b.onclick=()=>{const x=$("fIcBox");x.hidden=!x.hidden;b.setAttribute("aria-expanded",!x.hidden)};
+  $("fIcBox").onclick=e=>{const t=e.target.closest("[data-fic]");if(!t)return;const k=t.dataset.fic;$("fIcon").value=k;b.innerHTML=svgI(k,18)||"·";$("fIcLbl").textContent=k?ICONS[k][0]:"Από το ημερολόγιο";$("fIcBox").querySelectorAll(".icb").forEach(x=>x.classList.toggle("on",x.dataset.fic===k));$("fIcBox").hidden=true}}
 function wireAlerts(){for(const n of[1,2]){const sel=$("fA"+n);if(sel)sel.onchange=()=>{$("fA"+n+"c").hidden=sel.value!=="-2"}}}
 const readAlerts=()=>({alert1:+$("fA1").value,a1d:Math.max(0,Math.min(60,+$("fA1d").value||0)),a1t:$("fA1th").value+":"+$("fA1tm").value,alert2:+$("fA2").value,a2d:Math.max(0,Math.min(60,+$("fA2d").value||0)),a2t:$("fA2th").value+":"+$("fA2tm").value});
 const mapLinks=(addr,lat,lon)=>{
@@ -804,6 +900,7 @@ function openEdit(id,occ,preset){
       ${id?`<div class="donebar"><button type="button" class="btn ${isDone({...ev,occ})?"done-on":""}" id="fDone">${isDone({...ev,occ})?"✓ Ολοκληρώθηκε · αναίρεση":"✓ Σήμανση ως ολοκληρωμένο"}</button><button type="button" class="btn imp ${isImp({...ev,occ})?"imp-on":""}" id="fImp">${ev.imp&&isSeries(ev)?"❗ Σημαντικό (όλη η σειρά) · αναίρεση":isImp({...ev,occ})?"❗ Σημαντικό · αναίρεση":"❗ Σημαντικό"}</button><span class="kbd">${isSeries(ev)?"Το «Ολοκληρώθηκε» ισχύει μόνο για αυτή τη φορά. ":""}Μένει στο ημερολόγιό του, αλλάζει μόνο το χρώμα.</span></div>`:""}
       <label>Τίτλος<input id="fTitle" required maxlength="120" value="${esc(ev.title)}" placeholder="π.χ. Εφημερία, ιατρείο, μάθημα"></label>
       <div><span class="fieldlbl">Ημερολόγιο</span>${catPicker(ev.cat)}</div>
+      ${iconField(ev.icon||"")}
       <div class="row2">${dateField("fDate","Ημερομηνία",shownDate)}${dateField("fEndDate","Έως (για πολλές μέρες)",shownEnd)}</div>
       <label class="chk"><input type="checkbox" id="fAllDay" ${ev.start?"":"checked"}> Ολοήμερο</label>
       <div class="row2" id="timeRow" ${ev.start?"":"hidden"}>${timeField("fStart","Έναρξη",ev.start)}${timeField("fEnd","Λήξη",ev.end)}</div>
@@ -823,7 +920,7 @@ function openEdit(id,occ,preset){
   const f=$("f");let lat=ev.lat??null,lon=ev.lon??null;
   if(!id&&!preset)setTimeout(()=>$("fTitle").focus(),40);
   wireDate("fDate",v=>{$("dlgS").textContent=fmtLong(v);const r=$("fRep").value;$("fRep").innerHTML=repeatOptions(r,v)});
-  wireDate("fEndDate");wireDate("fUntil");wireAlerts();
+  wireDate("fEndDate");wireDate("fUntil");wireAlerts();wireIcon();
   $("fAllDay").onchange=e=>{$("timeRow").hidden=e.target.checked;if(!e.target.checked&&!readTime("fStart")){setTime("fStart","09:00");setTime("fEnd",fromMin(9*60+DUR))}};
   $("fStart_h").addEventListener("change",()=>{if($("fStart_h").value&&!$("fStart_m").value)$("fStart_m").value="00";const s=readTime("fStart"),e=readTime("fEnd");if(s&&(!e||e<=s))setTime("fEnd",fromMin(Math.min(toMin(s)+DUR,1435)))});
   $("fEnd_h").addEventListener("change",()=>{if($("fEnd_h").value&&!$("fEnd_m").value)$("fEnd_m").value="00"});
@@ -861,7 +958,7 @@ function openEdit(id,occ,preset){
     const hv=(f.querySelector('input[name="hex"]:checked')||{}).value||"",rep=$("fRep").value,allDay=$("fAllDay").checked;
     return{title:$("fTitle").value.trim(),date:readDate("fDate"),endDate:readDate("fEndDate"),start:allDay?"":readTime("fStart"),end:allDay?"":readTime("fEnd"),
       note:$("fNote").value.trim(),location:$("fLoc").value.trim(),address:$("fAddr").value.trim(),lat,lon,url:$("fUrl").value.trim(),
-      ...readAlerts(),
+      ...readAlerts(),icon:$("fIcon").value,
       cat:(f.querySelector('input[name="cat"]:checked')||{}).value||"",hex:hv==="custom"?$("hxCustom").value:hv,
       repeat:rep,until:rep==="none"?"":readDate("fUntil"),updated:Date.now()};
   };
@@ -912,11 +1009,11 @@ function openEdit(id,occ,preset){
 function openCats(){
   const hiddenDone=cats.filter(c=>c.id==="c-done");let list=UC().map(c=>({...c,icon:catIcon(c),grp:grpOf(c)})),openPal=-1,openIc=-1;
   const draw=()=>{
-    $("catList").innerHTML=list.map((c,i)=>`<div class="catrow"><input type="checkbox" data-s="${i}" ${c.show!==false?"checked":""} aria-label="Εμφάνιση ${esc(c.name)}"><button type="button" class="cswatch" data-open="${i}" style="--c:${esc(c.color)}" aria-label="Αλλαγή χρώματος για ${esc(c.name)}" aria-expanded="${openPal===i}"></button><button type="button" class="cicon" data-oic="${i}" style="--c:${esc(c.color)}" aria-label="Εικονίδιο για ${esc(c.name)}" aria-expanded="${openIc===i}">${svgI(c.icon,18)||"·"}</button><input type="text" value="${esc(c.name)}" data-n="${i}" maxlength="40" aria-label="Όνομα ημερολογίου"><button type="button" class="cgrp ${c.grp}" data-grp="${i}" title="Σετ: πάτα για αλλαγή" aria-label="Σετ ${c.grp==="h"?"Νοσοκομείο":"Προσωπικά"}"><span class="l">${c.grp==="h"?"Νοσοκ.":"Προσ."}</span><span class="s">${c.grp==="h"?"Ν":"Π"}</span></button><button type="button" class="btn icon" data-del="${i}" aria-label="Διαγραφή ${esc(c.name)}">×</button></div>${openPal===i?`<div class="palbox"><div class="colors grid">${PALETTE.map((p,j)=>`<button type="button" class="sw2${p===c.color?" on":""}" data-pc="${p}" style="--c:${p}" title="${colorName(j)}" aria-label="${colorName(j)}"></button>`).join("")}</div><label class="chk" style="margin-top:8px">Δικό μου χρώμα: <input type="color" data-i="${i}" value="${esc(c.color)}" aria-label="Δικό μου χρώμα για ${esc(c.name)}"></label></div>`:""}${openIc===i?`<div class="palbox"><div class="icgrid">${Object.keys(ICONS).map(k=>`<button type="button" class="icb${k===c.icon?" on":""}" data-pic="${k}" title="${esc(ICONS[k][0])}" aria-label="${esc(ICONS[k][0])}">${svgI(k,20)}</button>`).join("")}<button type="button" class="icb${!c.icon?" on":""}" data-pic="" title="Χωρίς εικονίδιο" aria-label="Χωρίς εικονίδιο">∅</button></div></div>`:""}`).join("");
+    $("catList").innerHTML=list.map((c,i)=>`<div class="catrow"><input type="checkbox" data-s="${i}" ${c.show!==false?"checked":""} aria-label="Εμφάνιση ${esc(c.name)}"><button type="button" class="cswatch" data-open="${i}" style="--c:${esc(c.color)}" aria-label="Αλλαγή χρώματος για ${esc(c.name)}" aria-expanded="${openPal===i}"></button><button type="button" class="cicon" data-oic="${i}" style="--c:${esc(c.color)}" aria-label="Εικονίδιο για ${esc(c.name)}" aria-expanded="${openIc===i}">${svgI(c.icon,18)||"·"}</button><input type="text" value="${esc(c.name)}" data-n="${i}" maxlength="40" aria-label="Όνομα ημερολογίου"><button type="button" class="cgrp ${c.grp}" data-grp="${i}" title="Σετ: πάτα για αλλαγή" aria-label="Σετ ${c.grp==="h"?"Νοσοκομείο":"Προσωπικά"}"><span class="l">${c.grp==="h"?"Νοσοκ.":"Προσ."}</span><span class="s">${c.grp==="h"?"Ν":"Π"}</span></button><button type="button" class="btn icon" data-del="${i}" aria-label="Διαγραφή ${esc(c.name)}">×</button></div>${openPal===i?`<div class="palbox"><div class="colors grid">${PALETTE.map((p,j)=>`<button type="button" class="sw2${p===c.color?" on":""}" data-pc="${p}" style="--c:${p}" title="${colorName(j)}" aria-label="${colorName(j)}"></button>`).join("")}</div><label class="chk" style="margin-top:8px">Δικό μου χρώμα: <input type="color" data-i="${i}" value="${esc(c.color)}" aria-label="Δικό μου χρώμα για ${esc(c.name)}"></label></div>`:""}${openIc===i?`<div class="palbox">${iconGrid(c.icon,"data-pic")}<button type="button" class="btn" data-pic="" style="margin-top:6px">∅ Χωρίς εικονίδιο</button></div>`:""}`).join("");
   };
   dlg("Ημερολόγια και χρώματα","Το κουτάκι εμφανίζει ή κρύβει το ημερολόγιο σε όλες τις συσκευές σου. Πάτα το χρώμα ή το εικονίδιο για να τα αλλάξεις, και το «Νοσοκ./Προσ.» για το σετ στο οποίο ανήκει.",`
     <div class="catlist" id="catList"></div>
-    <div class="actions" style="justify-content:flex-start"><button type="button" class="btn" id="catAdd">+ Νέο ημερολόγιο</button></div>
+    <div class="actions" style="justify-content:flex-start"><button type="button" class="btn" id="catAdd">+ Νέο ημερολόγιο</button><button type="button" class="btn" id="catPreset" title="Βάζει προτεινόμενα χρώματα. Τίποτα δεν αποθηκεύεται πριν πατήσεις Αποθήκευση.">🎨 Προτεινόμενα χρώματα</button></div>
     <div id="catConf"></div>
     <details class="more-fields" style="margin-top:10px"><summary>Μεταφορά όλων των events από ένα ημερολόγιο σε άλλο</summary>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><select id="mvFrom">${cats.map(c=>`<option value="${esc(c.id)}">${esc(c.name)} (${Object.values(events).filter(e=>e.cat===c.id).length})</option>`).join("")}</select><span>→</span><select id="mvTo">${cats.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("")}</select><button type="button" class="btn" id="mvGo">Μεταφορά</button></div></details>
@@ -938,6 +1035,8 @@ function openCats(){
   });
   $("mvGo").onclick=()=>{const f=$("mvFrom").value,t=$("mvTo").value;if(f===t)return;const ids=Object.entries(events).filter(([,e])=>e.cat===f).map(([id])=>id);if(!ids.length){toast("Δεν υπάρχουν events σε αυτό το ημερολόγιο");return}
     const bak=ids.map(id=>[id,{...events[id]}]);ids.forEach(id=>saveEvent(id,{...events[id],cat:t}));close();toast(`Μεταφέρθηκαν ${ids.length} events`,()=>bak.forEach(([id,e])=>saveEvent(id,e)))};
+  $("catPreset").onclick=()=>{const P=[[/εφημ/,"#374151"],[/ιατρ/,"#2563eb"],[/ηεγ|eeg/,"#6d4ee0"],[/μάθημ|μαθημ|ειδικευ/,"#0891b2"],[/επίσκ|επισκ/,"#e8590c"],[/συνέδρ|συνεδρ|διάλεξ/,"#b45309"],[/συνάντ|συναντ/,"#0f8b7d"],[/άδει|αδει/,"#8a5a2b"],[/planned|προγραμμ/,"#c0247a"],[/προσωπ/,"#a23ad6"],[/γενέθ|γενεθ|επέτ|birthday/,"#e46a9a"],[/διάβ|διαβ/,"#4d7c0f"],[/άλλο|αλλο/,"#9aa1ab"]];
+    let n=0;list.forEach(c=>{const nm=(c.name||"").toLowerCase();const m=P.find(([r])=>r.test(nm));if(m){c.color=m[1];n++}});openPal=-1;openIc=-1;draw();toast(n?`Άλλαξαν ${n} χρώματα. Δες τα και πάτα Αποθήκευση (ή Άκυρο).`:"Δεν βρέθηκαν ημερολόγια με γνωστά ονόματα")};
   $("catAdd").onclick=()=>{const used=new Set(list.map(c=>c.color));list.push({id:newId("c-"),name:"Νέο ημερολόγιο",color:PALETTE.filter((c,j)=>j%5===2).find(c=>!used.has(c))||PALETTE[(list.length*5+2)%PALETTE.length],show:true,icon:"dot"});openPal=list.length-1;openIc=-1;draw();
     const ins=$("catList").querySelectorAll('input[type=text]');const last=ins[ins.length-1];last.focus();last.select()};
   $("catSave").onclick=()=>{saveCats([...list.map(c=>({...c,name:c.name.trim()||"Χωρίς όνομα"})),...hiddenDone]);close();toast("Τα ημερολόγια αποθηκεύτηκαν")};
