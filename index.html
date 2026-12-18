@@ -69,8 +69,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sync.off{color:var(--warn)}
 #chipsToggle{position:relative}
 .badge-n{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;border-radius:8px;background:var(--accent);color:#fff;font-size:.62rem;display:grid;place-items:center;padding:0 3px}
-.tcol.today{background:color-mix(in srgb,var(--today) 5%,var(--surface))}
-.tcol.green.today{background:color-mix(in srgb,var(--today) 6%,color-mix(in srgb,var(--green) 70%,var(--surface)))}
+.tcol.today{background-color:color-mix(in srgb,var(--today) 5%,var(--surface))}.tl.n1 .tcol.today:not(.green){background-color:transparent}
+.tcol.green.today{background-color:color-mix(in srgb,var(--today) 6%,color-mix(in srgb,var(--green) 70%,var(--surface)))}
 .sync i{width:8px;height:8px;border-radius:50%;background:var(--green-strong)}
 .sync.off i{background:var(--warn)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -228,7 +228,6 @@ button{font:inherit;color:inherit;cursor:pointer}
   .cell{min-height:64px;padding:3px;gap:2px}
   .cell .num{width:22px;height:22px;font-size:.8rem}
   .cell .hname,.cell .badge{display:none}
-  .cell .ev{font-size:0;padding:0;height:5px;border-left:0;background:var(--c);border-radius:3px}
   .more{font-size:.62rem}
   .mhead h2{font-size:1.45rem}
   .aday{grid-template-columns:70px minmax(0,1fr)}
@@ -310,6 +309,111 @@ details.more-fields > div{display:grid;gap:12px}
   .tl-scroll{overflow:visible}.tl{min-width:0!important}
   .cell,.mini,.tl-wrap,.agenda{break-inside:avoid}
 }
+
+/* ===== v8: refined look ===== */
+.month,.tl-wrap,.agenda,.panel,.mini,.dpanel{border-color:var(--line2);border-radius:16px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 6px 20px rgba(16,24,40,.05)}
+.month{background:var(--line2)}
+.ic{flex:none;vertical-align:-2px;margin-right:4px;opacity:.85}
+.chip .ic{margin-right:0}
+.ev{border-radius:6px;background:color-mix(in srgb,var(--c) 10%,var(--surface));color:color-mix(in srgb,var(--c) 45%,var(--ink))}
+.ev b{color:var(--ink)}
+.tev{border-radius:9px;padding:3px 7px;background:color-mix(in srgb,var(--c) 15%,var(--surface));color:color-mix(in srgb,var(--c) 40%,var(--ink));box-shadow:0 0 0 1.5px var(--surface);transition:transform .12s ease,box-shadow .12s ease}
+.tev:hover{transform:translateY(-1px);box-shadow:0 0 0 1.5px var(--surface),0 4px 12px rgba(16,24,40,.12)}
+.tev small{color:color-mix(in srgb,var(--c) 25%,var(--muted))}
+.mhead h2 .yr{color:var(--muted);font-weight:500}
+.mmodes{margin-left:auto;display:inline-flex;background:var(--line2);border-radius:999px;padding:3px;gap:2px}
+.mmodes button{border:0;background:none;border-radius:999px;padding:5px 11px;font-size:.8rem;color:var(--muted);display:inline-flex;align-items:center;gap:6px;font-weight:500}
+.mmodes button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(16,24,40,.12)}
+.cell{transition:background .12s}
+.cell .num{transition:background .12s,color .12s}
+/* compact & list: coloured bars under the date */
+.m-compact .cell,.m-list .cell,.m-stacked .cell{align-items:center;text-align:center}
+.m-compact .cell .top,.m-list .cell .top,.m-stacked .cell .top{justify-content:center}
+.m-compact .cell{min-height:86px}
+.m-list .cell{min-height:64px}
+.bars{display:flex;gap:2px;width:70%;max-width:90px;height:6px;margin-top:4px}
+.bars i{flex:1;background:var(--c);border-radius:3px;min-width:4px}
+.m-list .cell.sel .num{background:var(--ink);color:var(--surface)}
+.m-list .cell.today.sel .num{background:var(--today);color:#fff}
+.m-list .cell.sel{background:var(--accent-soft)}
+.m-list .cell.green.sel{background:color-mix(in srgb,var(--accent-soft) 60%,var(--green))}
+/* stacked */
+.m-stacked .cell{min-height:96px}
+.stack{display:flex;flex-direction:column;gap:3px;width:100%;padding:2px 4px}
+.stack i{display:block;height:8px;border-radius:4px;background:var(--c)}
+.stack i.sp{border-radius:0}.stack i.sp:not(.cont){border-radius:4px 0 0 4px;margin-right:-5px}.stack i.cont{margin-left:-5px;margin-right:-5px}
+/* day panel under the month (List mode) */
+.dpanel{background:var(--surface);border:1px solid var(--line2);margin-top:14px;padding:14px 16px 12px}
+.dpanel header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}
+.dpanel .rel{font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--today);font-weight:700}
+.dpanel h3{margin:0;font-family:var(--font-display);font-weight:600;font-size:1.35rem}
+.dpa{display:flex;gap:6px}
+.dpa .btn.icon{font-size:1.3rem;background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.dp-hol{display:inline-block;background:var(--green);color:var(--green-strong);font-weight:600;font-size:.82rem;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+.dp-evs{display:grid;gap:2px}
+.dp-ev{display:grid;grid-template-columns:50px 4px minmax(0,1fr);gap:10px;align-items:stretch;text-align:left;border:0;background:none;padding:8px 6px;border-radius:12px;width:100%}
+.dp-ev:hover{background:color-mix(in srgb,var(--c) 8%,var(--surface))}
+.dp-ev .tm{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums;line-height:1.25}
+.dp-ev .tm b{font-weight:600;font-size:.9rem}.dp-ev .tm small{color:var(--muted);font-size:.78rem}
+.dp-ev .bar{background:var(--c);border-radius:3px}
+.dp-ev .tx b{display:block;font-weight:600;font-size:.98rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dp-ev .tx small{display:flex;align-items:center;gap:2px;color:var(--muted);font-size:.8rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.dp-ev .tx small .ic{color:var(--c);opacity:1}
+.dp-empty{color:var(--muted);margin:6px 0 8px}
+.dpanel h4{margin:12px 0 4px;font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.dp-note{margin:0;white-space:pre-wrap;color:var(--ink);background:var(--bg);border-radius:10px;padding:8px 10px;cursor:pointer;font-size:.9rem}
+/* slide when moving between periods */
+#view.in-next{animation:slideN .24s cubic-bezier(.2,.8,.2,1)}
+#view.in-prev{animation:slideP .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes slideN{from{transform:translateX(28px);opacity:.25}to{transform:none;opacity:1}}
+@keyframes slideP{from{transform:translateX(-28px);opacity:.25}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#view.in-next,#view.in-prev{animation:none}.tev{transition:none}}
+/* icon picker */
+.catrow{grid-template-columns:28px 36px 36px minmax(0,1fr) 36px!important}
+.cicon{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--c);display:grid;place-items:center;padding:0}
+.icgrid{display:grid;grid-template-columns:repeat(auto-fill,42px);gap:6px}
+.icb{width:42px;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;padding:0;color:var(--ink)}
+.icb .ic{margin:0}
+.icb.on{box-shadow:0 0 0 2px var(--accent);border-color:var(--accent)}
+@media (max-width:640px){
+  .mhead{margin:10px 0 8px}
+  .mmodes{order:3;margin-left:0;width:100%;justify-content:space-between}
+  .mmodes button{flex:1;justify-content:center;padding:6px 4px;font-size:.74rem}
+  .mmodes button span{display:none}
+  .mmodes button[aria-pressed=true] span{display:inline}
+  .m-compact,.m-list,.m-stacked{gap:0;background:var(--surface)}
+  .m-compact .cell,.m-list .cell,.m-stacked .cell{border-top:1px solid var(--line2);padding:5px 1px}
+  .m-compact .cell{min-height:64px}.m-list .cell{min-height:54px}.m-stacked .cell{min-height:78px}
+  .m-compact .cell .num,.m-list .cell .num,.m-stacked .cell .num{width:30px;height:30px;font-size:.98rem}
+  .bars{width:78%;height:5px}
+  .stack{padding:1px 2px;gap:2px}.stack i{height:6px}
+  .m-details .cell{min-height:80px;padding:3px 2px}
+  .m-details .cell .ev{font-size:.56rem;padding:0 2px;border-left-width:2px;line-height:1.35;border-radius:3px}
+  .m-details .cell .ev .ic,.m-details .cell .ev b{display:none}
+  .m-details .cell .hname{display:block;font-size:.52rem}
+  .dpanel{padding:12px 12px 10px}
+  .dp-ev{grid-template-columns:44px 4px minmax(0,1fr);gap:8px;padding:8px 2px}
+}
+
+@media (max-width:640px){.mhead h2{display:none}.mhead .count{font-size:.8rem}
+  .cell.hol .num{color:var(--green-strong)}.m-details .cell .hname{overflow:hidden;overflow-wrap:anywhere;max-height:2.7em}}
+.m-compact .cell.hol .num,.m-list .cell.hol .num,.m-stacked .cell.hol .num{color:var(--green-strong)}
+.m-list .cell.hol.sel .num,.cell.today .num{color:#fff}
+.m-list .cell.hol.sel:not(.today) .num{background:var(--green-strong)}
+@media (orientation:landscape) and (max-height:520px){
+  .bar-in{padding-block:4px;gap:6px;flex-wrap:nowrap}
+  .title{font-size:.95rem;flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:60px}.title small{display:none}
+  .seg button{padding:4px 8px;font-size:.8rem}
+  .btn{padding:4px 9px}.btn.icon{width:30px;height:30px}#addBtn{padding:0 10px;height:30px}
+  .legend{margin:0!important}.legend>span:not(.chips){display:none}
+  #chipsToggle{display:inline-grid!important}
+  .chips{display:none}.chips.open{display:flex;margin:6px 0}
+  .tl-wrap{margin-top:6px}.tl .hd{padding:3px 6px}.tl .hd .tk{display:none}
+}
+.tev{container-type:inline-size}
+@container (max-width:80px){.tev .ic{display:none}}
+@media (max-width:640px){.tev{padding:2px 3px;border-radius:6px}.tl.n1 .tev{padding:3px 8px}}
+@media (max-width:640px){.tl .ad .ev .ic{display:none}}
 </style>
 </head>
 <body>
@@ -382,6 +486,6 @@ details.more-fields > div{display:grid;gap:12px}
 <div id="modal"></div>
 <div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="toastBtn" hidden>Αναίρεση</button></div>
 
-<script type="module" src="app.js?v=7"></script>
+<script type="module" src="app.js?v=8"></script>
 </body>
 </html>
