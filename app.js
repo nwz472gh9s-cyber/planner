@@ -1101,23 +1101,45 @@ function openImport(){
   $("impFile").onchange=async()=>{
     const f=$("impFile").files[0];if(!f)return;const txt=await f.text();
     const raw=icsParse(txt);const {out,skipped}=icsToEvents(raw.filter(e=>!(e.rid)));
-    const have=new Set(Object.values(events).map(e=>e.uid).filter(Boolean)),haveKey=new Set(Object.values(events).map(e=>`${e.title}|${e.date}|${e.start||""}`));
+    const have=new Set([...Object.values(events),...Object.values(tasks)].map(e=>e.uid).filter(Boolean)),haveKey=new Set(Object.values(events).map(e=>`${e.title}|${e.date}|${e.start||""}`));
     const fresh=out.filter(e=>!(e.uid&&have.has(e.uid))&&!haveKey.has(`${e.title}|${e.date}|${e.start||""}`));
     const T=todayK(),past=fresh.filter(e=>(e.repeat==="none"?(e.endDate||e.date):(e.until||"9999"))<addDays(T,-365)).length;
     $("impRes").innerHTML=`<div class="impsum">Βρέθηκαν <b>${out.length}</b> events στο «${esc(f.name)}».<br>Νέα για εισαγωγή: <b>${fresh.length}</b>${out.length-fresh.length?` · ήδη υπάρχουν: ${out.length-fresh.length}`:""}${skipped.cancel?` · ακυρωμένα (παραλείπονται): ${skipped.cancel}`:""}${skipped.unsup?`<br>${skipped.unsup} επαναλαμβανόμενα με σύνθετο κανόνα μπαίνουν ως μία φορά.`:""}</div>
-    ${fresh.length?`<div class="fgrp"><span class="fieldlbl">Σε ποιο ημερολόγιο να μπουν</span>${catPicker("__none")}</div>
+    ${fresh.length?`<div class="fgrp"><span class="fieldlbl">Να μπουν ως</span><span class="impas"><label class="impr"><input type="radio" name="impAs" value="ev" checked> Events</label><label class="impr"><input type="radio" name="impAs" value="task"> Εργασίες (π.χ. To do, Planned, Διάβασε)</label></span></div>
+    <div id="impTaskOpts" class="impopts" hidden>
+      <div class="fgrp"><span class="fieldlbl">Χρονικό πλαίσιο</span><select id="impWin">${WINS.map(([w,l])=>`<option value="${w}">${l}</option>`).join("")}</select></div>
+      <label class="chk"><input type="checkbox" id="impDue" checked> Η ημερομηνία του iCloud γίνεται προθεσμία (π.χ. Planned)</label>
+      <div class="fgrp"><span class="fieldlbl">Όσα έχουν περασμένη ημερομηνία</span><select id="impPast"><option value="nodue">Μπαίνουν χωρίς προθεσμία, στο χρονικό πλαίσιο</option><option value="skip">Παραλείπονται</option><option value="keep">Μπαίνουν ως εκπρόθεσμα</option></select></div>
+      <label class="chk"><input type="checkbox" id="impMixed"> Όσα έχουν ώρα μπαίνουν ως events (π.χ. για το «Alert»)</label>
+      <p class="kbd">Τα επαναλαμβανόμενα μπαίνουν πάντα ως events, γιατί οι εργασίες δεν επαναλαμβάνονται. Με «Ολοκληρωμένα» μπαίνουν ως ήδη τελειωμένες εργασίες, στη μέρα τους.</p>
+    </div>
+    <div class="fgrp"><span class="fieldlbl">Σε ποιο ημερολόγιο να μπουν</span>${catPicker("__none")}</div>
     <label class="chk"><input type="checkbox" id="impDone"> Σήμανση όλων ως ολοκληρωμένα (π.χ. για το παλιό ημερολόγιο «Done»)</label>
     <label class="chk"><input type="checkbox" id="impImp"> Σήμανση όλων ως σημαντικά ❗ (κόκκινα, π.χ. για το παλιό «Alert»)</label>
+    ${fresh.some(e=>/\*\s*$/.test(e.title||""))?`<label class="chk"><input type="checkbox" id="impStar" checked> Όσα έχουν * στο τέλος του τίτλου γίνονται σημαντικά ❗ (το * αφαιρείται)</label>`:""}
     ${past?`<label class="chk"><input type="checkbox" id="impOld"> Να μπουν και τα ${past} παλιά (πάνω από 1 χρόνο πριν)</label>`:""}
-    <div class="actions"><button type="button" class="btn primary" id="impGo">Εισαγωγή ${fresh.length} events</button></div>`:""}`;
+    <div class="actions"><button type="button" class="btn primary" id="impGo">Εισαγωγή ${fresh.length}</button></div>`:""}`;
     if(!fresh.length)return;
+    M.querySelectorAll("input[name=impAs]").forEach(r=>r.onchange=()=>{$("impTaskOpts").hidden=M.querySelector("input[name=impAs]:checked").value!=="task"});
     $("impGo").onclick=async()=>{
       const ck=M.querySelector('input[name=cat]:checked');if(!ck){toast("Διάλεξε πρώτα σε ποιο ημερολόγιο να μπουν");return}
       const cat=ck.value||"",mkDone=$("impDone").checked,mkImp=$("impImp").checked;const old=$("impOld")?$("impOld").checked:true;
+      const asTask=M.querySelector("input[name=impAs]:checked").value==="task",star=$("impStar")&&$("impStar").checked;
       const list=fresh.filter(e=>old||(e.repeat==="none"?(e.endDate||e.date):(e.until||"9999"))>=addDays(T,-365));
-      $("impGo").disabled=true;let n=0;const ids=[];
-      for(const e of list){const id=newId("e");ids.push(id);put("events",id,{...e,cat,...(mkDone?{done:true}:{}),...(mkImp?{imp:true}:{}),created:Date.now()},events);n++;if(n%40===0){$("impGo").textContent=`Αποθήκευση… ${n}/${list.length}`;await new Promise(r=>setTimeout(r,250))}}
-      close();toast(`Μπήκαν ${n} events`,()=>{ids.forEach(id=>del("events",id,events));toast("Η εισαγωγή αναιρέθηκε")});
+      $("impGo").disabled=true;let n=0,nt=0,ns=0;const ids=[],tids=[];
+      const win=asTask?$("impWin").value:"",useDue=asTask&&$("impDue").checked,pastMode=asTask?$("impPast").value:"",mixed=asTask&&$("impMixed").checked;
+      for(const e0 of list){
+        const e={...e0};let imp=mkImp;if(star&&/\*\s*$/.test(e.title||"")){e.title=e.title.replace(/\s*\*+\s*$/,"");imp=true}
+        const toTask=asTask&&e.repeat==="none"&&!(mixed&&e.start);
+        if(toTask){
+          const d=e.date||"";const t={title:e.title||"(χωρίς τίτλο)",win,cat,note:e.note||"",done:!!mkDone,doneDate:mkDone?(d||T):"",created:Date.now(),...(e.uid?{uid:e.uid}:{}),...(imp?{imp:true}:{})};
+          if(!mkDone&&d&&useDue){if(d>=T||pastMode==="keep")t.due=d;else if(pastMode==="skip"){ns++;continue}}
+          else if(!mkDone&&d&&d<T&&pastMode==="skip"){ns++;continue}
+          const id=newId("t");tids.push(id);put("tasks",id,t,tasks);nt++;
+        }else{const id=newId("e");ids.push(id);put("events",id,{...e,cat,...(mkDone?{done:true}:{}),...(imp?{imp:true}:{}),created:Date.now()},events);n++}
+        if((n+nt)%40===0){$("impGo").textContent=`Αποθήκευση… ${n+nt}/${list.length}`;await new Promise(r=>setTimeout(r,250))}
+      }
+      close();toast(`Μπήκαν ${[nt?nt+" εργασίες":"",n?n+" events":""].filter(Boolean).join(" και ")||"0"}${ns?` · παραλείφθηκαν ${ns} περασμένα`:""}`,()=>{ids.forEach(id=>del("events",id,events));tids.forEach(id=>del("tasks",id,tasks));toast("Η εισαγωγή αναιρέθηκε")});
     };
   };
 }
