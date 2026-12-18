@@ -1,6 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, EmailAuthProvider, reauthenticateWithCredential, updatePassword } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, setDoc, deleteDoc, onSnapshot, getDocs, query, where, Timestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import { getMessaging, getToken, deleteToken, isSupported } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-messaging.js";
 
 /* =====================================================================
    Planner — app logic
@@ -19,13 +20,14 @@ const firebaseConfig = {
   messagingSenderId: "708575693106",
   appId: "1:708575693106:web:6ba8fc7245a6dfe378ef2b"
 };
+const VAPID = "BKaztnS15MCqrS_OZ3B_jhul4TO4Jh2Kgvx-xqk7P2S_PVEQuJu4WiB3X1vtI2_yWnCaTVhosZbjzwjZ4ivXA4Y"; // public Web Push key
 const fb = initializeApp(firebaseConfig);
 const auth = getAuth(fb);
 let fs;
 try { fs = initializeFirestore(fb, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); }
 catch (e) { fs = initializeFirestore(fb, {}); }
 let swReg = null;
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").then(r => swReg = r).catch(() => {});
+const swReady = ("serviceWorker" in navigator) ? navigator.serviceWorker.register("./sw.js").then(r => (swReg = r, navigator.serviceWorker.ready)).catch(() => null) : Promise.resolve(null);
 
 /* ---------- Constants ---------- */
 const MONTHS=["Ιανουάριος","Φεβρουάριος","Μάρτιος","Απρίλιος","Μάιος","Ιούνιος","Ιούλιος","Αύγουστος","Σεπτέμβριος","Οκτώβριος","Νοέμβριος","Δεκέμβριος"];
@@ -199,7 +201,7 @@ onAuthStateChanged(auth,user=>{
   const sub=(name,fn)=>unsubs.push(onSnapshot(collection(fs,"users",uid,name),{includeMetadataChanges:true},snap=>{
     const next={};snap.forEach(d=>{next[d.id]=d.data()});fn(next);setSync(snap.metadata.hasPendingWrites);scheduleRender();
   },err=>toast("Πρόβλημα με τα δεδομένα: "+err.code)));
-  sub("events",v=>{events={};for(const[k,x]of Object.entries(v))if(x&&x.date)events[k]=x;scheduleAlerts()});
+  sub("events",v=>{events={};for(const[k,x]of Object.entries(v))if(x&&x.date)events[k]=x;scheduleAlerts();queueAlertSync()});
   sub("tasks",v=>{tasks=v});
   sub("notes",v=>{notes=v});
   unsubs.push(onSnapshot(doc(fs,"users",uid,"meta","categories"),snap=>{
@@ -653,7 +655,7 @@ function openPass(){
 let alertTimers=[];
 function scheduleAlerts(){
   alertTimers.forEach(clearTimeout);alertTimers=[];
-  if(!("Notification" in window)||Notification.permission!=="granted")return;
+  if(!("Notification" in window)||Notification.permission!=="granted"||pushOn())return;
   const now=Date.now(),T=todayK(),E=byDate(T,addDays(T,8)),seen=new Set();
   for(const list of Object.values(E))for(const e of list){
     if(e.i!==0)continue;const sig=e.id+e.occ;if(seen.has(sig))continue;seen.add(sig);
@@ -665,15 +667,74 @@ function notify(e){
   const body=[e.start?`${e.start}${e.end?"–"+e.end:""}`:"Ολοήμερο",e.location].filter(Boolean).join(" · ");
   try{if(swReg&&swReg.showNotification)swReg.showNotification(e.title,{body,icon:"icon-192.png",tag:e.id+e.occ});else new Notification(e.title,{body,icon:"icon-192.png"})}catch(err){}
 }
+/* ---------- Push notifications (sent by the Cloudflare worker even when the app is closed) ---------- */
+const pushOn=()=>{try{return localStorage.getItem("planner-push")==="1"}catch(e){return false}};
+const setPushFlag=v=>{try{v?localStorage.setItem("planner-push","1"):localStorage.removeItem("planner-push")}catch(e){}};
+async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,32)}
+const deviceName=()=>{const u=navigator.userAgent;return /iPhone/.test(u)?"iPhone":/iPad/.test(u)?"iPad":/Android/.test(u)?"Android":/Windows/.test(u)?"Windows":/Mac/.test(u)?"Mac":"Συσκευή"};
+async function enablePush(){
+  if(!("Notification" in window))throw new Error("unsupported");
+  if(!(await isSupported()))throw new Error("unsupported");
+  const p=await Notification.requestPermission();if(p!=="granted")throw new Error("denied");
+  const reg=await swReady;if(!reg)throw new Error("no-sw");
+  const token=await getToken(getMessaging(fb),{vapidKey:VAPID,serviceWorkerRegistration:reg});
+  if(!token)throw new Error("no-token");
+  const id=await sha(token);
+  await setDoc(doc(fs,"users",uid,"devices",id),{token,name:deviceName(),ua:navigator.userAgent.slice(0,200),created:Date.now()});
+  try{localStorage.setItem("planner-push-id",id)}catch(e){}
+  setPushFlag(true);scheduleAlerts();queueAlertSync(true);
+}
+async function disablePush(){
+  try{const id=localStorage.getItem("planner-push-id");if(id)await deleteDoc(doc(fs,"users",uid,"devices",id))}catch(e){}
+  try{await deleteToken(getMessaging(fb))}catch(e){}
+  setPushFlag(false);scheduleAlerts();
+}
+// Keep users' due reminders in the top-level "alerts" collection, one document per reminder,
+// for the next 60 days. Every device computes the same ids, so this is safe to run anywhere.
+let alertSyncT=null;
+function queueAlertSync(now){clearTimeout(alertSyncT);alertSyncT=setTimeout(syncAlerts,now?100:4000)}
+async function syncAlerts(){
+  if(!uid||!navigator.onLine)return;
+  const T=todayK(),E=byDateAll(T,addDays(T,60)),want={},nowMs=Date.now();
+  for(const e of E){
+    const base=parse(e.occ);if(e.start){const[h,m]=e.start.split(":");base.setHours(+h,+m)}else base.setHours(9,0);
+    for(const a of [e.alert1,e.alert2]){
+      if(a==null||a<0)continue;const at=base.getTime()-a*60000;if(at<nowMs-60000)continue;
+      const id=`${uid}_${e.id}_${e.occ}_${a}`.replace(/[^A-Za-z0-9_-]/g,"");
+      const when=e.start?`${e.start}${e.end?"–"+e.end:""}`:"Ολοήμερο";
+      const day=e.occ===todayK()?"Σήμερα":fmtShort(e.occ);
+      want[id]={uid,at:Timestamp.fromMillis(at),title:e.title,body:[`${day} · ${when}`,e.location].filter(Boolean).join(" · "),tag:`${e.id}_${e.occ}`};
+    }
+  }
+  try{
+    const have={};(await getDocs(query(collection(fs,"alerts"),where("uid","==",uid)))).forEach(d=>{have[d.id]=d.data()});
+    for(const id of Object.keys(have))if(!want[id])await deleteDoc(doc(fs,"alerts",id));
+    for(const[id,v]of Object.entries(want)){const h=have[id];if(h&&h.title===v.title&&h.body===v.body&&h.at&&h.at.toMillis()===v.at.toMillis())continue;await setDoc(doc(fs,"alerts",id),v)}
+  }catch(err){console.warn("alert sync",err)}
+}
+// every occurrence (all calendars, hidden ones too: hiding a calendar does not silence it), once per occurrence
+function byDateAll(from,to){
+  const out=[];
+  for(const[id,ev]of Object.entries(events))for(const s of occurrences(ev,from,to))out.push({id,occ:s,...ev});
+  return out;
+}
 function openNotif(){
-  const supported="Notification" in window,perm=supported?Notification.permission:"unsupported";
+  const supported="Notification" in window,perm=supported?Notification.permission:"unsupported",on=pushOn()&&perm==="granted";
+  const ios=/iPhone|iPad/.test(navigator.userAgent),standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
   dlg("Ειδοποιήσεις","",`
-    <p>Οι ειδοποιήσεις που ορίζεις σε κάθε event εμφανίζονται <b>όσο το planner είναι ανοιχτό</b> σε κάποια συσκευή (π.χ. ανοιχτό σε καρτέλα στον υπολογιστή του ιατρείου). Επίσης μπαίνουν στο αρχείο .ics όταν κάνεις εξαγωγή, ώστε το Apple Calendar να τις κρατήσει.</p>
-    <p>Για ειδοποιήσεις με κλειστή την εφαρμογή χρειάζεται ένα επιπλέον κομμάτι στο Firebase, που θα στήσουμε σε επόμενο βήμα.</p>
-    <div id="nMsg">${!supported?'<div class="msg">Αυτός ο browser δεν υποστηρίζει ειδοποιήσεις. Στο iPhone δουλεύουν μόνο όταν το planner ανοίγει από το εικονίδιο της αρχικής οθόνης.</div>':perm==="granted"?'<div class="msg ok">Οι ειδοποιήσεις είναι ενεργές σε αυτή τη συσκευή.</div>':perm==="denied"?'<div class="msg">Τις έχεις μπλοκάρει για αυτή τη σελίδα. Άλλαξέ το από τις ρυθμίσεις του browser.</div>':""}</div>
-    <div class="actions"><button type="button" class="btn" data-close>Κλείσιμο</button>${supported&&perm==="default"?'<button type="button" class="btn primary" id="nOn">Ενεργοποίηση σε αυτή τη συσκευή</button>':""}${perm==="granted"?'<button type="button" class="btn" id="nTest">Δοκιμαστική ειδοποίηση</button>':""}</div>`);
-  $("nOn")&&($("nOn").onclick=async()=>{const p=await Notification.requestPermission();scheduleAlerts();openNotif();if(p==="granted")toast("Ενεργοποιήθηκαν")});
-  $("nTest")&&($("nTest").onclick=()=>notify({title:"Δοκιμή ειδοποίησης",start:fromMin(nowDate().getHours()*60+nowDate().getMinutes()),location:"Planner",id:"t",occ:"t"}));
+    <p>Οι ειδοποιήσεις που ορίζεις σε κάθε event έρχονται <b>και με κλειστή την εφαρμογή</b>, σε κάθε συσκευή όπου τις ενεργοποιήσεις εδώ. Ενεργοποίησέ τις μία φορά σε κάθε συσκευή (iPhone, PC, λάπτοπ).</p>
+    ${ios&&!standalone?'<div class="msg">Στο iPhone οι ειδοποιήσεις δουλεύουν μόνο όταν το planner ανοίγει από το εικονίδιο της αρχικής οθόνης. Άνοιξέ το από εκεί και έλα ξανά εδώ.</div>':""}
+    <div id="nMsg">${!supported?'<div class="msg">Αυτός ο browser δεν υποστηρίζει ειδοποιήσεις.</div>':on?'<div class="msg ok">Οι ειδοποιήσεις είναι ενεργές σε αυτή τη συσκευή.</div>':perm==="denied"?'<div class="msg">Τις έχεις μπλοκάρει για αυτή τη σελίδα. Άλλαξέ το από τις ρυθμίσεις του browser ή του iPhone (Ρυθμίσεις → Γνωστοποιήσεις → Planner).</div>':""}</div>
+    <div class="actions"><button type="button" class="btn" data-close>Κλείσιμο</button>${supported&&!on&&perm!=="denied"?'<button type="button" class="btn primary" id="nOn">Ενεργοποίηση σε αυτή τη συσκευή</button>':""}${on?'<button type="button" class="btn" id="nOff">Απενεργοποίηση εδώ</button><button type="button" class="btn primary" id="nTest">Δοκιμή σε 1 λεπτό</button>':""}</div>`);
+  $("nOn")&&($("nOn").onclick=async()=>{$("nOn").disabled=true;showMsg($("nMsg"),"Ενεργοποίηση…","info");
+    try{await enablePush();openNotif();toast("Οι ειδοποιήσεις ενεργοποιήθηκαν σε αυτή τη συσκευή")}
+    catch(err){const m={unsupported:"Αυτή η συσκευή ή ο browser δεν υποστηρίζει ειδοποιήσεις.",denied:"Δεν δόθηκε άδεια για ειδοποιήσεις."}[err.message]||("Δεν ενεργοποιήθηκαν: "+(err.code||err.message));showMsg($("nMsg"),m);$("nOn").disabled=false}});
+  $("nOff")&&($("nOff").onclick=async()=>{await disablePush();openNotif();toast("Απενεργοποιήθηκαν σε αυτή τη συσκευή")});
+  $("nTest")&&($("nTest").onclick=async()=>{
+    const at=Date.now()+60000,id=`${uid}_test_${at}`;
+    await setDoc(doc(fs,"alerts",id),{uid,at:Timestamp.fromMillis(at),title:"Δοκιμή ειδοποίησης",body:"Αν τη βλέπεις, όλα δουλεύουν.",tag:"test"});
+    close();toast("Η δοκιμή θα έρθει σε 1–2 λεπτά. Μπορείς να κλείσεις την εφαρμογή.");
+  });
 }
 
 /* ---------- Export .ics ---------- */

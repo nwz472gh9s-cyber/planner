@@ -1,7 +1,7 @@
 // Planner service worker: keeps the app itself available offline.
 // Events are kept offline by Firestore's own local cache, not here.
-const CACHE = "planner-v5";
-const SHELL = ["./", "./index.html", "./app.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
+const CACHE = "planner-v6";
+const SHELL = ["./", "./index.html", "./app.js?v=6", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 const CACHEABLE_HOSTS = ["www.gstatic.com", "fonts.googleapis.com", "fonts.gstatic.com"];
 
 self.addEventListener("install", e => {
@@ -40,4 +40,21 @@ self.addEventListener("fetch", e => {
       return cached || fresh;
     })
   );
+});
+
+// Reminders pushed by the Cloudflare worker through Firebase Cloud Messaging.
+self.addEventListener("push", e => {
+  let p = {};
+  try { p = e.data ? e.data.json() : {}; } catch (err) { p = { data: { title: "Planner", body: e.data ? e.data.text() : "" } }; }
+  const d = p.data || p.notification || p;
+  e.waitUntil(self.registration.showNotification(d.title || "Planner", {
+    body: d.body || "", tag: d.tag || undefined, icon: "icon-192.png", badge: "icon-192.png", data: { url: "./" }
+  }));
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
+    for (const c of list) if ("focus" in c) return c.focus();
+    return self.clients.openWindow("./");
+  }));
 });
