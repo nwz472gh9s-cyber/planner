@@ -718,6 +718,9 @@ body.nowk .month{grid-template-columns:repeat(7,minmax(0,1fr))}body.nowk .month 
 @media (max-width:640px){.tl-scroll{max-height:calc(100dvh - var(--hdr,60px) - 120px)}}
 .month .cell .num{cursor:zoom-in}.month .cell .more{cursor:zoom-in}
 .cell .top .mwx{margin-left:auto;flex:0 0 auto;opacity:.85}.cell .top .mwx .wx{font-size:.7rem}
+.snav{display:flex;gap:6px;margin-bottom:12px}.snav button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 8px;border:1px solid var(--grid,var(--line));border-radius:12px;background:var(--surface);font:inherit;font-weight:600;font-size:.9rem;color:var(--thead-ink,#1f5f7a);cursor:pointer}
+.snav button svg{fill:none;stroke:currentColor}.snav button[aria-pressed=true]{background:var(--thead-ink,#1f5f7a);color:#fff;border-color:transparent}
+.snav i{font-style:normal;font-size:.72rem;background:color-mix(in srgb,currentColor 18%,transparent);border-radius:9px;padding:1px 6px}
 </style>
 </head>
 <body>
@@ -805,6 +808,6 @@ body.nowk .month{grid-template-columns:repeat(7,minmax(0,1fr))}body.nowk .month 
 <div id="modal"></div>
 <div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="toastBtn" hidden>Αναίρεση</button></div>
 
-<script type="module" src="app.js?v=118"></script>
+<script type="module" src="app.js?v=119"></script>
 </body>
 </html>

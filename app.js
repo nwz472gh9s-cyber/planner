@@ -79,7 +79,8 @@ const ICONS={
   phone:["Τηλέφωνο",'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>'],
   star:["Αστέρι",'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'],
   pin:["Πινέζα",'<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'],
-  doc:["Έγγραφο",'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>']
+  doc:["Έγγραφο",'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>'],
+  cal:["Ημερολόγιο",'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
 };
 const DEF_ICON={"c-efim":"moon","c-iatr":"steth","c-heg":"wave","c-math":"cap","c-syn":"mic","c-meet":"people","c-adeia":"plane","c-pers":"heart","c-bday":"gift","c-done":"check","c-other":"dot"};
 const svgI=(k,sz=14)=>ICONS[k]?`<svg class="ic" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k][1]}</svg>`:"";
@@ -529,7 +530,7 @@ function openTask(id,preset){
 }
 
 /* ----- Desktop sidebar ----- */
-let sideOn=true,sideMonth=null,sideCfgOpen=false;
+let lastCalView="month";let sideOn=true,sideMonth=null,sideCfgOpen=false;
 let sideCfg={cal:1,cats:1,tasks:1,up:1};try{Object.assign(sideCfg,JSON.parse(localStorage.getItem("planner-sidecfg")||"{}"))}catch(e){}try{sideOn=localStorage.getItem("planner-side")!=="0"}catch(e){}
 const sideWanted=()=>innerWidth>=1100;
 function renderSide(){
@@ -537,7 +538,10 @@ function renderSide(){
   const S=$("side");if(!sideOn||!sideWanted()){S.innerHTML="";return}
   const T=todayK(),base=sideMonth||cur,d=parse(base),y=d.getFullYear(),m=d.getMonth(),cells=cellsFor(y,m),E=byDate(cells[0],cells[cells.length-1]);
   const wk0=view==="week"?mondayOf(cur):null,wk1=wk0?addDays(wk0,6):null;
-  let h=`<div class="sbox${sideCfg.cal?"":" off"}"><div class="minihead"><button class="btn icon" data-smini="${m===0?key(y-1,11,1):key(y,m-1,1)}" aria-label="Προηγούμενος μήνας">‹</button><span>${MONTHS[m]} ${y}</span><button class="btn icon" data-smini="${m+1>11?key(y+1,0,1):key(y,m+1,1)}" aria-label="Επόμενος μήνας">›</button></div><div class="minical">${DOW.map(x=>`<span class="dow">${x}</span>`).join("")}${cells.map(c=>`<button data-sgo="${c}" class="${[c===cur&&view!=="week"?"sel":"",wk0&&c>=wk0&&c<=wk1?"wk":"",c===T?"today":"",greenK(c)?"green":"",+c.slice(5,7)-1!==m?"out":"",(E[c]||[]).length?"has":""].join(" ")}">${+c.slice(8)}</button>`).join("")}</div></div>`;
+  if(view!=="tasks")lastCalView=view;
+  const ot0=openTasks().length;
+  let h=`<div class="snav" role="group" aria-label="Μετάβαση"><button data-snav="cal" aria-pressed="${view!=="tasks"}">${svgI("cal",17)}<span>Ημερολόγιο</span></button><button data-snav="tasks" aria-pressed="${view==="tasks"}">${svgI("check",17)}<span>Εργασίες</span>${ot0?`<i>${ot0}</i>`:""}</button></div>`;
+  h+=`<div class="sbox${sideCfg.cal?"":" off"}"><div class="minihead"><button class="btn icon" data-smini="${m===0?key(y-1,11,1):key(y,m-1,1)}" aria-label="Προηγούμενος μήνας">‹</button><span>${MONTHS[m]} ${y}</span><button class="btn icon" data-smini="${m+1>11?key(y+1,0,1):key(y,m+1,1)}" aria-label="Επόμενος μήνας">›</button></div><div class="minical">${DOW.map(x=>`<span class="dow">${x}</span>`).join("")}${cells.map(c=>`<button data-sgo="${c}" class="${[c===cur&&view!=="week"?"sel":"",wk0&&c>=wk0&&c<=wk1?"wk":"",c===T?"today":"",greenK(c)?"green":"",+c.slice(5,7)-1!==m?"out":"",(E[c]||[]).length?"has":""].join(" ")}">${+c.slice(8)}</button>`).join("")}</div></div>`;
   h+=`<div class="sbox${sideCfg.cats?"":" off"}"><h4>Ημερολόγια <button data-smanage>Επεξεργασία</button></h4><span class="sets" role="group" aria-label="Σετ ημερολογίων">${SETS.map(([id,lb])=>`<button class="setb" data-set="${id}" aria-pressed="${id===curSet}">${lb}</button>`).join("")}</span><button class="impf" data-imponly aria-pressed="${impOnly}">❗ Μόνο σημαντικά</button>${cats.map(c=>{const inSet=curSet==="all"||grpOf(c)===curSet;return `<button class="scat${inSet?"":" dim"}" data-chip="${esc(c.id)}" style="--c:${esc(c.color)}" aria-pressed="${c.show!==false}"><span class="bx${c.show!==false?" on":""}"></span>${svgI(catIcon(c),15)}<span>${esc(c.name)}</span></button>`}).join("")}</div>`;
   const ot=openTasks(),late=ot.filter(t=>taskBucket(t,T)==="late"),nowT=ot.filter(t=>["now","today"].includes(taskBucket(t,T)));
   const show=[...late,...nowT].slice(0,8);
@@ -555,8 +559,9 @@ $("side").addEventListener("click",e=>taskClick(e),true);
 $("side").addEventListener("click",e=>{
   if(e.target.closest("[data-imponly]")){impOnly=!impOnly;try{localStorage.setItem("planner-imponly",impOnly?"1":"0")}catch(err){}render();return}
   const sm=e.target.closest("[data-smini]");if(sm){sideMonth=sm.dataset.smini;renderSide();return}
-  const sg=e.target.closest("[data-sgo]");if(sg){const k=sg.dataset.sgo;cur=k;selDay=k;sideMonth=null;if(view==="year"||view==="quarter"||view==="agenda")view="day";render();return}
+  const sg=e.target.closest("[data-sgo]");if(sg){const k=sg.dataset.sgo;cur=k;selDay=k;sideMonth=null;if(view==="year"||view==="quarter"||view==="agenda"||view==="tasks")view="day";render();return}
   if(e.target.closest("[data-smanage]"))return openCats();
+  const sn=e.target.closest("[data-snav]");if(sn){view=sn.dataset.snav==="tasks"?"tasks":(lastCalView||"month");render();scrollTo(0,0);return}
   if(e.target.closest("[data-gotasks]")){view="tasks";render();scrollTo(0,0);return}
   if(e.target.closest("[data-scfg]")){sideCfgOpen=!sideCfgOpen;renderSide();return}
   const sb=e.target.closest("[data-set]");if(sb){curSet=sb.dataset.set;try{localStorage.setItem("planner-set",curSet)}catch(err){}render();return}
