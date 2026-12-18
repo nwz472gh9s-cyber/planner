@@ -544,6 +544,71 @@ body:has(#login:not([hidden])) .tabbar,body:has(#app[hidden]) .tabbar{display:no
 @media (max-width:640px){.cgrp .l{display:none}.cgrp .s{display:inline}.cgrp{width:30px;padding:0}
   .year{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.mini{padding:8px 6px 6px}.mini h3{font-size:.92rem;margin-bottom:4px}
   .md{font-size:.66rem;border-radius:5px}.mgrid .dow{font-size:.55rem;padding-bottom:2px}}
+
+/* ===== v9.1: desktop — full width with sidebar ===== */
+.side,#sideBtn{display:none}
+.mhead h2{display:none}
+@media (min-width:1100px){
+  .wrap,.bar-in,.searchbar{max-width:none}
+  .bar-in{padding-left:20px;padding-right:20px}
+  .wrap{padding-left:20px;padding-right:20px}
+  #sideBtn{display:inline-grid;order:-1}
+  body.side-on .wrap{display:grid;grid-template-columns:272px minmax(0,1fr);gap:22px;align-items:start}
+  body.side-on .side{display:block;position:sticky;top:var(--hdr,62px);max-height:calc(100vh - var(--hdr,62px));overflow:auto;padding:14px 2px 24px;scrollbar-width:thin}
+  body.side-on .legend{display:none}
+  .mhead{margin-top:12px}
+  .month.fill{grid-template-rows:auto repeat(var(--rows),minmax(96px,1fr));height:calc(100vh - var(--hdr,62px) - 78px);min-height:560px}
+  .month.fill .cell{min-height:0;overflow:hidden}
+}
+.side .sbox{background:var(--surface);border:1px solid var(--line2);border-radius:16px;padding:12px 12px 10px;margin-bottom:12px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 6px 20px rgba(16,24,40,.05)}
+.side h4{margin:0 0 8px;font-size:.7rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.side h4 button{border:0;background:none;color:var(--accent);font-size:.72rem;text-transform:none;letter-spacing:0;font-weight:600;padding:0}
+.side .minical button{padding:5px 0;font-size:.78rem}
+.side .minical button.wk{background:var(--accent-soft)}
+.side .minical button.has::after{content:"";display:block;width:4px;height:4px;border-radius:50%;background:var(--accent);margin:1px auto 0}
+.side .sets{display:flex;margin:0 0 10px}.side .sets .setb{flex:1}
+.scat{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:5px 4px;border-radius:8px;text-align:left;font-size:.86rem;color:var(--ink)}
+.scat:hover{background:var(--accent-soft)}
+.scat .bx{width:16px;height:16px;border-radius:5px;border:2px solid var(--c);display:grid;place-items:center;flex:none}
+.scat .bx.on{background:var(--c)}
+.scat .bx.on::after{content:"";width:7px;height:4px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.scat .ic{color:var(--c);opacity:1;margin:0}
+.scat.dim{opacity:.45}
+.side .tasks li{grid-template-columns:28px minmax(0,1fr) 24px}
+.side .tasks .tt{font-size:.86rem;padding:5px 0}
+.side .tasks .ck{width:28px;height:28px}
+.supc{display:grid;grid-template-columns:42px 26px minmax(0,1fr);gap:8px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:6px 2px;border-radius:10px}
+.supc:hover{background:color-mix(in srgb,var(--c) 8%,var(--surface))}
+.supc .d{font-size:.7rem;color:var(--muted);line-height:1.2;text-align:right}.supc .d b{display:block;color:var(--ink);font-size:.8rem}
+.supc .bub{width:26px;height:26px}
+.supc .t{font-size:.86rem;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.supc .t small{display:block;font-weight:400;color:var(--muted);font-size:.74rem}
+.side .sempty{color:var(--muted);font-size:.82rem;margin:2px 0 4px}
+.side .tadd{display:flex;gap:6px;margin-top:6px}.side .tadd input{flex:1;min-width:0;padding:6px 8px;font-size:.85rem}
+
+/* ===== v9.2: weekends and holidays as a green circle, not a green cell ===== */
+.cell.green,.qc.green,.agstrip button.green{background:var(--surface)}
+.cell.green:hover,.qc.green:hover{background:var(--accent-soft)}
+.cell.out.green{background:var(--surface)}
+.tl .hd.green,.tl .ad.green{background:var(--surface)}
+.tcol.green{background-color:transparent}
+.tcol.green.today{background-color:color-mix(in srgb,var(--today) 5%,var(--surface))}
+.m-list .cell.green.sel,.m-list .cell.sel{background:var(--accent-soft)}
+.minical button.green{background:none}
+.year:not(.heat) .md.green{background:none}
+.cell.green .num,.qc.green .n,.minical button.green,.year:not(.heat) .md.green,.agstrip button.green .n{background:var(--green);color:var(--green-strong);border-radius:50%}
+.minical button.green{width:28px;height:28px;margin:auto;padding:0}
+.year:not(.heat) .md.green{width:82%;margin:auto}
+.agstrip button.green .n{width:28px;height:28px;display:grid;place-items:center}
+.tl .hd.green .d2{background:var(--green);color:var(--green-strong);border-radius:50%;padding:0 6px;display:inline-block;min-width:1.7em;text-align:center}
+.tl .hd.green .d1{color:var(--green-strong)}
+.month .dow:nth-child(6),.month .dow:nth-child(7),.mgrid .dow:nth-child(6),.mgrid .dow:nth-child(7),.qg .dow:nth-child(6),.qg .dow:nth-child(7),.minical .dow:nth-child(6),.minical .dow:nth-child(7){color:var(--green-strong);font-weight:700}
+.cell.today .num,.qc.today .n{background:var(--today)!important;color:#fff!important}
+.minical button.today{box-shadow:inset 0 0 0 2px var(--today)}
+.tl .hd.today.green .d2{background:none;color:var(--today)}
+.agstrip button.today.green .n{background:none;color:#fff}
+.m-list .cell.green.sel:not(.today) .num{background:var(--green-strong);color:#fff}
+.cell.out.green .num{opacity:.6}
 </style>
 </head>
 <body>
@@ -581,6 +646,7 @@ body:has(#login:not([hidden])) .tabbar,body:has(#app[hidden]) .tabbar{display:no
     <button class="btn" id="todayBtn">Σήμερα</button>
     <button class="btn icon" id="next" aria-label="Επόμενο">›</button>
   </div>
+  <button class="btn icon" id="sideBtn" aria-label="Πλευρική στήλη" title="Εμφάνιση/απόκρυψη πλευρικής στήλης" aria-pressed="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/></svg></button>
   <div class="mm-wrap"><button class="btn icon" id="mmodeBtn" aria-label="Τρόπος προβολής μήνα" aria-expanded="false" hidden></button><div class="menu mm-menu" id="mmodeMenu" hidden></div></div>
   <button class="btn icon" id="chipsToggle" aria-label="Ημερολόγια" title="Ημερολόγια" aria-expanded="false" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg><b class="badge-n" id="chipsOff" hidden></b></button>
   <button class="btn icon" id="searchBtn" aria-label="Αναζήτηση" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
@@ -607,12 +673,15 @@ body:has(#login:not([hidden])) .tabbar,body:has(#app[hidden]) .tabbar{display:no
 </header>
 
 <main class="wrap">
+  <aside class="side" id="side" aria-label="Πλευρική στήλη"></aside>
+  <div class="mainc">
   <div class="legend">
     <span><i class="sw"></i>Σαββατοκύριακο</span>
     <span><i class="sw hol"></i>Αργία</span>
     <span class="chips" id="catChips"></span>
   </div>
   <section id="view"></section>
+  </div>
 </main>
 </div>
 <nav class="tabbar" id="tabbar" aria-label="Προβολές">
@@ -625,6 +694,6 @@ body:has(#login:not([hidden])) .tabbar,body:has(#app[hidden]) .tabbar{display:no
 <div id="modal"></div>
 <div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="toastBtn" hidden>Αναίρεση</button></div>
 
-<script type="module" src="app.js?v=9"></script>
+<script type="module" src="app.js?v=92"></script>
 </body>
 </html>
