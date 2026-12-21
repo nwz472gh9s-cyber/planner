@@ -13,7 +13,7 @@ var D={
 "Προηγούμενο":"Previous","Επόμενο":"Next","Προηγούμενο έτος":"Previous year","Επόμενο έτος":"Next year","Προηγούμενος μήνας":"Previous month","Επόμενος μήνας":"Next month",
 "Εμφάνιση/απόκρυψη πλευρικής στήλης":"Show/hide sidebar","Εμφάνιση/απόκρυψη":"Show/hide","Πλευρική στήλη":"Sidebar","Τρόπος προβολής μήνα":"Month display mode","Στοιχεία":"Details","Λεπτομέρειες":"Details",
 "Επιλογή μήνα":"Choose month","Μετάβαση":"Go","Μετάβαση σε":"Go to","Μικρό ημερολόγιο":"Mini calendar","Πόσο γεμάτη είναι κάθε μέρα":"How full each day is","λίγα":"few","πολλά":"many",
-"Δείξε περισσότερες μέρες":"Show more days","Ημέρα ›":"Day ›","Όλες ›":"All ›","Εβδ.":"Wk","ΕΒΔ":"WK","Εργ.":"Tasks","Ολοήμ.":"All day","ολοήμ.":"all day","Ολοήμερο":"All day",
+"Δείξε περισσότερες μέρες":"Show more days","Ημέρα ›":"Day ›","Όλες ›":"All ›","Εβδ.":"Wk","ΕΒΔ":"WK","Εργ.":"Tasks","Ολοήμ.":"All day","Λιγότερα":"Show less","ολοήμ.":"all day","Ολοήμερο":"All day",
 // ---------- menu ----------
 "Ημερολόγια και χρώματα":"Calendars and colours","Ειδοποιήσεις":"Notifications","Εμφάνιση":"Appearance","Εισαγωγή από .ics":"Import from .ics","Εξαγωγή όλων σε .ics":"Export all to .ics",
 "Εκτύπωση αυτής της προβολής":"Print this view","Συντομεύσεις πληκτρολογίου":"Keyboard shortcuts","Αλλαγή κωδικού":"Change password","Ασφάλεια σύνδεσης (2FA)":"Sign-in security (2FA)","Αποσύνδεση":"Sign out",

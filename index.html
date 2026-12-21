@@ -773,6 +773,82 @@ header.bar{z-index:50}.menu,#menu,.mm-menu{z-index:60!important}.scrim{z-index:7
 .custrep{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-2px 0 10px}.custrep input[type=number]{width:64px}.custrep select{width:auto}
 .rdays{display:flex;gap:4px;flex-wrap:wrap}.rdays label{display:inline-flex;align-items:center;gap:3px;border:1px solid var(--line);border-radius:999px;padding:3px 8px;font-size:.85rem;cursor:pointer}.rdays label:has(input:checked){background:color-mix(in srgb,var(--accent) 14%,var(--surface));border-color:var(--accent)}.rdays input{margin:0}
 .dlg input:not([type=checkbox]):not([type=radio]),.dlg select,.dlg textarea{font-family:inherit;font-size:16px;font-weight:400;color:var(--ink)}.dlg select option{font-weight:400}.dlg ::placeholder{font-weight:400}
+/* v13.6 look: compact all-day row, calmer event blocks, small month dots */
+.tl-scroll{isolation:isolate}
+.tl .hd,.tl .corner{position:sticky;top:0;z-index:4}
+.tl .ad,.tl .adl{position:sticky;top:var(--hdh,0px);z-index:3}
+.tl .adl{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.admore,.adless{border:0;background:none;font:inherit;font-size:.72rem;font-weight:600;color:var(--accent);padding:1px 4px;text-align:left;cursor:pointer;border-radius:4px;white-space:nowrap}
+.admore:hover,.adless:hover{background:var(--accent-soft)}
+.adless{font-size:.64rem;padding:0;text-align:right}
+.tl .ad .ev{line-height:1.3}
+.tev{border-radius:6px;padding:3px 7px 3px 6px;border-left:3px solid var(--c);background:color-mix(in srgb,var(--c) 13%,var(--surface));color:color-mix(in srgb,var(--c) 42%,#0b141a);box-shadow:0 0 0 1px var(--surface)}
+.tev b{font-weight:650;letter-spacing:-.005em}
+.tev small{color:color-mix(in srgb,var(--c) 30%,#5d6b75);font-size:.68rem;font-variant-numeric:tabular-nums}
+.tev .ic{opacity:.8}
+.tev .tst{font-weight:500;font-size:.68rem;font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--c) 30%,#5d6b75);margin-right:5px}
+@media (max-width:640px){.tl:not(.n1) .tev .tst{display:none}}
+@container (max-width:120px){.tev .tst{display:none}}
+.tcol.past .tev{opacity:.6}
+@media (min-width:1100px){
+  .side .sb-cats .scat{align-items:flex-start}
+  .side .sb-cats .scat span:last-child{white-space:normal;overflow:hidden;line-height:1.2;overflow-wrap:normal;hyphens:manual;letter-spacing:-.01em}
+}
+.dots{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 3px;width:100%;max-width:64px;margin-top:5px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--c);flex:none}
+.dots i.dn{background:transparent;box-shadow:inset 0 0 0 1.5px var(--c)}
+.dots b{font-size:.58rem;line-height:6px;color:var(--muted);font-weight:600}
+.cell.past .dots,.cell.out .dots{opacity:.65}
+.dots{flex-wrap:nowrap;align-items:center}.dots.s4 i{width:4px;height:4px}.dots.s3{gap:1.4px}.dots.s3 i{width:3.4px;height:3.4px}.dots.s2{gap:1px}.dots.s2 i{width:3px;height:3px}.dots.s3 i.dn,.dots.s2 i.dn{box-shadow:inset 0 0 0 1px var(--c)}.dots b{line-height:1;margin-left:1px;font-size:.55rem}
+.dp-ev{grid-template-columns:50px 4px minmax(0,1fr)!important;gap:10px;padding:6px 6px!important}
+.dp-ev .bub{width:4px;height:auto;min-height:34px;border-radius:3px;align-self:stretch}
+.dp-ev .bub svg,.dp-ev .bub .ic{display:none}
+.dp-ev .tx{align-self:center}
+.dp-ev .tx b{font-size:.95rem}
+.dp-ev .tm .ad1{font-size:.8rem;font-weight:600;color:var(--muted);white-space:nowrap}
+.dp-gap{grid-template-columns:50px 4px minmax(0,1fr)!important}
+@media (max-width:640px){
+  .dp-ev{grid-template-columns:44px 4px minmax(0,1fr)!important;gap:9px;padding:5px 2px!important}
+  .dp-gap{grid-template-columns:44px 4px minmax(0,1fr)!important;gap:9px}
+  .dp-ev .tx b{font-size:.93rem}.dp-ev .tx small{font-size:.76rem}
+  .dp-ev .tm b{font-size:.84rem}.dp-ev .tm small{font-size:.72rem}
+  .dots{max-width:50px;gap:2px}.dots i{width:5px;height:5px}.dots.s4 i{width:4px;height:4px}.dots.s3{gap:1.4px}.dots.s3 i{width:3.4px;height:3.4px}.dots.s2{gap:1px}.dots.s2 i{width:3px;height:3px}
+}
+.side .tlist.small .trow{grid-template-columns:22px minmax(0,1fr) 22px;gap:4px;padding:0}
+.side .tlist.small .trow .ck{width:22px;height:26px}
+.side .tlist.small .trow .ck span{width:13px;height:13px;border-width:1.5px;font-size:9px}
+.side .tlist.small .tmain{padding:3px 0}
+.side .tlist.small .tt2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;font-size:.84rem}
+.side .tlist.small .tmain small{flex-wrap:nowrap;white-space:nowrap;overflow:hidden;font-size:.7rem}
+.side .tlist.small .trow .x{height:24px;font-size:.95rem}
+.tl .hd,.tl .corner{border-bottom:2px solid #9fc3d3!important;box-shadow:0 2px 4px rgba(22,75,97,.08)}
+.tl .ad,.tl .ad.green,.tl .adl{background:#fbfdfe!important;border-bottom:1px solid var(--line)}
+.tl .ad{padding-top:5px}
+/* v13.6 type scale: 11 / 12 / 13 / 15 px, fewer bold weights */
+.tev b{font-size:.75rem;font-weight:600}
+.tev small,.tev .tst{font-size:.6875rem;font-weight:400}
+.ev{font-size:.75rem;font-weight:500}.ev b{font-weight:500}
+.tl .hd .d1{font-size:.6875rem;font-weight:600}.tl .hd .d2{font-size:1.15rem;font-weight:700}
+.tl .hd .hname{font-size:.6875rem;font-weight:500}.tl .hd .wx{font-size:.6875rem;font-weight:400}
+.gut span,.tl .adl,.tl .corner{font-size:.6875rem;font-weight:400}
+.admore{font-size:.75rem;font-weight:500}
+.side h4{font-size:.6875rem;font-weight:600}
+.side .sb-cats .scat,.side .setb{font-size:.8125rem;font-weight:400}
+.side .setb[aria-pressed=true]{font-weight:600}
+.side .impf{font-size:.75rem;font-weight:400}
+.side .minical button{font-size:.75rem;font-weight:400}.side .minihead span{font-size:.94rem;font-weight:600}
+.side .tlist.small .tt2{font-size:.8125rem;font-weight:400}.side .tlist.small .tmain small{font-size:.6875rem}
+.supc .t{font-size:.8125rem;font-weight:500}.supc .d,.supc .d b{font-size:.6875rem;font-weight:400}
+.snav button{font-size:.8125rem;font-weight:600}
+.dp-ev .tx b{font-size:.94rem;font-weight:600}.dp-ev .tx small{font-size:.75rem;font-weight:400}
+.dp-ev .tm b{font-size:.8125rem;font-weight:600}.dp-ev .tm small,.dp-ev .tm .ad1{font-size:.75rem;font-weight:400}
+.dp-gap span{font-size:.75rem}
+.month .dow{font-size:.6875rem;font-weight:600}
+.tl .gut{z-index:0}.tl .ad,.tl .adl{box-shadow:0 -4px 0 #fbfdfe}.tl .ad,.tl .adl{z-index:5}.tl .hd,.tl .corner{z-index:6}
+.tev{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
+.tl .hd{display:flex;align-items:center}.tl .hd button.dn{width:100%}.tl .corner{align-items:center}
+.tl .ad,.tl .adl{position:sticky}.tl .ad::before,.tl .adl::before{content:"";position:absolute;left:-1px;right:0;top:0;height:6px;background:#fff}.tl .ad,.tl .ad.green,.tl .adl{background:#f2f3f4!important;box-shadow:none!important}.tl .ad,.tl .adl{padding-top:11px!important}
+.mver{font-size:.6875rem;color:var(--muted);text-align:right;padding:6px 12px 2px;border-top:1px solid var(--line2);margin-top:4px;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -831,6 +907,7 @@ header.bar{z-index:50}.menu,#menu,.mm-menu{z-index:60!important}.scrim{z-index:7
       <button id="mPass">Αλλαγή κωδικού</button>
       <button id="m2fa">Ασφάλεια σύνδεσης (2FA)</button>
       <button id="mLogout">Αποσύνδεση</button>
+      <div class="mver" aria-hidden="true">v13.6</div>
     </div>
   </div>
 </div>
@@ -862,7 +939,7 @@ header.bar{z-index:50}.menu,#menu,.mm-menu{z-index:60!important}.scrim{z-index:7
 <div id="modal"></div>
 <div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="toastBtn" hidden>Αναίρεση</button></div>
 
-<script src="i18n.js?v=135"></script><script src="qrcode.js"></script>
-<script type="module" src="app.js?v=135"></script>
+<script src="i18n.js?v=136"></script><script src="qrcode.js"></script>
+<script type="module" src="app.js?v=136"></script>
 </body>
 </html>

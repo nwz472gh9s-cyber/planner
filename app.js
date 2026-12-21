@@ -531,7 +531,7 @@ function renderQuarter(){
 function chip(e,cls=""){
   const cont=e.sp&&e.i>0, span=e.sp>0;
   const lbl=span?`${cont?"◂ ":""}${iconOf(e)}${esc(e.title)}${e.i<e.sp?" ▸":""}`:`${iconOf(e)}${e.start?`<b>${e.start}</b> `:""}${mk(e)}${esc(dT(e))}`;
-  return `<span class="ev${span?" span":""}${cont?" cont":""} ${cls}" style="--c:${esc(colorOf(e))}" data-ev="${esc(e.id)}" data-occ="${e.occ}" data-day="${e.day}" data-drag="day">${lbl}${isSeries(e)?'<span class="rep">↻</span>':""}</span>`;
+  return `<span class="ev${span?" span":""}${cont?" cont":""} ${cls}" style="--c:${esc(colorOf(e))}" data-ev="${esc(e.id)}" data-occ="${e.occ}" data-day="${e.day}" data-drag="day">${lbl}</span>`;
 }
 function renderMonth(){
   const d=parse(cur),y=d.getFullYear(),m=d.getMonth(),cells=cellsFor(y,m),E=byDate(cells[0],cells[cells.length-1]),T=todayK(),mode=curMode();
@@ -549,7 +549,7 @@ function renderMonth(){
     const lab=esc(fmtLong(k)+(h?" · "+h.name:"")+(evs.length?" · "+evs.map(e=>e.title).join(", "):""));
     let body="";
     if(mode==="compact"||mode==="list"){
-      body=evs.length?`<span class="bars">${evs.slice(0,6).map(e=>`<i style="--c:${esc(colorOf(e))}"></i>`).join("")}</span>`:"";
+      {const DM=12,n0=evs.length,sh=n0>DM?evs.slice(0,DM-2):evs;body=n0?`<span class="dots${n0>10?" s2":n0>8?" s3":n0>7?" s4":""}">${sh.map(e=>`<i class="${isDone(e)?"dn":""}" style="--c:${esc(colorOf(e))}"></i>`).join("")}${n0>DM?`<b>+${n0-DM+2}</b>`:""}</span>`:""}
     }else if(mode==="stacked"){
       body=`<span class="stack">${evs.slice(0,5).map(e=>`<i class="${e.sp?"sp":""}${e.sp&&e.i>0?" cont":""}" style="--c:${esc(colorOf(e))}"></i>`).join("")}</span>${evs.length>5?`<span class="more">+${evs.length-5}</span>`:""}`;
     }else{
@@ -573,8 +573,8 @@ function dayPanel(k,E){
     html+=`<div class="dp-evs">`;let lastEnd=null;
     for(const e of evs){const c=catOf(e);
       if(e.start&&!e.sp){const s0=toMin(e.start);if(lastEnd!=null&&s0-lastEnd>=30)html+=`<div class="dp-gap"><span>ελεύθερο ${fmtDur(s0-lastEnd)}</span></div>`;const en=e.end?toMin(e.end):s0+DUR;lastEnd=Math.max(lastEnd??0,en)}
-      const tm=e.sp?`<b>${e.i+1}/${e.sp+1}</b><small>μέρες</small>`:e.start?`<b>${e.start}</b><small>${e.end||""}</small>`:`<b>Όλη</b><small>μέρα</small>`;
-      html+=`<button class="dp-ev" data-ev="${esc(e.id)}" data-occ="${e.occ}" style="--c:${esc(colorOf(e))}"><span class="tm">${tm}</span><span class="bub">${svgI(e.icon||catIcon(c),16)}</span><span class="tx"><b>${mk(e)}${esc(dT(e))}${isSeries(e)?'<span class="rep">↻</span>':""}</b><small>${esc([c&&c.name,e.location||e.address].filter(Boolean).join(" · "))}</small></span></button>`}
+      const tm=e.sp?`<b>${e.i+1}/${e.sp+1}</b><small>μέρες</small>`:e.start?`<b>${e.start}</b><small>${e.end||""}</small>`:`<b class="ad1">Ολοήμ.</b>`;
+      html+=`<button class="dp-ev" data-ev="${esc(e.id)}" data-occ="${e.occ}" style="--c:${esc(colorOf(e))}"><span class="tm">${tm}</span><span class="bub">${svgI(e.icon||catIcon(c),16)}</span><span class="tx"><b>${mk(e)}${esc(dT(e))}</b><small>${esc([c&&c.name,e.location||e.address].filter(Boolean).join(" · "))}</small></span></button>`}
     html+=`</div>`;
   }else if(!h)html+=`<p class="dp-empty">Ελεύθερη μέρα. Πάτα + για νέο event.</p>`;
   const open=ts.filter(t=>!t.done);
@@ -665,7 +665,7 @@ function openTask(id,preset){
 
 /* ----- Desktop sidebar ----- */
 let lastCalView="month";let sideOn=true,sideMonth=null,sideCfgOpen=false;
-let sideCfg={cal:1,cats:1,tasks:1,up:1};try{Object.assign(sideCfg,JSON.parse(localStorage.getItem("planner-sidecfg")||"{}"))}catch(e){}try{sideOn=localStorage.getItem("planner-side")!=="0"}catch(e){}
+let sideCfg={cal:1,cats:1,tasks:1,up:0};try{Object.assign(sideCfg,JSON.parse(localStorage.getItem("planner-sidecfg")||"{}"));if(!localStorage.getItem("planner-up136")){sideCfg.up=0;localStorage.setItem("planner-up136","1");localStorage.setItem("planner-sidecfg",JSON.stringify(sideCfg))}}catch(e){}try{sideOn=localStorage.getItem("planner-side")!=="0"}catch(e){}
 const sideWanted=()=>innerWidth>=1100;
 function renderSide(){
   document.body.classList.toggle("side-on",sideOn);$("sideBtn").setAttribute("aria-pressed",sideOn);
@@ -717,21 +717,25 @@ function layoutDay(items){
 }
 let tlRange={start:DAY_START,end:DAY_END};
 function fitMonth(){const g=V.querySelector(".month.fill");if(!g||isPhone()||innerWidth<1100)return;const top=g.getBoundingClientRect().top+scrollY;g.style.height=Math.max(480,innerHeight-top-14)+"px"}
-const VIEW_FROM=7,VIEW_TO=19;let tlKey="",tlTop=0;
+const VIEW_FROM=7,VIEW_TO=19,AD_MAX=3;let tlKey="",tlTop=0,tlAuto=true,adOpen=false;
 function tlAfter(days){
   const sc=V.querySelector(".tl-scroll");if(!sc)return;
-  const hd=sc.querySelector(".hd");if(hd)sc.style.setProperty("--hdh",hd.offsetHeight+"px");
-  const key=days[0]+"|"+days.length+"|"+view;
-  sc.scrollTop=key===tlKey?tlTop:Math.max(0,VIEW_FROM*60*PXM-10);tlKey=key;tlTop=sc.scrollTop;
-  sc.addEventListener("scroll",()=>{tlTop=sc.scrollTop},{passive:true});
+  const hd=sc.querySelector(".hd"),ad=sc.querySelector(".ad"),gut=sc.querySelector(".gut");if(hd)sc.style.setProperty("--hdh",hd.offsetHeight+"px");
+  const key=days[0]+"|"+days.length+"|"+view,stick=(hd?hd.offsetHeight:0)+(ad?ad.offsetHeight:0);
+  const target=Math.max(0,(gut?gut.getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop:0)+VIEW_FROM*60*PXM-stick-8);
+  if(key!==tlKey||tlAuto){sc.scrollTop=target;tlAuto=true}else sc.scrollTop=tlTop; // keep opening at 07:00 until the user scrolls
+  tlKey=key;tlTop=sc.scrollTop;
+  sc.addEventListener("scroll",()=>{tlTop=sc.scrollTop;if(Math.abs(sc.scrollTop-target)>2)tlAuto=false},{passive:true});
 }
 function timeline(days){
   const E=byDate(days[0],days[days.length-1]),T=todayK();
-  {const ds=new Set(days);for(const t of openTasks()){if(!t.due||!ds.has(t.due))continue;if(!visible({cat:t.cat||""}))continue;
+  {const ds=new Set(days);for(const t of openTasks()){if(!t.due||!ds.has(t.due))continue;if(!visible({cat:t.cat||""}))continue;if(!t.time)continue;/* tasks without a time stay in the side list, not in the all-day row */
     (E[t.due]=E[t.due]||[]).push({id:"task:"+t.id,occ:t.due,day:t.due,i:0,sp:0,title:"☐ "+t.title,cat:t.cat||"",start:t.time||"",end:t.time?fromMin(Math.min(toMin(t.time)+30,1439)):"",isTask:true,icon:t.icon,imp:t.imp,impBy:"user"})}}
   const minH=0,maxH=24; // all 24 hours; the view opens scrolled to VIEW_FROM–VIEW_TO
   tlRange={start:minH,end:maxH};
-  PXM=(!isPhone()&&innerWidth>=1100)?Math.max(0.8,Math.min(1.6,(innerHeight-(document.querySelector("header.bar").offsetHeight||60)-215)/((VIEW_TO-VIEW_FROM)*60))):0.8;
+  const allBy={};for(const k of days)allBy[k]=(E[k]||[]).filter(e=>!isTimed(e)).sort((a,b)=>(a.isTask?1:0)-(b.isTask?1:0));
+  const maxAll=Math.max(0,...days.map(k=>allBy[k].length)),adRows=adOpen?maxAll:Math.min(maxAll,AD_MAX);
+  PXM=(!isPhone()&&innerWidth>=1100)?Math.max(0.8,Math.min(1.6,(innerHeight-(document.querySelector("header.bar").offsetHeight||60)-215-Math.max(0,adRows-1)*21)/((VIEW_TO-VIEW_FROM)*60))):0.8;
   const hh=60*PXM,H=(maxH-minH)*hh,n=days.length;
   let html=`<div class="tl-wrap"><div class="tl-scroll"><div class="tl n${n}" style="--n:${n};--colmin:${n>1?"96px":"200px"};--hh:${hh}px">`;
   html+=`<div class="corner">${n>1?"ΕΒΔ "+isoWeek(days[0]):""}</div>`;
@@ -739,10 +743,10 @@ function timeline(days){
     const d=parse(k),h=holOf(k),tk=tasksFor(k).filter(t=>!t.done).length;
     html+=`<div class="hd${k===T?" today":""}${greenK(k)?" green":""}"><button class="dn" data-goday="${k}" aria-label="${esc(fmtLong(k))}"><span class="d1">${DOW[(d.getDay()+6)%7]}</span> <span class="d2">${d.getDate()}</span>${wxIcon(k,15)}${holLabel(h)?`<span class="hname" title="${esc(h.name)}">${esc(holLabel(h))}</span>`:""}${tk&&n>1?`<span class="tk">☐ ${tk} εκκρεμ.</span>`:""}</button></div>`;
   }
-  html+=`<div class="adl">Ολοήμ.</div>`;
+  html+=`<div class="adl"><span>Ολοήμ.</span>${adOpen&&maxAll>AD_MAX?`<button class="adless" data-admore="0">Λιγότερα</button>`:""}</div>`;
   for(const k of days){
-    const all=(E[k]||[]).filter(e=>!isTimed(e));
-    html+=`<div class="ad${greenK(k)?" green":""}" data-drop="${k}" data-allday="${k}">${all.map(e=>chip(e)).join("")}</div>`;
+    const all=allBy[k],cut=!adOpen&&all.length>AD_MAX;
+    html+=`<div class="ad${greenK(k)?" green":""}" data-drop="${k}" data-allday="${k}">${(cut?all.slice(0,AD_MAX-1):all).map(e=>chip(e)).join("")}${cut?`<button class="admore" data-admore="1">${"+{} ακόμη".replace("{}",all.length-AD_MAX+1)}</button>`:""}</div>`;
   }
   html+=`<div class="gut" style="height:${H}px">`;
   for(let h=minH+1;h<maxH;h++)html+=`<span style="top:${(h-minH)*hh}px">${pad(h)}:00</span>`;
@@ -754,7 +758,7 @@ function timeline(days){
     for(const it of items){
       const e=it.ev,top=(it.s-minH*60)*PXM,ht=Math.max((it.e-it.s)*PXM,20),w=100/it.cols;
       const sub=[e.end?`${e.start}–${e.end}`:e.start,e.location||e.address||""].filter(Boolean).join(" · ");
-      html+=`<button class="tev" style="--c:${esc(colorOf(e))};top:${top}px;height:${ht}px;left:calc(${it.col*w}% + 2px);width:calc(${w}% - 4px)" data-ev="${esc(e.id)}" data-occ="${e.occ}" data-day="${k}" data-drag="time" aria-label="${esc(e.title+" "+sub)}"><b>${iconOf(e)}${mk(e)}${esc(dT(e))}${isSeries(e)?'<span class="rep">↻</span>':""}</b>${ht>30?`<small>${esc(sub)}</small>`:""}</button>`;
+      html+=`<button class="tev" style="--c:${esc(colorOf(e))};top:${top}px;height:${ht}px;left:calc(${it.col*w}% + 2px);width:calc(${w}% - 4px)" data-ev="${esc(e.id)}" data-occ="${e.occ}" data-day="${k}" data-drag="time" aria-label="${esc(e.title+" "+sub)}"><b><span class="tst">${e.start}</span>${iconOf(e)}${mk(e)}${esc(dT(e))}</b>${ht>30&&(e.location||e.address)?`<small>${esc(e.location||e.address)}</small>`:""}</button>`;
     }
     if(n===1){const srt=items.slice().sort((a,b)=>a.s-b.s);let le=null;for(const it of srt){if(le!=null&&it.s-le>=45){const mid=((le+it.s)/2-minH*60)*PXM;html+=`<div class="tgap" style="top:${mid}px">ελεύθερο ${fmtDur(it.s-le)}</div>`}le=Math.max(le??0,it.e)}}
     if(k===T)html+=`<div class="nowline" id="nowline"></div>`;
@@ -827,8 +831,8 @@ function renderAgenda(){
     let lastEnd=null;
     for(const e of evs){const c=catOf(e);
       if(e.start&&!e.sp){const s0=toMin(e.start);if(lastEnd!=null&&s0-lastEnd>=30)html+=`<div class="dp-gap"><span>ελεύθερο ${fmtDur(s0-lastEnd)}</span></div>`;lastEnd=Math.max(lastEnd??0,e.end?toMin(e.end):s0+DUR)}
-      const tm=e.sp?`<b>${e.i+1}/${e.sp+1}</b><small>μέρες</small>`:e.start?`<b>${e.start}</b><small>${e.end||""}</small>`:`<b>Όλη</b><small>μέρα</small>`;
-      html+=`<button class="dp-ev" data-ev="${esc(e.id)}" data-occ="${e.occ}" style="--c:${esc(colorOf(e))}"><span class="tm">${tm}</span><span class="bub">${svgI(e.icon||catIcon(c),16)}</span><span class="tx"><b>${mk(e)}${esc(dT(e))}${isSeries(e)?'<span class="rep">↻</span>':""}</b><small>${esc([c&&c.name,e.location||e.address].filter(Boolean).join(" · "))}</small></span></button>`}
+      const tm=e.sp?`<b>${e.i+1}/${e.sp+1}</b><small>μέρες</small>`:e.start?`<b>${e.start}</b><small>${e.end||""}</small>`:`<b class="ad1">Ολοήμ.</b>`;
+      html+=`<button class="dp-ev" data-ev="${esc(e.id)}" data-occ="${e.occ}" style="--c:${esc(colorOf(e))}"><span class="tm">${tm}</span><span class="bub">${svgI(e.icon||catIcon(c),16)}</span><span class="tx"><b>${mk(e)}${esc(dT(e))}</b><small>${esc([c&&c.name,e.location||e.address].filter(Boolean).join(" · "))}</small></span></button>`}
     if(ts.length)html+=`<button class="agtasks" data-goday="${k}">☐ ${ts.length} εκκρεμότητ${ts.length>1?"ες":"α"}: ${esc(ts.slice(0,3).map(t=>t.title).join(", "))}${ts.length>3?"…":""}</button>`;
     if(!evs.length&&!h&&!ts.length)html+=`<p class="dp-empty">Τίποτα προγραμματισμένο.</p>`;
     html+=`</article>`;i++;
@@ -1283,7 +1287,7 @@ function icsParse(text){
     const N=name.toUpperCase();
     if(inAlarm){if(N==="TRIGGER")cur.alarms.push(val);continue}
     if(N==="SUMMARY")cur.title=unesc(val);else if(N==="DESCRIPTION")cur.note=unesc(val);else if(N==="LOCATION")cur.location=unesc(val);else if(N==="URL")cur.url=val;
-    else if(N==="UID")cur.uid=val;else if(N==="RRULE")cur.rrule=val;else if(N==="STATUS")cur.status=val;
+    else if(N==="UID")cur.uid=val;else if(N==="RECURRENCE-ID")cur.rid={v:val,p:params};else if(N==="RRULE")cur.rrule=val;else if(N==="STATUS")cur.status=val;
     else if(N==="DTSTART")cur.ds={v:val,p:params};else if(N==="DTEND")cur.de={v:val,p:params};else if(N==="DURATION")cur.dur=val;
     else if(N==="EXDATE")val.split(",").forEach(v=>cur.ex.push({v,p:params}));
   }
@@ -1297,21 +1301,21 @@ function icsTime(o){ // -> {k:"YYYY-MM-DD", t:"HH:MM"|""} in local (Athens) time
   return {k:`${m[1]}-${m[2]}-${m[3]}`,t:`${m[4]}:${m[5]}`};
 }
 function icsRepeat(rr,startK){
-  if(!rr)return {repeat:"none",until:""};
+  if(!rr)return {repeat:"none",until:"",count:0};
   const P={};rr.split(";").forEach(x=>{const [a,b]=x.split("=");P[a]=b});
   let until="";if(P.UNTIL){const u=icsTime({v:P.UNTIL,p:{}});if(u)until=u.k}
   const iv=+(P.INTERVAL||1);
-  if(P.COUNT&&!until){const n=+P.COUNT,step={DAILY:1,WEEKLY:7*iv,MONTHLY:30*iv,YEARLY:365}[P.FREQ]||1;until=addDays(startK,(n-1)*step)}
-  if(P.FREQ==="DAILY"&&iv===1)return {repeat:"daily",until};
-  if(P.FREQ==="WEEKLY"&&P.BYDAY==="MO,TU,WE,TH,FR")return {repeat:"weekdays",until};
-  if(P.FREQ==="WEEKLY"&&iv===1&&(!P.BYDAY||!P.BYDAY.includes(",")))return {repeat:"weekly",until};
-  if(P.FREQ==="WEEKLY"&&iv===2&&(!P.BYDAY||!P.BYDAY.includes(",")))return {repeat:"biweekly",until};
-  if(P.FREQ==="MONTHLY"&&iv===1&&P.BYDAY&&/^-?\d/.test(P.BYDAY))return {repeat:"monthly-nth",until};
-  if(P.FREQ==="MONTHLY"&&iv===1)return {repeat:"monthly",until};
-  if(P.FREQ==="YEARLY"&&iv===1)return {repeat:"yearly",until};
+  const count=P.COUNT&&!until?Math.max(1,+P.COUNT||1):0; /* turned into a real «until» in icsToEvents */
+  if(P.FREQ==="DAILY"&&iv===1)return {repeat:"daily",until,count};
+  if(P.FREQ==="WEEKLY"&&P.BYDAY==="MO,TU,WE,TH,FR")return {repeat:"weekdays",until,count};
+  if(P.FREQ==="WEEKLY"&&iv===1&&(!P.BYDAY||!P.BYDAY.includes(",")))return {repeat:"weekly",until,count};
+  if(P.FREQ==="WEEKLY"&&iv===2&&(!P.BYDAY||!P.BYDAY.includes(",")))return {repeat:"biweekly",until,count};
+  if(P.FREQ==="MONTHLY"&&iv===1&&P.BYDAY&&/^-?\d/.test(P.BYDAY))return {repeat:"monthly-nth",until,count};
+  if(P.FREQ==="MONTHLY"&&iv===1)return {repeat:"monthly",until,count};
+  if(P.FREQ==="YEARLY"&&iv===1)return {repeat:"yearly",until,count};
   const U={DAILY:"d",WEEKLY:"w",MONTHLY:"m",YEARLY:"y"}[P.FREQ];
-  if(U&&!P.BYSETPOS&&!P.BYMONTHDAY&&!(U!=="w"&&P.BYDAY)){const BD=["SU","MO","TU","WE","TH","FR","SA"];const rd=U==="w"&&P.BYDAY?P.BYDAY.split(",").map(x=>BD.indexOf(x.replace(/^[-+\d]+/,""))).filter(x=>x>=0):[];return {repeat:"custom",rint:iv,runit:U,rdays:rd,until}}
-  return {repeat:"unsupported",until};
+  if(U&&!P.BYSETPOS&&!P.BYMONTHDAY&&!(U!=="w"&&P.BYDAY)){const BD=["SU","MO","TU","WE","TH","FR","SA"];const rd=U==="w"&&P.BYDAY?P.BYDAY.split(",").map(x=>BD.indexOf(x.replace(/^[-+\d]+/,""))).filter(x=>x>=0):[];return {repeat:"custom",rint:iv,runit:U,rdays:rd,until,count}}
+  return {repeat:"unsupported",until,count};
 }
 const icsAlarm=tr=>{const m=(tr||"").match(/^(-)?P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?/);if(!m)return -1;const mins=(+(m[2]||0))*10080+(+(m[3]||0))*1440+(+(m[4]||0))*60+(+(m[5]||0));const ok=ALERTS.map(a=>a[0]).filter(x=>x>=0);return ok.reduce((b,x)=>Math.abs(x-mins)<Math.abs(b-mins)?x:b,ok[0])};
 function icsToEvents(list){
@@ -1326,6 +1330,10 @@ function icsToEvents(list){
     if(allDay){if(en&&en.k>addDays(s.k,1))endDate=addDays(en.k,-1)}
     else{if(en){if(en.k>s.k)endDate=en.k;end=en.t}else if(e.dur){const m=e.dur.match(/PT(?:(\d+)H)?(?:(\d+)M)?/);if(m){end=fromMin(Math.min(1439,toMin(s.t)+(+(m[1]||0))*60+(+(m[2]||0))))}}}
     const rp=icsRepeat(e.rrule,s.k);if(rp.repeat==="unsupported"){skipped.unsup++;rp.repeat="none"}
+    if(rp.count&&rp.repeat!=="none"){ /* «after N times»: the date of the N-th occurrence (EXDATEs still count, as in RFC 5545) */
+      const st={daily:1,weekdays:2,weekly:7,biweekly:14,monthly:31,"monthly-nth":35,yearly:366,custom:({d:1,w:7,m:31,y:366}[rp.runit]||7)*(rp.rint||1)}[rp.repeat]||7;
+      const occ=occurrences({date:s.k,repeat:rp.repeat,rint:rp.rint,runit:rp.runit,rdays:rp.rdays},s.k,addDays(s.k,Math.min(36500,rp.count*st*2+62)));
+      rp.until=occ[Math.min(rp.count,occ.length)-1]||""}
     const ex=e.ex.map(x=>{const t=icsTime(x);return t&&t.k}).filter(Boolean);
     const al=e.alarms.map(icsAlarm).filter(x=>x>=0);
     out.push({title:(e.title||"Χωρίς τίτλο").slice(0,200),date:s.k,endDate,start:s.t,end:endDate&&!allDay?end:end,note:(e.note||"").slice(0,4000),location:(e.location||"").slice(0,200),address:"",lat:null,lon:null,url:e.url||"",alert1:al[0]??-1,alert2:al[1]??-1,cat:"",hex:"",repeat:rp.repeat,until:rp.until,...(rp.repeat==="custom"?{rint:rp.rint,runit:rp.runit,rdays:rp.rdays}:{}),exdates:ex,uid:e.uid||""});
@@ -1350,7 +1358,9 @@ function openImport(){
   $("impUndoBox").ontoggle=()=>{if($("impUndoBox").open)drawUndo()};
   $("impFile").onchange=async()=>{
     const f=$("impFile").files[0];if(!f)return;const txt=await f.text();
-    const raw=icsParse(txt);const {out,skipped}=icsToEvents(raw.filter(e=>!(e.rid)));
+    const raw=icsParse(txt),masters={};for(const e of raw)if(!e.rid&&e.rrule&&e.uid)masters[e.uid]=e;
+    for(const e of raw){if(!e.rid)continue;const m=masters[e.uid];if(m)m.ex.push(e.rid);if(e.uid)e.uid=e.uid+"#"+e.rid.v;delete e.rrule} /* an edited single occurrence: hidden in the series, imported on its own */
+    const {out,skipped}=icsToEvents(raw);
     const have=new Set([...Object.values(events),...Object.values(tasks)].map(e=>e.uid).filter(Boolean)),haveKey=new Set(Object.values(events).map(e=>`${e.title}|${e.date}|${e.start||""}`));
     const fresh=out.filter(e=>!(e.uid&&have.has(e.uid))&&!haveKey.has(`${e.title}|${e.date}|${e.start||""}`));
     const T=todayK(),past=fresh.filter(e=>(e.repeat==="none"?(e.endDate||e.date):(e.until||"9999"))<addDays(T,-365)).length;
@@ -1474,6 +1484,7 @@ V.addEventListener("click",e=>{
     openEdit(null,col.dataset.col,{title:"",date:col.dataset.col,endDate:"",start:fromMin(s),end:fromMin(Math.min(s+DUR,1439)),note:"",location:"",address:"",lat:null,lon:null,url:"",alert1:-1,alert2:-1,cat:"",hex:"",repeat:"none",until:""});
     setTimeout(()=>$("fTitle")&&$("fTitle").focus(),40);return;
   }
+  const am=e.target.closest("[data-admore]");if(am){adOpen=am.dataset.admore==="1";tlKey="";render();return}
   const ad=e.target.closest("[data-allday]");if(ad&&e.target===ad){openEdit(null,ad.dataset.allday);return}
   const aj=e.target.closest("[data-agjump]");if(aj){const k=aj.dataset.agjump;const el=[...V.querySelectorAll("[data-agk]")].find(x=>x.dataset.agk===k||(x.dataset.agto&&x.dataset.agk<=k&&k<=x.dataset.agto));if(el){const y=el.getBoundingClientRect().top+scrollY-(isPhone()?70:130);scrollTo({top:y,behavior:"smooth"})}return}
   const v2=e.target.closest("[data-view2]");if(v2){view=v2.dataset.view2;render();return}
