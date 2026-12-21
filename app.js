@@ -531,7 +531,8 @@ function renderQuarter(){
 function chip(e,cls=""){
   const cont=e.sp&&e.i>0, span=e.sp>0;
   const lbl=span?`${cont?"◂ ":""}${iconOf(e)}${esc(e.title)}${e.i<e.sp?" ▸":""}`:`${iconOf(e)}${e.start?`<b>${e.start}</b> `:""}${mk(e)}${esc(dT(e))}`;
-  return `<span class="ev${span?" span":""}${cont?" cont":""} ${cls}" style="--c:${esc(colorOf(e))}" data-ev="${esc(e.id)}" data-occ="${e.occ}" data-day="${e.day}" data-drag="day">${lbl}</span>`;
+  const cc=catOf(e),tip=[e.title,e.start?(e.end?`${e.start}–${e.end}`:e.start):"",e.location||"",cc?cc.name:""].filter(Boolean).join("\n");
+  return `<span class="ev${span?" span":""}${cont?" cont":""} ${cls}" data-tip="${esc(tip)}" style="--c:${esc(colorOf(e))}" data-ev="${esc(e.id)}" data-occ="${e.occ}" data-day="${e.day}" data-drag="day">${lbl}</span>`;
 }
 function renderMonth(){
   const d=parse(cur),y=d.getFullYear(),m=d.getMonth(),cells=cellsFor(y,m),E=byDate(cells[0],cells[cells.length-1]),T=todayK(),mode=curMode();
@@ -718,12 +719,12 @@ function layoutDay(items){
 }
 let tlRange={start:DAY_START,end:DAY_END};
 function fitMonth(){const g=V.querySelector(".month.fill");if(!g||isPhone()||innerWidth<1100)return;const top=g.getBoundingClientRect().top+scrollY;g.style.height=Math.max(480,innerHeight-top-14)+"px"}
-const VIEW_FROM=7,VIEW_TO=19,AD_MAX=3;let tlKey="",tlTop=0,tlAuto=true,adOpen=false;
+const VIEW_FROM=7,VIEW_TO=19,AD_MAX=3,VIEW_OPEN=6.5;let tlKey="",tlTop=0,tlAuto=true,adOpen=false;
 function tlAfter(days){
   const sc=V.querySelector(".tl-scroll");if(!sc)return;
   const hd=sc.querySelector(".hd"),ad=sc.querySelector(".ad"),gut=sc.querySelector(".gut");if(hd)sc.style.setProperty("--hdh",hd.offsetHeight+"px");
   const key=days[0]+"|"+days.length+"|"+view,stick=(hd?hd.offsetHeight:0)+(ad?ad.offsetHeight:0);
-  const target=Math.max(0,(gut?gut.getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop:0)+VIEW_FROM*60*PXM-stick-8);
+  const target=Math.max(0,(gut?gut.getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop:0)+VIEW_OPEN*60*PXM-stick-8);
   if(key!==tlKey||tlAuto){sc.scrollTop=target;tlAuto=true}else sc.scrollTop=tlTop; // keep opening at 07:00 until the user scrolls
   tlKey=key;tlTop=sc.scrollTop;
   sc.addEventListener("scroll",()=>{tlTop=sc.scrollTop;if(Math.abs(sc.scrollTop-target)>2)tlAuto=false},{passive:true});
@@ -759,7 +760,8 @@ function timeline(days){
     for(const it of items){
       const e=it.ev,top=(it.s-minH*60)*PXM,ht=Math.max((it.e-it.s)*PXM,20),w=100/it.cols;
       const sub=[e.end?`${e.start}–${e.end}`:e.start,e.location||e.address||""].filter(Boolean).join(" · ");
-      html+=`<button class="tev" style="--c:${esc(colorOf(e))};top:${top}px;height:${ht}px;left:calc(${it.col*w}% + 2px);width:calc(${w}% - 4px)" data-ev="${esc(e.id)}" data-occ="${e.occ}" data-day="${k}" data-drag="time" aria-label="${esc(e.title+" "+sub)}"><b><span class="tst">${e.start}</span>${iconOf(e)}${mk(e)}${esc(dT(e))}</b>${ht>30&&(e.location||e.address)?`<small>${esc(e.location||e.address)}</small>`:""}</button>`;
+      const cal=catOf(e),tip=[dT(e),sub,cal?cal.name:""].filter(Boolean).join("\n");
+      html+=`<button class="tev${(it.e-it.s)>90?" tall":""}${w<34?" narrow":""}" data-tip="${esc(tip)}" style="--c:${esc(colorOf(e))};top:${top}px;height:${ht}px;left:calc(${it.col*w}% + 2px);width:calc(${w}% - 4px)" data-ev="${esc(e.id)}" data-occ="${e.occ}" data-day="${k}" data-drag="time" aria-label="${esc(e.title+" "+sub)}"><b><span class="tst">${e.start}</span>${iconOf(e)}${mk(e)}${esc(dT(e))}</b>${ht>30&&(e.location||e.address)?`<small>${esc(e.location||e.address)}</small>`:""}</button>`;
     }
     if(n===1){const srt=items.slice().sort((a,b)=>a.s-b.s);let le=null;for(const it of srt){if(le!=null&&it.s-le>=45){const mid=((le+it.s)/2-minH*60)*PXM;html+=`<div class="tgap" style="top:${mid}px">ελεύθερο ${fmtDur(it.s-le)}</div>`}le=Math.max(le??0,it.e)}}
     if(k===T)html+=`<div class="nowline" id="nowline"></div>`;
@@ -1407,9 +1409,9 @@ function openImport(){
 
 async function exportIcs(){
   const name=`planner-${todayK()}.ics`,file=new File([icsText()],name,{type:"text/calendar"});
-  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Planner"});return}}catch(e){if(e.name==="AbortError")return}
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Planner"});bkDone();return}}catch(e){if(e.name==="AbortError")return}
   const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("Το αρχείο αποθηκεύτηκε");
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("Το αρχείο αποθηκεύτηκε");bkDone();
 }
 
 /* ---------- Drag to move (mouse: drag; touch: long press then drag) ---------- */
@@ -1571,3 +1573,22 @@ document.addEventListener("keydown",e=>{
 // refresh "today" after midnight / when coming back to the app
 let lastToday=todayK();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&todayK()!==lastToday){lastToday=todayK();render()}});
+
+/* ---------- v13.8: hover card with the full title (mouse only) ---------- */
+{const tip=document.createElement("div");tip.id="evtip";tip.hidden=true;document.body.appendChild(tip);let tt=null,cur0=null;
+ const hide=()=>{clearTimeout(tt);tip.hidden=true;cur0=null};
+ document.addEventListener("pointerover",e=>{if(e.pointerType!=="mouse")return;const el=e.target.closest("[data-tip]");if(el===cur0)return;hide();if(!el||drag)return;cur0=el;
+  tt=setTimeout(()=>{const t=el.dataset.tip;if(!t)return;tip.innerHTML=t.split("\n").map((l,i)=>i?`<span>${esc(l)}</span>`:`<b>${esc(l)}</b>`).join("");tip.hidden=false;
+   const r=el.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;let x=r.left,y=r.bottom+6;if(x+tw>innerWidth-8)x=innerWidth-8-tw;if(y+th>innerHeight-8)y=r.top-6-th;tip.style.left=Math.max(8,x)+"px";tip.style.top=Math.max(8,y)+"px"},450)});
+ document.addEventListener("pointerdown",hide,true);addEventListener("scroll",hide,true);addEventListener("blur",hide)}
+/* ---------- v13.8: monthly backup reminder (per device; computers only) ---------- */
+function bkMonth(){return todayK().slice(0,7)}
+function bkDone(){try{localStorage.setItem("planner-backup",bkMonth())}catch(e){}const b=document.getElementById("bkbar");if(b)b.remove()}
+function bkCheck(){try{if(matchMedia("(pointer:coarse)").matches||innerWidth<900)return;if(document.getElementById("bkbar"))return;
+  const last=localStorage.getItem("planner-backup")||"",snooze=+localStorage.getItem("planner-backup-snooze")||0;
+  if(last===bkMonth()||Date.now()<snooze)return;if(!Object.keys(events).length)return;
+  const b=document.createElement("div");b.id="bkbar";b.setAttribute("role","status");
+  b.innerHTML=`<span>💾 Ώρα για το μηνιαίο αντίγραφο ασφαλείας.</span><button class="btn primary" data-bk="go">Εξαγωγή τώρα</button><button class="btn" data-bk="later">Αργότερα</button>`;
+  b.onclick=ev=>{const a=ev.target.closest("[data-bk]");if(!a)return;if(a.dataset.bk==="go")exportIcs();else{try{localStorage.setItem("planner-backup-snooze",String(Date.now()+3*864e5))}catch(e){}b.remove()}};
+  document.body.appendChild(b)}catch(e){}}
+setTimeout(bkCheck,4000);setInterval(bkCheck,6*36e5);

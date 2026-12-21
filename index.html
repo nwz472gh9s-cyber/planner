@@ -898,6 +898,24 @@ body:not(.side-on) .tgrid{grid-template-columns:repeat(var(--n2,3),minmax(0,1fr)
 header.bar{-webkit-app-region:drag;app-region:drag;padding-right:calc(100vw - env(titlebar-area-x,0px) - env(titlebar-area-width,100vw))}
 header.bar button,header.bar input,header.bar a,header.bar select,header.bar [role=button],header.bar .seg,header.bar #seg{-webkit-app-region:no-drag;app-region:no-drag}
 }
+
+/* ===== v13.8 ===== */
+/* event text centred vertically; long events (> 1.5 h) keep the title at the top */
+.tev{justify-content:center}
+.tev.tall{justify-content:flex-start}
+/* overlapping events: tighter so the icon and the start of the title show */
+.tev.narrow{padding-left:4px;padding-right:2px}
+.tev.narrow b{font-size:.6875rem;letter-spacing:-.01em}
+.tev.narrow .ic{margin-right:2px}
+/* hover card */
+#evtip{position:fixed;z-index:90;max-width:320px;background:#fff;color:var(--ink);border:1px solid var(--line2);border-radius:10px;padding:8px 11px;box-shadow:0 8px 28px rgba(16,24,40,.16);font-size:.8125rem;line-height:1.35;pointer-events:none;display:grid;gap:2px}
+#evtip[hidden]{display:none}
+#evtip b{font-weight:600;font-size:.875rem}
+#evtip span{color:var(--muted);font-size:.75rem}
+/* backup reminder */
+#bkbar{position:fixed;left:18px;bottom:18px;z-index:70;display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line2);border-radius:14px;padding:8px 10px 8px 14px;box-shadow:0 8px 28px rgba(16,24,40,.16);font-size:.8125rem}
+#bkbar .btn{padding:5px 10px;font-size:.8125rem}
+@media print{#evtip,#bkbar{display:none!important}}
 </style>
 </head>
 <body>
@@ -956,7 +974,7 @@ header.bar button,header.bar input,header.bar a,header.bar select,header.bar [ro
       <button id="mPass">Αλλαγή κωδικού</button>
       <button id="m2fa">Ασφάλεια σύνδεσης (2FA)</button>
       <button id="mLogout">Αποσύνδεση</button>
-      <div class="mver" aria-hidden="true">v13.7</div>
+      <div class="mver" aria-hidden="true">v13.8</div>
     </div>
   </div>
 </div>
@@ -988,7 +1006,7 @@ header.bar button,header.bar input,header.bar a,header.bar select,header.bar [ro
 <div id="modal"></div>
 <div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="toastBtn" hidden>Αναίρεση</button></div>
 
-<script src="i18n.js?v=137"></script><script src="qrcode.js"></script>
-<script type="module" src="app.js?v=137"></script>
+<script src="i18n.js?v=138"></script><script src="qrcode.js"></script>
+<script type="module" src="app.js?v=138"></script>
 </body>
 </html>
