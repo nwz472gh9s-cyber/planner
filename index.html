@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <script>try{var t=localStorage.getItem("planner-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <title>Planner</title>
-<meta name="theme-color" content="#1f5f7a">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -849,6 +849,55 @@ header.bar{z-index:50}.menu,#menu,.mm-menu{z-index:60!important}.scrim{z-index:7
 .tl .hd{display:flex;align-items:center}.tl .hd button.dn{width:100%}.tl .corner{align-items:center}
 .tl .ad,.tl .adl{position:sticky}.tl .ad::before,.tl .adl::before{content:"";position:absolute;left:-1px;right:0;top:0;height:6px;background:#fff}.tl .ad,.tl .ad.green,.tl .adl{background:#f2f3f4!important;box-shadow:none!important}.tl .ad,.tl .adl{padding-top:11px!important}
 .mver{font-size:.6875rem;color:var(--muted);text-align:right;padding:6px 12px 2px;border-top:1px solid var(--line2);margin-top:4px;font-variant-numeric:tabular-nums}
+
+/* ===== v13.7 ===== */
+/* sidebar: «Προσαρμογή στήλης» always at the bottom; tasks and «Επόμενα» scroll inside */
+.side-on .side{overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;margin-bottom:-40px}
+.side .sbox.sb-tasks{display:flex;flex-direction:column;flex:1 1 0;min-height:150px;max-height:none;-webkit-mask-image:none;mask-image:none}
+.side .sbox.sb-tasks.off,.side .sbox.sb-up.off{display:none}
+.side .sb-tasks h4,.side .sb-tasks .tadd{flex:0 0 auto}
+.side .sb-tasks .tlist{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;margin-right:-6px;padding-right:4px}
+.side .sbox.sb-up{display:flex;flex-direction:column;flex:0 1 auto;max-height:30vh;min-height:0;margin-bottom:9px;-webkit-mask-image:none;mask-image:none}
+.side .sbox.sb-up .supl{min-height:0;overflow-y:auto;scrollbar-width:thin;margin-right:-6px;padding-right:4px}
+.side .scfg{flex:0 0 auto;margin-top:auto;padding-top:4px}
+.side .scfgl{max-height:40vh;overflow:auto}
+/* calendar names in one line with … */
+.side .sb-cats .scat{align-items:center}
+.side .sb-cats .scat span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+/* «Επόμενα»: thin colour bar instead of a dot */
+.supc{grid-template-columns:62px 4px minmax(0,1fr)}
+.supc .bub{width:4px;height:22px;border-radius:2px}
+/* «Εργασίες» view on a computer: all groups side by side, each scrolls inside, no page scroll */
+@media (min-width:900px){
+.tview{display:flex;flex-direction:column;gap:10px;height:calc(100dvh - var(--hdr,62px) - 56px);margin-top:10px}
+.tview>*{flex:0 0 auto}
+.tgrid{flex:1 1 auto;min-height:0;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);align-items:stretch;gap:10px}
+.tgroup{display:flex;flex-direction:column;min-height:0;padding:9px 8px 6px 10px}
+.tgroup h3{flex:0 0 auto}
+.tgroup .tlist{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;align-content:start;padding-right:2px}
+.tgrid .trow{grid-template-columns:24px minmax(0,1fr) 20px;gap:4px}
+.tgrid .trow .ck{width:24px;height:30px}
+.tgrid .trow .ck span{width:15px;height:15px;border-width:1.5px}
+.tgrid .tmain{padding:4px 0;min-width:0}
+.tgrid .tt2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;font-size:.8125rem}
+.tgrid .tmain small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.6875rem}
+.tgrid .trow .x{opacity:0}
+.tgrid .trow:hover .x,.tgrid .trow:focus-within .x{opacity:1}
+.tgroup.g-done{max-height:34vh;display:flex;flex-direction:column}
+.tgroup.g-done .tlist{overflow-y:auto;min-height:0}
+}
+/* narrower screens (laptop with the sidebar): two rows */
+@media (min-width:900px) and (max-width:1500px){
+.side-on .tgrid{grid-template-columns:repeat(var(--n2,3),minmax(0,1fr))}
+}
+@media (min-width:900px) and (max-width:1180px){
+body:not(.side-on) .tgrid{grid-template-columns:repeat(var(--n2,3),minmax(0,1fr))}
+}
+/* installed app on Windows/Mac: the planner header takes the title-bar strip */
+@media (display-mode:window-controls-overlay){
+header.bar{-webkit-app-region:drag;app-region:drag;padding-right:calc(100vw - env(titlebar-area-x,0px) - env(titlebar-area-width,100vw))}
+header.bar button,header.bar input,header.bar a,header.bar select,header.bar [role=button],header.bar .seg,header.bar #seg{-webkit-app-region:no-drag;app-region:no-drag}
+}
 </style>
 </head>
 <body>
@@ -907,7 +956,7 @@ header.bar{z-index:50}.menu,#menu,.mm-menu{z-index:60!important}.scrim{z-index:7
       <button id="mPass">Αλλαγή κωδικού</button>
       <button id="m2fa">Ασφάλεια σύνδεσης (2FA)</button>
       <button id="mLogout">Αποσύνδεση</button>
-      <div class="mver" aria-hidden="true">v13.6</div>
+      <div class="mver" aria-hidden="true">v13.7</div>
     </div>
   </div>
 </div>
@@ -939,7 +988,7 @@ header.bar{z-index:50}.menu,#menu,.mm-menu{z-index:60!important}.scrim{z-index:7
 <div id="modal"></div>
 <div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="toastBtn" hidden>Αναίρεση</button></div>
 
-<script src="i18n.js?v=136"></script><script src="qrcode.js"></script>
-<script type="module" src="app.js?v=136"></script>
+<script src="i18n.js?v=137"></script><script src="qrcode.js"></script>
+<script type="module" src="app.js?v=137"></script>
 </body>
 </html>
