@@ -1149,6 +1149,48 @@ input.wdover{position:absolute!important;inset:0!important;left:0!important;top:
 /* icon search */
 .icsearch{width:100%;margin:0 0 6px}
 .icb[hidden],.icg[hidden]{display:none!important}
+/* ===== v14.1: lighter event card on the phone ===== */
+.lmorebtn{display:none}
+.evmore{display:contents}
+.tb-seg button .tbn{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 4px;margin-left:3px;border-radius:999px;background:var(--accent);color:#fff;font-style:normal;font-size:.62rem;font-weight:700;vertical-align:1px}
+.tb-seg button .tbn.late{background:#d93a2f}
+.tb-seg button[data-view="tasks"]{color:var(--ink);position:relative;overflow:visible;white-space:nowrap}
+.tb-seg button[data-view="tasks"] .tbn{position:absolute;top:-9px;right:-4px;margin:0;box-shadow:0 0 0 2px var(--surface)}
+.tb-seg{overflow:visible}
+@media (max-width:700px){
+  .lmorebtn{display:flex;width:100%;border:0;border-top:1px solid #e8edf0;background:none;font:inherit;text-align:left;cursor:pointer;color:inherit}
+  .lmorebtn[hidden]{display:none}
+  .lmorebtn .kbd{color:#8a949c;font-size:.75rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .evmore{display:none}.evmore.open{display:block}
+  .dlg.evdlg{padding:12px 12px 10px}
+  .dlg.evdlg .evtop{padding-left:8px;gap:6px;border-left-width:3px}
+  .dlg .evtop .evtitle{font-size:1.15rem!important;min-height:36px!important;padding:2px 6px!important}
+  .evflags{gap:4px}.flag{padding:2px 8px;font-size:.72rem}
+  .evcard .lrow{min-height:38px;padding:3px 10px;gap:8px}
+  .evcard .lic svg{width:16px;height:16px}
+  .dlg .evcard .lname,.dlg .evcard .lrow .fieldlbl,.dlg .evcard .icfield>.fieldlbl,.dlg .evcard .alertbox>.fieldlbl{font-size:.85rem!important;flex:0 0 92px!important;width:92px}
+  .evcard .alertbox{grid-template-columns:92px minmax(0,1fr) 24px!important}
+  .dlg .evcard .lrow select,.dlg .evcard .lrow input.lline,.evwhen .wpart{font-size:16px}
+  /* when-card: no labels, icons are enough */
+  .evwhen .lrow>.lname{display:none}
+  .evwhen .lrow{flex-wrap:nowrap!important}
+  .evwhen .wline{flex:1 1 auto}
+  .evwhen .wlink{margin:0 0 0 auto!important;font-size:.75rem;flex:none}
+  .evwhen .wdur{margin:0 0 0 auto!important;flex:none!important;gap:3px}
+  .evwhen .wdur button{padding:1px 7px;font-size:.7rem}
+  .evwhen .lrow:has(#fAllDay) .lgrow{display:none}
+  .evwhen .lrow:has(#fAllDay)>label.lname{display:block;flex:1 1 auto!important;width:auto;font-weight:400!important;color:#26313a!important}
+  .evcard.evwhen{margin:6px 0 2px}
+  .evcats{padding:2px 0 6px 4px}
+  .evf .cats{gap:4px}
+  .evf .cats label{padding:2px 8px;font-size:.74rem}
+  .evcard textarea.nbox{min-height:40px!important}
+  .evcard .lnote{padding-top:5px;padding-bottom:5px}
+  .evdlg .actions{margin-top:6px}
+  .evdlg .actions .btn{min-height:38px;padding:6px 12px}
+  .btn.ghost-del{width:38px!important;height:38px!important}
+  .dlg.evdlg form{gap:6px}
+}
 </style>
 </head>
 <body>
@@ -1207,7 +1249,7 @@ input.wdover{position:absolute!important;inset:0!important;left:0!important;top:
       <button id="mPass">Αλλαγή κωδικού</button>
       <button id="m2fa">Ασφάλεια σύνδεσης (2FA)</button>
       <button id="mLogout">Αποσύνδεση</button>
-      <div class="mver" aria-hidden="true">v14.0</div>
+      <div class="mver" aria-hidden="true">v14.1</div>
     </div>
   </div>
 </div>
@@ -1239,7 +1281,7 @@ input.wdover{position:absolute!important;inset:0!important;left:0!important;top:
 <div id="modal"></div>
 <div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="toastBtn" hidden>Αναίρεση</button></div>
 
-<script src="i18n.js?v=140"></script><script src="qrcode.js"></script>
-<script type="module" src="app.js?v=140"></script>
+<script src="i18n.js?v=141"></script><script src="qrcode.js"></script>
+<script type="module" src="app.js?v=141"></script>
 </body>
 </html>
