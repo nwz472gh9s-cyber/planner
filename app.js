@@ -974,11 +974,12 @@ function wireHex(){const b=$("fHexBtn");if(!b)return;const box=$("fHexBox");
   b.onclick=()=>{box.hidden=!box.hidden;b.setAttribute("aria-expanded",!box.hidden)};
   box.addEventListener("change",upd);box.addEventListener("input",upd);M.querySelector(".evcats").addEventListener("change",upd);upd()}
 /* ---------- Event editor ---------- */
+const defCat=()=>(cats.find(c=>(c.name||"").trim().toLowerCase()==="άλλο")||{}).id||"";
 function openEdit(id,occ,preset){
   if(id&&String(id).startsWith("task:"))return openTask(String(id).slice(5));
   const src=id?events[id]:null;
   const bDate=occ||(view==="year"?todayK():cur),nowM=new Date().getHours()*60+new Date().getMinutes(),bStart=bDate===todayK()&&nowM<23*60?fromMin(Math.ceil((nowM+1)/60)*60):"09:00";
-  const base=preset||{title:"",date:bDate,endDate:"",start:bStart,end:fromMin(Math.min(1439,toMin(bStart)+DUR)),note:"",location:"",address:"",lat:null,lon:null,url:"",alert1:-1,alert2:-1,cat:"",hex:"",repeat:"none",until:""};
+  const base=preset||{title:"",date:bDate,endDate:"",start:bStart,end:fromMin(Math.min(1439,toMin(bStart)+DUR)),note:"",location:"",address:"",lat:null,lon:null,url:"",alert1:-1,alert2:-1,cat:defCat(),hex:"",repeat:"none",until:""};
   const ev=src||base;
   const series=isSeries(src), shownDate=series&&occ?occ:ev.date, sp=spanOf(ev), shownEnd=sp?addDays(shownDate,sp):"";
   const hex=ev.hex||(typeof ev.color==="number"&&!ev.cat?LEGACY[ev.color]:"");
@@ -987,7 +988,7 @@ function openEdit(id,occ,preset){
   dlg(`<span id="dlgTT">${ev.title?esc(ev.title):"Νέο event"}</span>`,"",`${holiBox(shownDate)}
     <form id="f" novalidate class="evf">
       <div class="evtop" id="evTop" style="--c:${esc(col0)}"><input id="fTitle" class="evtitle" required maxlength="120" value="${esc(ev.title)}" placeholder="Νέο event" aria-label="Τίτλος" autocomplete="off">
-      ${id?`<div class="evflags"><button type="button" class="flag fdone ${isDone({...ev,occ})?"on":""}" id="fDone" title="${isSeries(ev)?"Μόνο για αυτή τη φορά":"Ολοκληρώθηκε"}">✓ <span>Ολοκληρώθηκε</span></button><button type="button" class="flag fimp ${isImp({...ev,occ})?"on":""}" id="fImp">❗ ${ev.imp&&isSeries(ev)?"Σημαντικό (σειρά)":"Σημαντικό"}</button></div>`:""}</div>
+      ${id?`<div class="evflags"><button type="button" class="flag fdone ${isDone({...ev,occ})?"on":""}" id="fDone" title="${isSeries(ev)?"Μόνο για αυτή τη φορά":"Ολοκληρώθηκε"}">✓ <span>Ολοκληρώθηκε</span></button><button type="button" class="flag fimp ${isImp({...ev,occ})?"on":""}" id="fImp">❗ ${ev.imp&&isSeries(ev)?"Σημαντικό (σειρά)":"Σημαντικό"}</button></div>`:`<div class="evflags"><button type="button" class="flag fimp ${ev.imp?"on":""}" id="fImpNew" aria-pressed="${!!ev.imp}">❗ Σημαντικό</button></div>`}</div>
       <div class="evcard evwhen" id="evWhen">
         <div class="lrow"><span class="lic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="lname">Ημερομηνία</span><div class="lgrow wline"><span><button type="button" class="wpart wdate" id="wDate"></button><span id="wEndWrap" ${shownEnd?"":"hidden"}><span class="wsep">έως</span><button type="button" class="wpart wdate" id="wEndDate"></button><button type="button" class="wx" id="wEndX" aria-label="Μία μέρα" title="Μία μέρα">×</button></span></span></div><button type="button" class="wlink" id="wMulti" ${shownEnd?"hidden":""} title="Για ένα event που κρατάει συνεχόμενες μέρες, π.χ. συνέδριο ή άδεια">Λήγει άλλη μέρα</button></div>
         <div class="lrow" id="wTimes" ${ev.start?"":"hidden"}><span class="lic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="lname">Ώρα</span><div class="lgrow wline"><span><button type="button" class="wpart" id="wStart"></button><span class="wsep">–</span><button type="button" class="wpart" id="wEnd"></button></span></div><span class="wdur" id="wDur"><button type="button" data-dur="30">30′</button><button type="button" data-dur="60">1 ώρα</button><button type="button" data-dur="120">2 ώρες</button></span></div>
@@ -1051,6 +1052,7 @@ function openEdit(id,occ,preset){
     if(isSeries(e0)){const set=new Set(e0.doneOcc||[]);set.has(occ)?set.delete(occ):set.add(occ);ne={...e0,doneOcc:[...set]}}else ne={...e0,done:!e0.done};
     saveEvent(id,ne);close();toast(isDone({...ne,occ})?"Ολοκληρώθηκε ✓":"Ξανά σε εκκρεμότητα")};
   const impSave=ne=>{saveEvent(id,ne);close();toast(isImp({...ne,occ})?(ne.imp&&isSeries(ne)?"Όλη η σειρά σημειώθηκε ως σημαντική ❗":"Σημειώθηκε ως σημαντικό ❗"):"Δεν είναι πια σημαντικό")};
+  if($("fImpNew"))$("fImpNew").onclick=e=>{const b=e.currentTarget,on=b.classList.toggle("on");b.setAttribute("aria-pressed",on)};
   if($("fImp"))$("fImp").onclick=()=>{const e0=events[id];if(!e0)return;
     if(!isSeries(e0))return impSave({...e0,imp:!e0.imp,impBy:"user"});
     if(e0.imp)return impSave({...e0,imp:false,impOcc:[]});
@@ -1080,7 +1082,7 @@ function openEdit(id,occ,preset){
     if(d.until&&d.until<d.date)return err("Η ημερομηνία «Μέχρι» είναι πριν την αρχή της επανάληψης.");
     if(d.url&&!safeUrl(d.url))return err("Ο σύνδεσμος δεν είναι σωστός.");
     if(d.url)d.url=safeUrl(d.url);
-    if(!id){const ft=preset&&preset.fromTask,nd={...d,exdates:[],...(preset&&preset.imp?{imp:true,impBy:"user"}:{})};const nid=newId("e");saveEvent(nid,nd);close();
+    if(!id){const ft=preset&&preset.fromTask,nd={...d,exdates:[],...($("fImpNew")&&$("fImpNew").classList.contains("on")?{imp:true,impBy:"user"}:{})};const nid=newId("e");saveEvent(nid,nd);close();
       if(ft&&tasks[ft]){const bak={...tasks[ft]};removeTask(ft);toast("Έγινε event και η εργασία έφυγε",()=>{removeEvent(nid);saveTask(ft,bak)})}else toast("Προστέθηκε");return}
     if(!series){saveEvent(id,{...src,...d,exdates:[]});close();toast("Αποθηκεύτηκε");return}
     $("conf").innerHTML=`<div class="msg info">Αλλαγή σε: <button type="button" class="btn" id="sOne">Μόνο αυτή τη φορά</button><button type="button" class="btn primary" id="sAll">Όλη τη σειρά</button></div>`;
@@ -1543,7 +1545,7 @@ V.addEventListener("click",e=>{
   const col=e.target.closest("[data-col]");
   if(col&&e.target===col){
     const r=col.getBoundingClientRect(),m=tlRange.start*60+(e.clientY-r.top)/PXM,s=Math.max(0,Math.min(1410,Math.floor(m/30)*30));
-    openEdit(null,col.dataset.col,{title:"",date:col.dataset.col,endDate:"",start:fromMin(s),end:fromMin(Math.min(s+DUR,1439)),note:"",location:"",address:"",lat:null,lon:null,url:"",alert1:-1,alert2:-1,cat:"",hex:"",repeat:"none",until:""});
+    openEdit(null,col.dataset.col,{title:"",date:col.dataset.col,endDate:"",start:fromMin(s),end:fromMin(Math.min(s+DUR,1439)),note:"",location:"",address:"",lat:null,lon:null,url:"",alert1:-1,alert2:-1,cat:defCat(),hex:"",repeat:"none",until:""});
     setTimeout(()=>$("fTitle")&&$("fTitle").focus(),40);return;
   }
   const am=e.target.closest("[data-admore]");if(am){adOpen=am.dataset.admore==="1";tlKey="";render();return}

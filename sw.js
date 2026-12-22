@@ -1,7 +1,7 @@
 // Planner service worker: keeps the app itself available offline.
 // Events are kept offline by Firestore's own local cache, not here.
-const CACHE = "planner-v141";
-const SHELL = ["./", "./index.html", "./app.js?v=141", "./qrcode.js","./i18n.js?v=141", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
+const CACHE = "planner-v142";
+const SHELL = ["./", "./index.html", "./app.js?v=142", "./qrcode.js","./i18n.js?v=142", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 const CACHEABLE_HOSTS = ["www.gstatic.com", "fonts.googleapis.com", "fonts.gstatic.com"];
 
 self.addEventListener("install", e => {
