@@ -176,8 +176,8 @@ const ICONS={
   sparkle:["Νέο / ιδέα",'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>'],
   bulb:["Ιδέα",'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>']
 };
-const ICON_GROUPS=[["Βασικά", ["moon", "steth", "wave", "cap", "mic", "people", "plane", "heart", "gift", "check", "dot", "book", "brain", "baby", "home", "cart", "paw", "run", "phone", "star", "pin", "doc", "cal"]], ["Ιατρικά", ["syringe", "pill", "hospital", "cross", "thermo", "ecg", "micro", "dna", "eye", "ear", "neuron", "bed", "ambul", "clip", "vial", "wheel"]], ["Δουλειά & διδασκαλία", ["brief", "present", "pen", "laptop", "mail", "video", "chat", "grad", "flask", "chart", "folder", "print", "sign", "award", "mega"]], ["Χρόνος & οργάνωση", ["clock", "alarm", "bell", "hourgl", "flag", "target", "list", "warn", "lock", "key", "repeat", "cloud"]], ["Χρήματα & διοικητικά", ["money", "card", "bank", "receipt", "euro", "car", "wrench", "shield", "building"]], ["Σπίτι & ελεύθερος χρόνος", ["cup", "food", "basket", "plant", "broom", "shirt", "scissor", "cat", "dog", "family", "music", "film", "theater", "camera", "palette", "game"]], ["Υγεία & ευεξία", ["yoga", "bike", "swim", "apple", "sleep", "tooth", "glasses"]], ["Ταξίδια & μέρη", ["globe", "suitcase", "train", "ship", "beach", "mount", "map", "church"]], ["Γιορτές & άλλα", ["cake", "party", "tree", "sun", "bolt", "sparkle", "bulb"]]];
-const iconGrid=(cur,attr)=>`<div class="icgroups">${ICON_GROUPS.map(([g,ks])=>`<div class="icg"><h5>${g}</h5><div class="icgrid">${ks.filter(k=>ICONS[k]).map(k=>`<button type="button" class="icb${k===cur?" on":""}" ${attr}="${k}" title="${esc(ICONS[k][0])}" aria-label="${esc(ICONS[k][0])}">${svgI(k,20)}</button>`).join("")}</div></div>`).join("")}</div>`;
+const ICON_GROUPS=[["Βασικά", ["moon", "steth", "wave", "cap", "mic", "people", "plane", "heart", "gift", "check", "dot", "book", "brain", "baby", "home", "cart", "car", "wrench", "paw", "run", "phone", "star", "pin", "doc", "cal"]], ["Ιατρικά", ["syringe", "pill", "hospital", "cross", "thermo", "ecg", "micro", "dna", "eye", "ear", "neuron", "bed", "ambul", "clip", "vial", "wheel"]], ["Δουλειά & διδασκαλία", ["brief", "present", "pen", "laptop", "mail", "video", "chat", "grad", "flask", "chart", "folder", "print", "sign", "award", "mega"]], ["Χρόνος & οργάνωση", ["clock", "alarm", "bell", "hourgl", "flag", "target", "list", "warn", "lock", "key", "repeat", "cloud"]], ["Χρήματα & διοικητικά", ["money", "card", "bank", "receipt", "euro", "shield", "building"]], ["Σπίτι & ελεύθερος χρόνος", ["cup", "food", "basket", "plant", "broom", "shirt", "scissor", "cat", "dog", "family", "music", "film", "theater", "camera", "palette", "game"]], ["Υγεία & ευεξία", ["yoga", "bike", "swim", "apple", "sleep", "tooth", "glasses"]], ["Ταξίδια & μέρη", ["globe", "suitcase", "train", "ship", "beach", "mount", "map", "church"]], ["Γιορτές & άλλα", ["cake", "party", "tree", "sun", "bolt", "sparkle", "bulb"]]];
+const iconGrid=(cur,attr)=>`<div class="icgroups">${`<input type="search" class="icsearch" data-icsearch placeholder="Αναζήτηση εικονιδίου, π.χ. αυτοκίνητο" aria-label="Αναζήτηση εικονιδίου" autocomplete="off">`+ICON_GROUPS.map(([g,ks])=>`<div class="icg"><h5>${g}</h5><div class="icgrid">${ks.filter(k=>ICONS[k]).map(k=>`<button type="button" class="icb${k===cur?" on":""}" ${attr}="${k}" title="${esc(ICONS[k][0])}" aria-label="${esc(ICONS[k][0])}" data-kw="${esc(icKw(k))}">${svgI(k,20)}</button>`).join("")}</div></div>`).join("")}</div>`;
 const DEF_ICON={"c-efim":"moon","c-iatr":"steth","c-heg":"wave","c-math":"cap","c-syn":"mic","c-meet":"people","c-adeia":"plane","c-pers":"heart","c-bday":"gift","c-done":"check","c-other":"dot"};
 const svgI=(k,sz=14)=>ICONS[k]?`<svg class="ic" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k][1]}</svg>`:"";
 const catIcon=c=>c?(c.icon||DEF_ICON[c.id]||""):"";
@@ -882,7 +882,8 @@ function wireDate(id,onChange){
   t.addEventListener("input",()=>{const k=fromEU(t.value);if(k){n.value=k;onChange&&onChange(k)}});
   t.addEventListener("blur",()=>{const k=fromEU(t.value);if(k)t.value=toEU(k)});
   n.addEventListener("change",()=>{if(n.value){t.value=toEU(n.value);onChange&&onChange(n.value)}});
-  t.parentNode.querySelector("[data-pick]").onclick=()=>{try{n.showPicker()}catch(e){n.style.pointerEvents="auto";n.focus();n.click();n.style.pointerEvents="none"}};
+  const pk=t.parentNode.querySelector("[data-pick]");pk.onclick=()=>{try{n.showPicker()}catch(e){const pe=n.style.pointerEvents;n.style.pointerEvents="auto";n.focus();n.click();n.style.pointerEvents=pe}};
+  if(matchMedia("(pointer:coarse)").matches&&!n.classList.contains("wdover")&&!t.closest(".whidden")){const w=document.createElement("span");w.className="wdwrap";pk.parentNode.insertBefore(w,pk);w.appendChild(pk);n.classList.add("wdover");n.removeAttribute("tabindex");n.removeAttribute("aria-hidden");w.appendChild(n)}
 }
 const readDate=id=>{const v=$(id).value.trim();if(!v)return "";return fromEU(v)};
 function timeField(id,label,value){
@@ -930,15 +931,23 @@ const mapLinks=(addr,lat,lon)=>{
 };
 const safeUrl=u=>{try{const x=new URL(/^https?:\/\//i.test(u)?u:"https://"+u);return /^https?:$/.test(x.protocol)?x.href:""}catch(e){return ""}};
 
+/* ---------- v14.0: icon search ---------- */
+const IC_KW={car:"αμάξι αμαξι αυτοκινητο συνεργειο σερβις service κτεο οδηγηση βενζινη",wrench:"συνεργειο σερβις service μαστορας τεχνικος επισκευη κτεο",home:"σπιτι οικια",cart:"ψωνια σουπερ μαρκετ",plane:"ταξιδι αδεια διακοπες πτηση",steth:"ιατρειο γιατρος",money:"λεφτα πληρωμη λογαριασμος",card:"πληρωμη τραπεζα",tooth:"οδοντιατρος δοντι",glasses:"οπτικος γυαλια",dog:"σκυλος κτηνιατρος",cat:"γατα κτηνιατρος",paw:"κατοικιδιο κτηνιατρος",baby:"μωρο παιδι",cake:"γενεθλια τουρτα",gift:"δωρο γενεθλια",phone:"τηλεφωνο κληση",mail:"email γραμμα",hospital:"νοσοκομειο",doc:"εγγραφο χαρτι",bank:"τραπεζα",receipt:"αποδειξη τιμολογιο εφορια",building:"υπηρεσια δημοσιο",shield:"ασφαλεια ασφαλιστηριο",scissor:"κομμωτηριο κουρεμα",shirt:"ρουχα καθαριστηριο",broom:"καθαρισμα",food:"φαγητο εστιατοριο",cup:"καφες",run:"τρεξιμο γυμναστικη",yoga:"γιογκα γυμναστικη",bike:"ποδηλατο",swim:"κολυμβηση πισινα"};
+const icNorm=t=>(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ς/g,"σ");
+const icKw=k=>icNorm((ICONS[k]?ICONS[k][0]:"")+" "+(IC_KW[k]||"")+" "+k);
+document.addEventListener("input",e=>{const q=e.target.closest&&e.target.closest("[data-icsearch]");if(!q)return;const box=q.parentNode,v=icNorm(q.value.trim());
+  box.querySelectorAll(".icb").forEach(b=>{b.hidden=!!v&&!(b.dataset.kw||"").includes(v)});
+  box.querySelectorAll(".icg").forEach(g=>{g.hidden=!!v&&!g.querySelector(".icb:not([hidden])")})});
 /* ---------- v13.9: date and time as one line of text ---------- */
 const TRASH='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>';
 function icDef(){const b=$("fIcBtn");if(!b||$("fIcon").value)return;const ci=(M.querySelector('input[name="cat"]:checked')||{}).value||"",c=cats.find(x=>x.id===ci),k=c?catIcon(c):"";b.innerHTML=svgI(k,18)||'<span class="icdef"></span>'}
 function wShort(k){const d=parse(k);return `${DOW_LONG[d.getDay()]} ${d.getDate()} ${MONTHS_SH[d.getMonth()]} ${d.getFullYear()}`}
 function wLine(){const d=readDate("fDate"),e=readDate("fEndDate");if($("wDate"))$("wDate").textContent=d?wShort(d):"Διάλεξε μέρα";if($("wEndDate"))$("wEndDate").textContent=e?wShort(e):"…";
   if($("wStart")){$("wStart").textContent=readTime("fStart")||"--:--";$("wEnd").textContent=readTime("fEnd")||"--:--"}}
-function pickDate(id){const n=$(id+"_n");try{n.showPicker()}catch(e){n.style.pointerEvents="auto";n.focus();n.click();n.style.pointerEvents="none"}}
+function pickDate(id){const n=$(id+"_n");try{n.showPicker()}catch(e){const pe=n.style.pointerEvents;n.style.pointerEvents="auto";n.focus();n.click();n.style.pointerEvents=pe}}
 function wireWhen(){
   const pop=$("tPop");
+  if(matchMedia("(pointer:coarse)").matches){for(const [b,id] of [["wDate","fDate"],["wEndDate","fEndDate"]]){const btn=$(b),n=$(id+"_n");if(!btn||!n)continue;const w=document.createElement("span");w.className="wdwrap";btn.parentNode.insertBefore(w,btn);w.appendChild(btn);n.classList.add("wdover");n.removeAttribute("tabindex");n.removeAttribute("aria-hidden");n.setAttribute("aria-label",btn.id==="wDate"?"Ημερομηνία":"Έως");w.appendChild(n)}}
   $("wDate").onclick=()=>pickDate("fDate");$("wEndDate").onclick=()=>pickDate("fEndDate");
   $("fEndDate_n").addEventListener("change",wLine);
   $("wMulti").onclick=()=>{$("wEndWrap").hidden=false;$("wMulti").hidden=true;const d=readDate("fDate");if(d&&!readDate("fEndDate")){$("fEndDate").value=toEU(addDays(d,1));$("fEndDate_n").value=addDays(d,1)}wLine();pickDate("fEndDate")};

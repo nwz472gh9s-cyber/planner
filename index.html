@@ -1134,6 +1134,21 @@ input.swt:checked::after{left:18px}
 .tcreated{margin:2px 0 0 4px}
 .lshort{display:none}
 @media (max-width:700px){.lfull{display:none}.lshort{display:inline}}
+/* ===== v14.0 ===== */
+/* dialogs never taller or wider than the screen (iPhone) */
+.scrim{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.scrim>.dlg{justify-self:center;align-self:center;max-height:100%;max-height:min(100%,calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)));min-width:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.evlist,.evcard,.evcats,.evwhen{min-width:0;max-width:100%}
+.lic{flex:0 0 20px!important;min-width:20px}
+.lrow:has(.palbox:not([hidden])){flex-wrap:wrap!important}
+.evcard .icfield{min-width:0;flex-wrap:wrap}
+.evcard .icfield .palbox{flex:0 0 100%;margin:6px 0 4px;min-width:0}
+/* touch: the real date input sits over the date text */
+.wdwrap{position:relative;display:inline-block}
+input.wdover{position:absolute!important;inset:0!important;left:0!important;top:0!important;pointer-events:auto!important;width:100%!important;height:100%!important;opacity:0;color:transparent;z-index:2;font-size:16px!important;border:0!important;padding:0!important;margin:0;min-height:0!important;-webkit-appearance:none;appearance:none;cursor:pointer;background:none!important}
+/* icon search */
+.icsearch{width:100%;margin:0 0 6px}
+.icb[hidden],.icg[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -1192,7 +1207,7 @@ input.swt:checked::after{left:18px}
       <button id="mPass">Αλλαγή κωδικού</button>
       <button id="m2fa">Ασφάλεια σύνδεσης (2FA)</button>
       <button id="mLogout">Αποσύνδεση</button>
-      <div class="mver" aria-hidden="true">v13.9</div>
+      <div class="mver" aria-hidden="true">v14.0</div>
     </div>
   </div>
 </div>
@@ -1224,7 +1239,7 @@ input.swt:checked::after{left:18px}
 <div id="modal"></div>
 <div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="toastBtn" hidden>Αναίρεση</button></div>
 
-<script src="i18n.js?v=139"></script><script src="qrcode.js"></script>
-<script type="module" src="app.js?v=139"></script>
+<script src="i18n.js?v=140"></script><script src="qrcode.js"></script>
+<script type="module" src="app.js?v=140"></script>
 </body>
 </html>
