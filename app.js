@@ -671,16 +671,25 @@ function openTask(id,preset){
 
 /* ----- Desktop sidebar ----- */
 let lastCalView="month";let sideOn=true,sideMonth=null,sideCfgOpen=false;
+const VNAME={year:"Έτος",quarter:"Τρίμηνο",month:"Μήνας",week:"Εβδομάδα",day:"Ημέρα",agenda:"Λίστα",tasks:"Εργασίες"};
+let sideV={};try{sideV=JSON.parse(localStorage.getItem("planner-sidev")||"{}")}catch(e){}
+const vkey=()=>VNAME[view]?view:"month";
+const sideCfgOf=()=>{const k=vkey();if(!sideV[k])sideV[k]={on:sideOn?1:0,...sideCfg};return sideV[k]};
+const saveSideV=()=>{try{localStorage.setItem("planner-sidev",JSON.stringify(sideV))}catch(e){}};
 let sideCfg={cal:1,cats:1,tasks:1,up:0};try{Object.assign(sideCfg,JSON.parse(localStorage.getItem("planner-sidecfg")||"{}"));if(!localStorage.getItem("planner-up136")){sideCfg.up=0;localStorage.setItem("planner-up136","1");localStorage.setItem("planner-sidecfg",JSON.stringify(sideCfg))}}catch(e){}try{sideOn=localStorage.getItem("planner-side")!=="0"}catch(e){}
 const sideWanted=()=>innerWidth>=1100;
+const GEAR=`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>`;
 function renderSide(){
-  document.body.classList.toggle("side-on",sideOn);$("sideBtn").setAttribute("aria-pressed",sideOn);
-  const S=$("side");if(!sideOn||!sideWanted()){S.innerHTML="";return}
+  const sideCfg=sideCfgOf(),sOn=!!sideCfg.on;
+  document.body.classList.toggle("side-on",sOn);$("sideBtn").setAttribute("aria-pressed",sOn);
+  const S=$("side");if(!sOn||!sideWanted()){S.innerHTML="";return}
   const T=todayK(),base=sideMonth||cur,d=parse(base),y=d.getFullYear(),m=d.getMonth(),cells=cellsFor(y,m),E=byDate(cells[0],cells[cells.length-1]);
   const wk0=view==="week"?mondayOf(cur):null,wk1=wk0?addDays(wk0,6):null;
   if(view!=="tasks")lastCalView=view;
   const ot0=openTasks().length;
-  let h=`<div class="snav" role="group" aria-label="Μετάβαση"><button data-snav="cal" aria-pressed="${view!=="tasks"}">${svgI("cal",17)}<span>Ημερολόγιο</span></button><button data-snav="tasks" aria-pressed="${view==="tasks"}">${svgI("check",17)}<span>Εργασίες</span>${ot0?`<i>${ot0}</i>`:""}</button></div>`;
+  let h=`<div class="snav" role="group" aria-label="Μετάβαση"><button data-snav="cal" aria-pressed="${view!=="tasks"}">${svgI("cal",17)}<span>Ημερολόγιο</span></button><button data-snav="tasks" aria-pressed="${view==="tasks"}">${svgI("check",17)}<span>Εργασίες</span>${ot0?`<i>${ot0}</i>`:""}</button><button class="scfgb" data-scfg aria-expanded="${sideCfgOpen}" title="Τι δείχνει η στήλη" aria-label="Τι δείχνει η στήλη">${GEAR}</button></div>`;
+  const SC=[["cal","Μικρό ημερολόγιο"],["cats","Ημερολόγια και σετ"],["tasks","Εργασίες"],["up","Επόμενα events"]];
+  if(sideCfgOpen)h+=`<div class="scfg"><div class="scfgh">Στη στήλη, στην προβολή <b>${VNAME[vkey()]}</b>:</div><div class="scfgl">${SC.map(([k2,l])=>`<label class="chk"><input type="checkbox" data-sc="${k2}" ${sideCfg[k2]?"checked":""}> ${l}</label>`).join("")}</div><div class="scfgn">Κάθε προβολή θυμάται τις δικές της επιλογές. Το κουμπί πάνω αριστερά κρύβει όλη τη στήλη.</div></div>`;
   h+=`<div class="sbox${sideCfg.cal?"":" off"}"><div class="minihead"><button class="btn icon" data-smini="${m===0?key(y-1,11,1):key(y,m-1,1)}" aria-label="Προηγούμενος μήνας">‹</button><span>${MONTHS[m]} ${y}</span><button class="btn icon" data-smini="${m+1>11?key(y+1,0,1):key(y,m+1,1)}" aria-label="Επόμενος μήνας">›</button></div><div class="minical">${DOW.map(x=>`<span class="dow">${x}</span>`).join("")}${cells.map(c=>`<button data-sgo="${c}" class="${[c===cur&&view!=="week"?"sel":"",wk0&&c>=wk0&&c<=wk1?"wk":"",c===T?"today":"",greenK(c)?"green":"",+c.slice(5,7)-1!==m?"out":"",(E[c]||[]).length?"has":""].join(" ")}">${+c.slice(8)}</button>`).join("")}</div></div>`;
   h+=`<div class="sbox sb-cats${sideCfg.cats?"":" off"}"><h4>Ημερολόγια <button data-smanage>Επεξεργασία</button></h4><span class="sets" role="group" aria-label="Σετ ημερολογίων">${SETS.map(([id,lb])=>`<button class="setb" data-set="${id}" aria-pressed="${id===curSet}">${lb}</button>`).join("")}</span><button class="impf" data-imponly aria-pressed="${impOnly}">❗ Μόνο σημαντικά</button>${UC().map(c=>{const inSet=curSet==="all"||grpOf(c)===curSet||grpOf(c)==="b";return `<button class="scat${inSet?"":" dim"}" title="${esc(c.name)}" data-chip="${esc(c.id)}" style="--c:${esc(c.color)}" aria-pressed="${c.show!==false}"><span class="bx${c.show!==false?" on":""}"></span>${svgI(catIcon(c),15)}<span>${esc(c.name)}</span></button>`}).join("")}</div>`;
   const ot=openTasks(),late=ot.filter(t=>taskBucket(t,T)==="late"),BO=Object.fromEntries(BUCKETS.map(([b],i)=>[b,i]));
@@ -690,10 +699,8 @@ function renderSide(){
   const now=nowDate(),nm=now.getHours()*60+now.getMinutes(),UE=byDate(T,addDays(T,14)),up=[];
   for(let i=0;i<=14&&up.length<5;i++){const k=addDays(T,i);for(const e of (UE[k]||[])){if(e.sp&&e.i>0)continue;if(i===0&&e.start&&!e.sp&&(e.end?toMin(e.end):toMin(e.start)+DUR)<nm)continue;up.push(e);if(up.length>=5)break}}
   h+=`<div class="sbox sb-up${sideCfg.up?"":" off"}"><h4>Επόμενα</h4>${up.length?'<div class="supl">'+up.map(e=>{const c=catOf(e),dd=parse(e.day),rel=e.day===T?"Σήμερα":e.day===addDays(T,1)?"Αύριο":`${DOW[(dd.getDay()+6)%7]} ${dd.getDate()}/${dd.getMonth()+1}`;return `<button class="supc" data-ev="${esc(e.id)}" data-occ="${e.occ}" style="--c:${esc(colorOf(e))}"><span class="d">${rel}<b>${e.sp||!e.start?"ολοήμ.":e.start}</b></span><span class="bub">${svgI(c?catIcon(c):"dot",13)||svgI("dot",13)}</span><span class="t">${mk(e)}${esc(e.title)}<small>${esc(c?c.name:"Χωρίς ημερολόγιο")}</small></span></button>`}).join("")+'</div>':`<p class="sempty">Τίποτα τις επόμενες 2 εβδομάδες.</p>`}</div>`;
-  const SC=[["cal","Μικρό ημερολόγιο"],["cats","Ημερολόγια και σετ"],["tasks","Εργασίες"],["up","Επόμενα events"]];
-  h+=`<div class="scfg"><button class="scfgb" data-scfg aria-expanded="${sideCfgOpen}">⚙ Προσαρμογή στήλης</button>${sideCfgOpen?`<div class="scfgl">${SC.map(([k2,l])=>`<label class="chk"><input type="checkbox" data-sc="${k2}" ${sideCfg[k2]?"checked":""}> ${l}</label>`).join("")}</div>`:""}</div>`;
   S.innerHTML=h;
-  S.querySelectorAll("[data-sc]").forEach(c=>c.onchange=()=>{sideCfg[c.dataset.sc]=c.checked?1:0;try{localStorage.setItem("planner-sidecfg",JSON.stringify(sideCfg))}catch(e){}renderSide()});
+  S.querySelectorAll("[data-sc]").forEach(c=>c.onchange=()=>{sideCfg[c.dataset.sc]=c.checked?1:0;saveSideV();renderSide()});
   $("sTaskAdd").onsubmit=e=>{e.preventDefault();const t=$("sTaskNew").value.trim();if(!t)return;saveTask(newId("t"),{title:t,win:"now",done:false,doneDate:"",created:Date.now()});setTimeout(()=>$("sTaskNew")&&$("sTaskNew").focus(),60)};
 }
 $("side").addEventListener("click",e=>taskClick(e),true);
@@ -709,7 +716,7 @@ $("side").addEventListener("click",e=>{
   const ch=e.target.closest("[data-chip]");if(ch){const id=ch.dataset.chip;saveCats(cats.map(c=>c.id===id?{...c,show:c.show===false}:c));return}
   const ev=e.target.closest("[data-ev]");if(ev){openEdit(ev.dataset.ev,ev.dataset.occ);return}
 });
-$("sideBtn").onclick=()=>{sideOn=!sideOn;try{localStorage.setItem("planner-side",sideOn?"1":"0")}catch(e){}render()};
+$("sideBtn").onclick=()=>{const c=sideCfgOf();c.on=c.on?0:1;saveSideV();render()};
 {let rT,lastW=innerWidth;addEventListener("resize",()=>{clearTimeout(rT);rT=setTimeout(()=>{document.documentElement.style.setProperty("--hdr",document.querySelector("header.bar").offsetHeight+"px");if(innerWidth!==lastW){lastW=innerWidth;render()}else fitMonth()},150)})}
 setTimeout(()=>document.documentElement.style.setProperty("--hdr",document.querySelector("header.bar").offsetHeight+"px"),300);
 
@@ -745,10 +752,10 @@ function timeline(days){
   PXM=(!isPhone()&&innerWidth>=1100)?Math.max(0.8,Math.min(1.6,(innerHeight-(document.querySelector("header.bar").offsetHeight||60)-215-Math.max(0,adRows-1)*21)/((VIEW_TO-VIEW_FROM)*60))):0.8;
   const hh=60*PXM,H=(maxH-minH)*hh,n=days.length;
   let html=`<div class="tl-wrap"><div class="tl-scroll"><div class="tl n${n}" style="--n:${n};--colmin:${n>1?"96px":"200px"};--hh:${hh}px">`;
-  html+=`<div class="corner">${n>1?"ΕΒΔ "+isoWeek(days[0]):""}</div>`;
+  {const m0=+days[0].slice(5,7)-1,m1=+days[n-1].slice(5,7)-1;html+=`<div class="corner">${n>1?`<span class="cmon${m1!==m0?" two":""}">${MONTHS_SH[m0]}${m1!==m0?"–"+MONTHS_SH[m1]:""}</span><span class="cwk">ΕΒΔ ${isoWeek(days[0])}</span>`:""}</div>`}
   for(const k of days){
     const d=parse(k),h=holOf(k),tk=tasksFor(k).filter(t=>!t.done).length;
-    html+=`<div class="hd${k===T?" today":""}${greenK(k)?" green":""}"><button class="dn" data-goday="${k}" aria-label="${esc(fmtLong(k))}"><span class="d1">${DOW[(d.getDay()+6)%7]}</span> <span class="d2">${d.getDate()}</span>${wxIcon(k,15)}${holLabel(h)?`<span class="hname" title="${esc(h.name)}">${esc(holLabel(h))}</span>`:""}${tk&&n>1?`<span class="tk">☐ ${tk} εκκρεμ.</span>`:""}</button></div>`;
+    html+=`<div class="hd${k===T?" today":""}${greenK(k)?" green":""}"><button class="dn" data-goday="${k}" aria-label="${esc(fmtLong(k))}"><span class="d1">${DOW[(d.getDay()+6)%7]}</span> <span class="d2">${d.getDate()}</span>${n>1&&d.getDate()===1?`<span class="d3">${MONTHS_SH[d.getMonth()]}</span>`:""}${wxIcon(k,15)}${holLabel(h)?`<span class="hname" title="${esc(h.name)}">${esc(holLabel(h))}</span>`:""}${tk&&n>1?`<span class="tk">☐ ${tk} εκκρεμ.</span>`:""}</button></div>`;
   }
   html+=`<div class="adl"><span>Ολοήμ.</span>${adOpen&&maxAll>AD_MAX?`<button class="adless" data-admore="0">Λιγότερα</button>`:""}</div>`;
   for(const k of days){
