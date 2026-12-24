@@ -313,7 +313,7 @@ const isImp=ev=>!!(ev&&(ev.imp||(ev.impOcc&&ev.occ&&ev.impOcc.includes(ev.occ)))
 const IMP_C="#e0453a",SPECIAL=new Set(["c-done","c-imp"]);
 const impC=()=>(cats.find(c=>c.id==="c-imp")||{}).color||IMP_C;
 const applyImpVars=()=>{const r=document.documentElement.style,c=impC();r.setProperty("--imp",c);r.setProperty("--imp-ink",`color-mix(in srgb,${c} 78%,#000)`);r.setProperty("--imp-bg",`color-mix(in srgb,${c} 12%,#fff)`)};
-const mk=e=>e.isTask?"":isDone(e)?"✓ ":isImp(e)?'<b class="impm" aria-label="Σημαντικό">!</b>':"";
+const mk=e=>e.isTask?"":isDone(e)?"✓ ":isImp(e)?'<span class="impm" aria-label="Σημαντικό">!</span>':"";
 let impOnly=false;try{impOnly=localStorage.getItem("planner-imponly")==="1"}catch(e){}
 const UC=()=>cats.filter(c=>!SPECIAL.has(c.id)); // calendars shown in lists (the old «Ολοκληρωμένα» is internal now)
 const doneOn=()=>{try{return localStorage.getItem("planner-donetasks")!=="0"}catch(e){return true}};
@@ -612,7 +612,7 @@ function taskRow(t,T){
   const dl=taskDeadline(t),late=dl&&dl<T,c=t.cat?cats.find(x=>x.id===t.cat):null;
   const dd=dl?parse(dl):null;
   const when=late?`<span class="tlate">εκκρεμεί ${diffDays(T,dl)} μέρ${diffDays(T,dl)===1?"α":"ες"}</span>`:dl?`έως ${DOW[(dd.getDay()+6)%7]} ${dd.getDate()} ${MONTHS_SH[dd.getMonth()]}${t.due&&t.time?", "+t.time:""}`:"";
-  return `<li class="trow${t.done?" done":""}${late?" late":""}${t.imp?" imp":""}" data-task="${esc(t.id)}" draggable="true" style="--c:${esc(c?c.color:NOCAT)}"><button class="ck" data-tck aria-label="${t.done?"Ξανά σε εκκρεμότητα":"Ολοκληρώθηκε"}"><span>${t.done?"✓":""}</span></button><span class="tmain" data-topen><span class="tt2">${t.imp?'<b class="impm">!</b>':""}${t.icon||(c&&catIcon(c))?`<span class="tic">${svgI(t.icon||catIcon(c),14)}</span>`:""}${esc(t.title)}</span><small>${c?`<i class="cdot"></i>${esc(c.name)} · `:""}${when}${t.note?(when||c?" · ✎":"✎"):""}</small></span><button class="x" data-tdel aria-label="Διαγραφή">×</button></li>`;
+  return `<li class="trow${t.done?" done":""}${late?" late":""}${t.imp?" imp":""}" data-task="${esc(t.id)}" draggable="true" style="--c:${esc(c?c.color:NOCAT)}"><button class="ck" data-tck aria-label="${t.done?"Ξανά σε εκκρεμότητα":"Ολοκληρώθηκε"}"><span>${t.done?"✓":""}</span></button><span class="tmain" data-topen><span class="tt2">${t.imp?'<span class="impm">!</span>':""}${t.icon||(c&&catIcon(c))?`<span class="tic">${svgI(t.icon||catIcon(c),14)}</span>`:""}${esc(t.title)}</span><small>${c?`<i class="cdot"></i>${esc(c.name)} · `:""}${when}${t.note?(when||c?" · ✎":"✎"):""}</small></span><button class="x" data-tdel aria-label="Διαγραφή">×</button></li>`;
 }
 function renderTasks(){
   const T=todayK(),all=openTasks(),groups={};
