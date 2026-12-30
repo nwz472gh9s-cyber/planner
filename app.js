@@ -648,7 +648,7 @@ function openTask(id,preset){
     <div class="evlist"><div class="evcard">
     <div class="lrow"><span class="lic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><label class="lname" for="tWin">Πότε</label><select id="tWin" class="lsel">${WINS.map(([w,l])=>`<option value="${w}" ${w===(v.win||"now")?"selected":""}>${l}</option>`).join("")}</select></div>
     <div class="lrow"><span class="lic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="lname">Προθεσμία</span><div class="lgrow tdate">${dateField("tDue","Προθεσμία (προαιρετικά)",v.due||v.date||"")}</div></div>
-    <div class="lrow"><span class="lic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="lname">Ώρα</span><div class="lgrow ttime">${timeField("tTime","Ώρα",v.time||"")}<span class="kbd thint">χωρίς ώρα = όλη μέρα</span></div></div>
+    <div class="lrow"><span class="lic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="lname">Ώρα</span><div class="lgrow ttime"><span class="whidden" aria-hidden="true">${timeField("tTime","Ώρα",v.time||"")}</span><input class="wpart wtime" id="tTimeT" data-tfor="tTime" value="${esc(v.time||"")}" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="--:--" aria-label="Ώρα"><span class="kbd thint">χωρίς ώρα = όλη μέρα</span></div></div>
     <div class="lrow"><span class="lic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></span>${alertBox(tEff(v),true)}</div>
     <div class="lrow"><span class="lic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg></span>${iconField(v.icon||"")}</div>
     <div class="lrow lnote"><span class="lic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span><textarea id="tNote" class="nbox" rows="3" maxlength="2000" placeholder="Σημείωση" aria-label="Σημείωση">${esc(v.note||"")}</textarea></div>
@@ -660,7 +660,10 @@ function openTask(id,preset){
    tf.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();tf.requestSubmit()}});
    M.querySelectorAll("[data-info]").forEach(b=>b.onclick=()=>{const p=b.closest(".alertbox").querySelector(".al-hint");p.hidden=!p.hidden});
    const nA=()=>{const n=$("tNote");n.style.height="auto";n.style.height=Math.min(320,Math.max(70,n.scrollHeight+2))+"px"};$("tNote").addEventListener("input",nA);setTimeout(nA,0);icDef()}
-  $("tf").onsubmit=e=>{e.preventDefault();const title=$("tTitle").value.trim();if(!title)return;const due=readDate("tDue"),tm=readTime("tTime");
+  wireTimeInputs(M);
+  $("tf").onsubmit=e=>{e.preventDefault();const title=$("tTitle").value.trim();if(!title)return;
+    if(badTime(M)){const t=$("tTimeT");t.classList.add("bad");t.focus();toast("Η ώρα δεν είναι σωστή. Γράψε τη σαν 17:15 (ή 1715).");return}
+    if(!$("tTimeT").value.trim())setTime("tTime","");const due=readDate("tDue"),tm=readTime("tTime");
     const nt={...v,title,win:$("tWin").value,note:$("tNote").value.trim(),cat:(M.querySelector('input[name=cat]:checked')||{}).value||"",imp:$("tImp").checked,...($("tImp").checked?{impBy:"user"}:{}),...readAlerts(),icon:$("fIcon").value};
     if(due)nt.due=due;else delete nt.due;delete nt.date;
     if(due&&tm)nt.time=tm;else delete nt.time;
@@ -948,31 +951,47 @@ const icKw=k=>icNorm((ICONS[k]?ICONS[k][0]:"")+" "+(IC_KW[k]||"")+" "+k);
 document.addEventListener("input",e=>{const q=e.target.closest&&e.target.closest("[data-icsearch]");if(!q)return;const box=q.parentNode,v=icNorm(q.value.trim());
   box.querySelectorAll(".icb").forEach(b=>{b.hidden=!!v&&!(b.dataset.kw||"").includes(v)});
   box.querySelectorAll(".icg").forEach(g=>{g.hidden=!!v&&!g.querySelector(".icb:not([hidden])")})});
+/* ---------- v14.8: type the time or pick it ---------- */
+function parseTime(t){t=(t||"").trim();if(!t)return "";let h,m;let x=t.match(/^(\d{1,2})\s*[:.,\s]\s*(\d{1,2})$/);
+  if(x){h=+x[1];m=+x[2]}else if(/^\d{3,4}$/.test(t)){h=+t.slice(0,-2);m=+t.slice(-2)}else if(/^\d{1,2}$/.test(t)){h=+t;m=0}else return null;
+  return h<24&&m<60?`${pad(h)}:${pad(m)}`:null}
+function wireTimeInputs(root,after){
+  root.querySelectorAll("input.wtime").forEach(inp=>{const id=inp.dataset.tfor,row=inp.closest(".lrow")||inp.parentNode;row.style.position="relative";
+    const pop=document.createElement("div");pop.className="tpop tpg";pop.hidden=true;pop.dataset.for=id;row.appendChild(pop);
+    const commit=v=>{setTime(id,v);$(id+"_h").dispatchEvent(new Event("change"));after&&after()};
+    const draw=()=>{const v=parseTime(inp.value)||readTime(id)||"09:00",[h,m]=v.split(":");
+      pop.innerHTML=`<div class="tcolh">${[...Array(24)].map((_,i)=>`<button type="button" tabindex="-1" data-th="${pad(i)}" class="${pad(i)===h?"on":""}">${pad(i)}</button>`).join("")}</div><div class="tcolm">${[...Array(12)].map((_,i)=>`<button type="button" tabindex="-1" data-tm="${pad(i*5)}" class="${pad(i*5)===m?"on":""}">:${pad(i*5)}</button>`).join("")}</div>`;
+      const rr=row.getBoundingClientRect(),ir=inp.getBoundingClientRect();pop.style.left=Math.max(0,ir.left-rr.left)+"px";pop.style.top=(ir.bottom-rr.top+4)+"px";
+      const oh=pop.querySelector(".tcolh .on");if(oh)oh.scrollIntoView({block:"nearest"})};
+    const close=()=>{pop.hidden=true};
+    inp.addEventListener("focus",()=>{root.querySelectorAll(".tpop.tpg").forEach(p=>{if(p!==pop)p.hidden=true});draw();pop.hidden=false;setTimeout(()=>inp.select(),0)});
+    inp.addEventListener("input",()=>{inp.classList.remove("bad");if(parseTime(inp.value))draw()});
+    const fin=()=>{const v=parseTime(inp.value);
+      if(v===null){inp.classList.add("bad");inp.title="Γράψε την ώρα σαν 17:15";}else{inp.classList.remove("bad");inp.title="";if(v)commit(v);else{setTime(id,"");after&&after()}inp.value=v}close()};
+    inp.addEventListener("blur",e=>{if(e.relatedTarget&&pop.contains(e.relatedTarget))return;fin()});
+    inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.ctrlKey&&!e.metaKey){e.preventDefault();fin()}if(e.key==="Enter"&&(e.ctrlKey||e.metaKey))fin();if(e.key==="Escape"&&!pop.hidden){e.stopPropagation();close()}});
+    pop.addEventListener("mousedown",e=>e.preventDefault());
+    pop.onclick=e=>{e.stopPropagation();const hb=e.target.closest("[data-th]"),mb=e.target.closest("[data-tm]");const cur=parseTime(inp.value)||readTime(id)||"09:00";let [h,m]=cur.split(":");
+      if(hb)h=hb.dataset.th;if(mb)m=mb.dataset.tm;const v=`${h}:${m}`;inp.value=v;inp.classList.remove("bad");commit(v);
+      if(mb){close();inp.blur()}else draw()};
+  });
+  if(!root.dataset.tpw)root.dataset.tpw=1,root.addEventListener("pointerdown",e=>{if(!e.target.closest(".tpop.tpg")&&!e.target.closest("input.wtime"))root.querySelectorAll(".tpop.tpg").forEach(p=>p.hidden=true)},true);
+}
+const badTime=root=>[...root.querySelectorAll("input.wtime")].some(i=>!i.closest("[hidden]")&&parseTime(i.value)===null);
 /* ---------- v13.9: date and time as one line of text ---------- */
 const TRASH='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>';
 function icDef(){const b=$("fIcBtn");if(!b||$("fIcon").value)return;const ci=(M.querySelector('input[name="cat"]:checked')||{}).value||"",c=cats.find(x=>x.id===ci),k=c?catIcon(c):"";b.innerHTML=svgI(k,18)||'<span class="icdef"></span>'}
 function wShort(k){const d=parse(k);return `${DOW_LONG[d.getDay()]} ${d.getDate()} ${MONTHS_SH[d.getMonth()]} ${d.getFullYear()}`}
 function wLine(){const d=readDate("fDate"),e=readDate("fEndDate");if($("wDate"))$("wDate").textContent=d?wShort(d):"Διάλεξε μέρα";if($("wEndDate"))$("wEndDate").textContent=e?wShort(e):"…";
-  if($("wStart")){$("wStart").textContent=readTime("fStart")||"--:--";$("wEnd").textContent=readTime("fEnd")||"--:--"}}
+  for(const [b,id] of [["wStart","fStart"],["wEnd","fEnd"]]){const x=$(b);if(x&&document.activeElement!==x){x.value=readTime(id);x.classList.remove("bad")}}}
 function pickDate(id){const n=$(id+"_n");try{n.showPicker()}catch(e){const pe=n.style.pointerEvents;n.style.pointerEvents="auto";n.focus();n.click();n.style.pointerEvents=pe}}
 function wireWhen(){
-  const pop=$("tPop");
   if(matchMedia("(pointer:coarse)").matches){for(const [b,id] of [["wDate","fDate"],["wEndDate","fEndDate"]]){const btn=$(b),n=$(id+"_n");if(!btn||!n)continue;const w=document.createElement("span");w.className="wdwrap";btn.parentNode.insertBefore(w,btn);w.appendChild(btn);n.classList.add("wdover");n.removeAttribute("tabindex");n.removeAttribute("aria-hidden");n.setAttribute("aria-label",btn.id==="wDate"?"Ημερομηνία":"Έως");w.appendChild(n)}}
   $("wDate").onclick=()=>pickDate("fDate");$("wEndDate").onclick=()=>pickDate("fEndDate");
   $("fEndDate_n").addEventListener("change",wLine);
   $("wMulti").onclick=()=>{$("wEndWrap").hidden=false;$("wMulti").hidden=true;const d=readDate("fDate");if(d&&!readDate("fEndDate")){$("fEndDate").value=toEU(addDays(d,1));$("fEndDate_n").value=addDays(d,1)}wLine();pickDate("fEndDate")};
   $("wEndX").onclick=()=>{$("fEndDate").value="";$("fEndDate_n").value="";$("wEndWrap").hidden=true;$("wMulti").hidden=false;wLine()};
-  const openT=(which,btn)=>{const v=readTime(which)||"09:00",[h,m]=v.split(":");
-    pop.innerHTML=`<div class="tcolh">${[...Array(24)].map((_,i)=>`<button type="button" data-th="${pad(i)}" class="${pad(i)===h?"on":""}">${pad(i)}</button>`).join("")}</div><div class="tcolm">${[...Array(12)].map((_,i)=>`<button type="button" data-tm="${pad(i*5)}" class="${pad(i*5)===m?"on":""}">:${pad(i*5)}</button>`).join("")}</div>`;
-    pop.hidden=false;pop.dataset.w=which;const wr=$("evWhen").getBoundingClientRect(),br=btn.getBoundingClientRect();pop.style.left=(br.left-wr.left)+"px";pop.style.top=(br.bottom-wr.top+4)+"px";
-    const oh=pop.querySelector(".tcolh .on");if(oh)oh.scrollIntoView({block:"center"});};
-  $("wStart").onclick=e=>{e.stopPropagation();pop.hidden&&pop.dataset.w!=="fStart"?openT("fStart",e.currentTarget):pop.hidden?openT("fStart",e.currentTarget):(pop.hidden=true,pop.dataset.w="")};
-  $("wEnd").onclick=e=>{e.stopPropagation();pop.hidden?openT("fEnd",e.currentTarget):(pop.hidden=true,pop.dataset.w="")};
-  pop.onclick=e=>{e.stopPropagation();const w=pop.dataset.w,hb=e.target.closest("[data-th]"),mb=e.target.closest("[data-tm]");if(!w)return;
-    if(hb){$(w+"_h").value=hb.dataset.th;if(!$(w+"_m").value)$(w+"_m").value="00";pop.querySelectorAll("[data-th]").forEach(x=>x.classList.toggle("on",x===hb))}
-    if(mb){if(!$(w+"_h").value)$(w+"_h").value="09";$(w+"_m").value=mb.dataset.tm;pop.hidden=true;pop.dataset.w=""}
-    $(w+"_h").dispatchEvent(new Event("change"));wLine()};
-  M.addEventListener("click",e=>{if(pop&&!pop.hidden&&!e.target.closest("#tPop"))pop.hidden=true},true);
+  wireTimeInputs(M,wLine);
   $("wDur").onclick=e=>{const b=e.target.closest("[data-dur]");if(!b)return;const s0=readTime("fStart")||"09:00";if(!readTime("fStart"))setTime("fStart",s0);setTime("fEnd",fromMin(Math.min(toMin(s0)+(+b.dataset.dur),1435)));wLine()};
   M.querySelectorAll("[data-info]").forEach(b=>b.onclick=()=>{const p=b.closest(".alertbox").querySelector(".al-hint");p.hidden=!p.hidden;b.setAttribute("aria-expanded",!p.hidden)});
   wLine();icDef();
@@ -1000,10 +1019,10 @@ function openEdit(id,occ,preset){
       ${id?`<div class="evflags"><button type="button" class="flag fdone ${isDone({...ev,occ})?"on":""}" id="fDone" title="${isSeries(ev)?"Μόνο για αυτή τη φορά":"Ολοκληρώθηκε"}">✓ <span>Ολοκληρώθηκε</span></button><button type="button" class="flag fimp ${isImp({...ev,occ})?"on":""}" id="fImp">❗ ${ev.imp&&isSeries(ev)?"Σημαντικό (σειρά)":"Σημαντικό"}</button></div>`:`<div class="evflags"><button type="button" class="flag fimp ${ev.imp?"on":""}" id="fImpNew" aria-pressed="${!!ev.imp}">❗ Σημαντικό</button></div>`}</div>
       <div class="evcard evwhen" id="evWhen">
         <div class="lrow"><span class="lic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="lname">Ημερομηνία</span><div class="lgrow wline"><span><button type="button" class="wpart wdate" id="wDate"></button><span id="wEndWrap" ${shownEnd?"":"hidden"}><span class="wsep">έως</span><button type="button" class="wpart wdate" id="wEndDate"></button><button type="button" class="wx" id="wEndX" aria-label="Μία μέρα" title="Μία μέρα">×</button></span></span></div><button type="button" class="wlink" id="wMulti" ${shownEnd?"hidden":""} title="Για ένα event που κρατάει συνεχόμενες μέρες, π.χ. συνέδριο ή άδεια">Λήγει άλλη μέρα</button></div>
-        <div class="lrow" id="wTimes" ${ev.start?"":"hidden"}><span class="lic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="lname">Ώρα</span><div class="lgrow wline"><span><button type="button" class="wpart" id="wStart"></button><span class="wsep">–</span><button type="button" class="wpart" id="wEnd"></button></span></div><span class="wdur" id="wDur"><button type="button" data-dur="30">30′</button><button type="button" data-dur="60">1 ώρα</button><button type="button" data-dur="120">2 ώρες</button></span></div>
+        <div class="lrow" id="wTimes" ${ev.start?"":"hidden"}><span class="lic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="lname">Ώρα</span><div class="lgrow wline"><span><input class="wpart wtime" id="wStart" data-tfor="fStart" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="--:--" aria-label="Ώρα έναρξης"><span class="wsep">–</span><input class="wpart wtime" id="wEnd" data-tfor="fEnd" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="--:--" aria-label="Ώρα λήξης"></span></div><span class="wdur" id="wDur"><button type="button" data-dur="30">30′</button><button type="button" data-dur="60">1 ώρα</button><button type="button" data-dur="120">2 ώρες</button></span></div>
         <div class="lrow"><span class="lic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><label class="lname" for="fAllDay">Ολοήμερο</label><div class="lgrow"></div><input type="checkbox" class="swt" id="fAllDay" ${ev.start?"":"checked"}></div>
         <div class="whidden" aria-hidden="true">${dateField("fDate","Ημερομηνία",shownDate)}${dateField("fEndDate","Έως",shownEnd)}${timeField("fStart","Έναρξη",ev.start)}${timeField("fEnd","Λήξη",ev.end)}</div>
-        <div class="tpop" id="tPop" hidden></div>
+        
       </div>
       <div class="evlist">
       <div class="evcats">${catPicker(ev.cat)}</div>
@@ -1086,6 +1105,7 @@ function openEdit(id,occ,preset){
   f.onsubmit=e=>{e.preventDefault();
     const d=read();
     if(!d.title)return err("Γράψε έναν τίτλο.");
+    if(badTime(M))return err("Η ώρα δεν είναι σωστή. Γράψε τη σαν 17:15 (ή 1715).");
     if(!d.date)return err("Η ημερομηνία δεν είναι σωστή. Γράψε τη σαν ηη/μμ/εεεε, π.χ. 18/01/2027.");
     if(d.endDate===null)return err("Η ημερομηνία «Έως» δεν είναι σωστή. Γράψε τη σαν ηη/μμ/εεεε ή άφησέ τη κενή.");
     if(d.until===null)return err("Η ημερομηνία «Μέχρι» δεν είναι σωστή. Γράψε τη σαν ηη/μμ/εεεε ή άφησέ τη κενή.");
